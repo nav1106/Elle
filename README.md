@@ -46,17 +46,53 @@ Groq, Gemini (OpenAI-compatible endpoint), OpenRouter and DeepSeek work the same
 
 ## Pipeline
 
-`backend/app/`: `parsing.py` (TXT/MD, PDF via pypdf, DOCX via python-docx; Docling is used automatically if installed) → `segment.py` (clauses by heading/number, absolute offsets) → `align.py` (unique heading → number → fuzzy; moved = outside the longest common order; `similarity()` is the hook for embeddings + reranker) → `diff.py` (word-level hunks, sentence citations) → `explain.py` → `compare.py`.
+`backend/app/`: `parsing.py` (TXT/MD; PDF via pdfium with per-character page boxes in `layout.py`, pypdf as fallback; DOCX via Docling if installed, else python-docx) → `segment.py` (clauses by heading/number, absolute offsets) → `align.py` (unique heading → number → leftovers by difflib, or by meaning with `semantic.py` when installed; moved = outside the longest common order) → `diff.py` (word-level hunks, sentence citations) → `explain.py` → `compare.py`.
+
+## Original PDF view
+
+When a version is uploaded as a PDF, its pane shows the original pages (PDF.js) with every citation drawn where it sits on the page. Use the **Original PDF / Text** switch above the panes to change views.
+
+- The backend reads the PDF with pdfium, which reports a box for every character. Each character of the compared text keeps its page box through normalisation, so a cited span maps to exact rectangles: no searching in the browser.
+- Hyphens that pdfium flags at line ends ("third-party", "know-how") are kept as plain hyphens, and edits split only by a line wrap are merged. A re-wrapped PDF therefore doesn't read as changed.
+- Pages are drawn from the copy already in the browser. The API keeps no file and returns only rectangles, so nothing extra is uploaded for display.
+- Limits: scanned PDFs (no text layer) are refused, since there's no OCR. Rotated pages aren't handled. Docling isn't used for PDFs, because its text wouldn't line up with the page boxes.
+- Test PDFs (made with headless Edge) are in `backend/eval/contracts/pdf/`.
+
+## Renamed and moved clauses (optional models)
+
+Clauses that match by neither heading nor number go to a last pass. With the optional models installed, Qwen3-Embedding-0.6B shortlists likely partners and bge-reranker-v2-m3 scores each pair; that score is the alignment confidence, so a weak match still shows as "changed, unclear how". Without them, the pass compares wording with difflib.
+
+```powershell
+cd backend
+.venv\Scripts\pip install -r requirements-semantic.txt
+```
+
+- CPU only. About 4 GB of RAM while loaded; the models (~3.5 GB) download from Hugging Face on first use.
+- `ELLE_SEMANTIC=off` turns them off; `ELLE_EMBED_MODEL` / `ELLE_RERANK_MODEL` swap the model ids.
+- The aligner in use is shown in each result's `engine` and is part of the cache key.
 
 ## Internal eval
 
 ```powershell
 cd backend
-.venv\Scripts\python -m eval.run_eval
+.venv\Scripts\python -m eval.make_cases
+.venv\Scripts\python -m eval.run_eval --report
 ```
 
-Reports change-detection recall, citation accuracy and false "found" rate for every case in `backend/eval/cases/`. Add v1/v2 pairs from CUAD or SEC EDGAR exhibits with their known edits as new cases.
+- `eval/contracts/cuad/`: 8 real contracts from CUAD (CC BY 4.0, public SEC exhibits). Sources are listed in `SOURCES.md`.
+- `eval.make_cases` writes a v2 of each contract with scripted edits: amounts, periods, dates, shall/may, negations, governing state, sentences added or removed, paragraphs rewritten, moved, and renamed-and-moved. Every edit is stored with exact character offsets in `eval/cases/cuad/`. It also writes a control copy of each contract with the same words re-wrapped, which should produce zero changes.
+- `eval/contracts/edgar/`: 3 real original vs amended-and-restated pairs from SEC EDGAR (sources in `SOURCES.md`). Their changes are labelled by hand in `eval/cases/edgar/` from an independent word diff, not from Elle's output. Labels quote the text (`v1_quote`, `v1_after`, `v1_to`, and the same for v2), and whitespace in a quote matches any whitespace. Cosmetic differences (filing headers, page footers, converter spacing, signature layout, typos) are `optional`: reporting them is neither a miss nor a false find.
+- `eval.run_eval` reports change-detection recall, citation accuracy, type accuracy and false "found" rate, per case and per edit kind, with separate totals for the synthetic edits and the real EDGAR amendments. `--report` also writes `eval/REPORT.md` with every miss.
+
+Current scores (`eval/REPORT.md`):
+
+| | edits | recall | cited | right type | false finds |
+|---|---|---|---|---|---|
+| synthetic (CUAD + demo) | 86 | 100% | 95% | 95% | 0% |
+| real EDGAR amendments | 41 | 100% | 83% | 78% | 0% |
+
+Most real-pair misses are in Hoku's heavily rewritten preamble and its renumbered quantity rows (3.1.1 → 3.1). There Elle reports a wide "changed, unclear how" instead of a tight citation.
 
 ## Not built yet (per CLAUDE.md build order)
 
-Postgres + pgvector, embeddings/reranker for renamed clauses, PDF.js rendering of the original PDF (the workspace shows extracted text), table-merge logic for Docling, more than two documents.
+Postgres + pgvector (not needed yet: only leftover clauses are embedded, per comparison), OCR for scanned PDFs, table-merge logic for Docling, more than two documents.

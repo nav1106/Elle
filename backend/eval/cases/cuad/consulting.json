@@ -1,0 +1,145 @@
+{
+ "name": "consulting",
+ "source": "eval/contracts/cuad/consulting.txt",
+ "v1": "eval/contracts/cuad/consulting.txt",
+ "v2": "eval/contracts/generated/consulting.v2.txt",
+ "control": "eval/contracts/generated/consulting.ctrl.txt",
+ "expected": [
+  {
+   "kind": "amount",
+   "accept": [
+    "modified"
+   ],
+   "note": "$100,000 -> $50,000",
+   "v1": [
+    5062,
+    5070
+   ],
+   "v2": [
+    5066,
+    5073
+   ],
+   "v1_text": "$100,000",
+   "v2_text": "$50,000"
+  },
+  {
+   "kind": "period",
+   "accept": [
+    "modified"
+   ],
+   "note": "five (5) days -> twenty (20) days",
+   "v1": [
+    13029,
+    13042
+   ],
+   "v2": [
+    13030,
+    13046
+   ],
+   "v1_text": "five (5) days",
+   "v2_text": "twenty (20) days"
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "note": "January 2, 2020 -> April 2, 2021",
+   "v1": [
+    20731,
+    20746
+   ],
+   "v2": [
+    20632,
+    20645
+   ],
+   "v1_text": "January 2, 2020",
+   "v2_text": "April 2, 2021"
+  },
+  {
+   "kind": "modal",
+   "accept": [
+    "modified"
+   ],
+   "note": "shall -> may",
+   "v1": [
+    12716,
+    12721
+   ],
+   "v2": [
+    12719,
+    12722
+   ],
+   "v1_text": "shall",
+   "v2_text": "may"
+  },
+  {
+   "kind": "negation",
+   "accept": [
+    "modified"
+   ],
+   "note": "shall -> shall not",
+   "v1": [
+    3874,
+    3874
+   ],
+   "v2": [
+    3874,
+    3878
+   ],
+   "v1_text": "",
+   "v2_text": " not"
+  },
+  {
+   "kind": "jurisdiction",
+   "accept": [
+    "modified"
+   ],
+   "note": "Florida -> New York",
+   "v1": [
+    15231,
+    15238
+   ],
+   "v2": [
+    15363,
+    15371
+   ],
+   "v1_text": "Florida",
+   "v2_text": "New York"
+  },
+  {
+   "kind": "sentence_removed",
+   "accept": [
+    "modified"
+   ],
+   "note": "Each of the Parties agrees that it shall from time-to-time t",
+   "v1": [
+    17020,
+    17252
+   ],
+   "v2": [
+    17153,
+    17153
+   ],
+   "v1_text": "Each of the Parties agrees that it shall from time-to-time take such actions and execute such additional instruments as may be reasonably necessary or convenient to implement and carry out the intent and purposes of this Agreement. ",
+   "v2_text": ""
+  },
+  {
+   "kind": "sentence_added",
+   "accept": [
+    "modified"
+   ],
+   "note": " Either party may terminate this Agreement on ninety (90) da",
+   "v1": [
+    14838,
+    14838
+   ],
+   "v2": [
+    14842,
+    14970
+   ],
+   "v1_text": "",
+   "v2_text": " Either party may terminate this Agreement on ninety (90) days' written notice if the other party undergoes a change of control."
+  }
+ ]
+}

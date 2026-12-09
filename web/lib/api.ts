@@ -1,4 +1,11 @@
-export type Span = { start: number; end: number; text: string; sentence: { start: number; end: number; text: string } };
+/** [page index, x, y, width, height] as fractions of the page, origin top-left (PDF uploads only). */
+export type Rect = [number, number, number, number, number];
+export type Span = {
+  start: number; end: number; text: string;
+  sentence: { start: number; end: number; text: string; rects?: Rect[] };
+  rects?: Rect[];
+  caret?: boolean; // the rects mark an insertion point, not text
+};
 export type ClauseRef = { key: string; title: string; start: number; end: number };
 export type ChangeType = "modified" | "added" | "removed" | "moved" | "unclear";
 export type Change = {
@@ -13,7 +20,11 @@ export type Change = {
   meta: Record<string, unknown>;
   explanation: { text: string; source: "llm" | "rules" };
 };
-export type Doc = { name: string; text: string; clauses: { key: string; title: string; start: number; end: number; body_start: number }[] };
+export type Doc = {
+  name: string; text: string;
+  clauses: { key: string; title: string; start: number; end: number; body_start: number }[];
+  pages?: { w: number; h: number }[]; // present when the upload was a PDF with a text layer
+};
 export type CompareResult = {
   pair_id: string;
   docs: { v1: Doc; v2: Doc };

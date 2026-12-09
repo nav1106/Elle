@@ -1,0 +1,197 @@
+{
+ "name": "license",
+ "source": "eval/contracts/cuad/license.txt",
+ "v1": "eval/contracts/cuad/license.txt",
+ "v2": "eval/contracts/generated/license.v2.txt",
+ "control": "eval/contracts/generated/license.ctrl.txt",
+ "expected": [
+  {
+   "kind": "moved_renamed",
+   "accept": [
+    "moved"
+   ],
+   "note": "14.6 Transfer of Rights. Vyera may not assign this Agreement",
+   "v1": [
+    151812,
+    153313
+   ],
+   "v2": [
+    150053,
+    151562
+   ],
+   "v1_text": "14.6 Assignment. Vyera may not assign this Agreement, or any rights or obligations hereunder without the prior written consent of CytoDyn, not to be unreasonably withheld or delayed provided that Vyera may assign this Agreement without CytoDyn's consent to an Affiliate or to a successor to substantially all of the business of Vyera to which this Agreement relates. A Change of Control shall be deemed an assignment for purposes of this Agreement. Any permitted successor or assignee of rights and/or obligations permitted hereunder shall, in writing to the other Party, expressly assume performance of such rights and/or obligations. Any permitted assignment shall be binding on the successors of the assigning Party. Any assignment or attempted assignment by Vyera in violation of the terms of this Section 14.6 shall be null, void and of no legal effect. For clarity, nothing in this Agreement shall prohibit Vyera from undergoing any Change of Control, but if Vyera undergoes a Change of Control, it will be subject to Section 2.6. CytoDyn may assign this Agreement and its rights and obligations hereunder, in whole but not in part, to any Third Party not in a materially worse (financially and otherwise) of performing CytoDyn's obligations hereunder without the prior written consent of Vyera (it being understood that any other assignment of this Agreement or any rights or obligations hereunder shall require the prior written consent of Vyera, not to be unreasonably withheld or delayed).\n\n",
+   "v2_text": "14.6 Transfer of Rights. Vyera may not assign this Agreement, or any rights or obligations hereunder without the prior written consent of CytoDyn, not to be unreasonably withheld or delayed provided that Vyera may assign this Agreement without CytoDyn's consent to an Affiliate or to a successor to substantially all of the business of Vyera to which this Agreement relates. A Change of Control shall be deemed an assignment for purposes of this Agreement. Any permitted successor or assignee of rights and/or obligations permitted hereunder shall, in writing to the other Party, expressly assume performance of such rights and/or obligations. Any permitted assignment shall be binding on the successors of the assigning Party. Any assignment or attempted assignment by Vyera in violation of the terms of this Section 14.6 shall be null, void and of no legal effect. For clarity, nothing in this Agreement shall prohibit Vyera from undergoing any Change of Control, but if Vyera undergoes a Change of Control, it will be subject to Section 2.6. CytoDyn may assign this Agreement and its rights and obligations hereunder, in whole but not in part, to any Third Party not in a materially worse (financially and otherwise) of performing CytoDyn's obligations hereunder without the prior written consent of Vyera (it being understood that any other assignment of this Agreement or any rights or obligations hereunder shall require the prior written consent of Vyera, not to be unreasonably withheld or delayed).\n\n"
+  },
+  {
+   "kind": "moved",
+   "accept": [
+    "moved"
+   ],
+   "note": "11.5 Termination for Safety Concerns. Either Party shall hav",
+   "v1": [
+    119324,
+    119686
+   ],
+   "v2": [
+    58974,
+    59336
+   ],
+   "v1_text": "11.5 Termination for Safety Concerns. Either Party shall have the right to terminate this Agreement upon written notice to the other Party upon the occurrence of Serious Adverse Events related to the use of the Licensed Product that causes such Party to conclude based upon specific and verifiable information that the Licensed Product is unsafe for human use.\n\n",
+   "v2_text": "11.5 Termination for Safety Concerns. Either Party shall have the right to terminate this Agreement upon written notice to the other Party upon the occurrence of Serious Adverse Events related to the use of the Licensed Product that causes such Party to conclude based upon specific and verifiable information that the Licensed Product is unsafe for human use.\n\n"
+  },
+  {
+   "kind": "rewritten",
+   "accept": [
+    "unclear",
+    "modified"
+   ],
+   "note": "paragraph rewritten",
+   "v1": [
+    108901,
+    109286
+   ],
+   "v2": [
+    109086,
+    109363
+   ],
+   "v1_text": "Each Party agrees not to issue any press release or other public statement disclosing information relating to this Agreement or the transactions contemplated hereby that contains information not previously publicly disclosed in accordance with this Section 10.5 without the prior written consent of the other Party, such consent not to be unreasonably withheld, delayed or conditioned.",
+   "v2_text": "The parties will hold a joint review meeting each calendar quarter to assess performance, agree corrective actions and update the forecast. Minutes of each meeting will be circulated within ten (10) business days and will not amend this Agreement unless signed by both parties."
+  },
+  {
+   "kind": "amount",
+   "accept": [
+    "modified"
+   ],
+   "note": "$50,000,000 -> $25,000,000",
+   "v1": [
+    131682,
+    131693
+   ],
+   "v2": [
+    131501,
+    131512
+   ],
+   "v1_text": "$50,000,000",
+   "v2_text": "$25,000,000"
+  },
+  {
+   "kind": "period",
+   "accept": [
+    "modified"
+   ],
+   "note": "three (3) years -> four (4) years",
+   "v1": [
+    83165,
+    83180
+   ],
+   "v2": [
+    83528,
+    83542
+   ],
+   "v1_text": "three (3) years",
+   "v2_text": "four (4) years"
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "note": "December 17, 2019 -> March 17, 2020",
+   "v1": [
+    288,
+    305
+   ],
+   "v2": [
+    288,
+    302
+   ],
+   "v1_text": "December 17, 2019",
+   "v2_text": "March 17, 2020"
+  },
+  {
+   "kind": "modal",
+   "accept": [
+    "modified"
+   ],
+   "note": "shall -> may",
+   "v1": [
+    98005,
+    98010
+   ],
+   "v2": [
+    98192,
+    98195
+   ],
+   "v1_text": "shall",
+   "v2_text": "may"
+  },
+  {
+   "kind": "negation",
+   "accept": [
+    "modified"
+   ],
+   "note": "shall -> shall not",
+   "v1": [
+    40985,
+    40985
+   ],
+   "v2": [
+    40982,
+    40986
+   ],
+   "v1_text": "",
+   "v2_text": " not"
+  },
+  {
+   "kind": "jurisdiction",
+   "accept": [
+    "modified"
+   ],
+   "note": "New York -> Illinois",
+   "v1": [
+    149276,
+    149284
+   ],
+   "v2": [
+    149095,
+    149103
+   ],
+   "v1_text": "New York",
+   "v2_text": "Illinois"
+  },
+  {
+   "kind": "sentence_removed",
+   "accept": [
+    "modified"
+   ],
+   "note": "To CytoDyn's Knowledge, no material breach of any of the Exi",
+   "v1": [
+    90907,
+    91082
+   ],
+   "v2": [
+    91269,
+    91269
+   ],
+   "v1_text": "To CytoDyn's Knowledge, no material breach of any of the Existing Licenses exists as of the Effective Date which would give any party thereto the right to terminate the same. ",
+   "v2_text": ""
+  },
+  {
+   "kind": "sentence_added",
+   "accept": [
+    "modified"
+   ],
+   "note": " Each party shall maintain commercial general liability insu",
+   "v1": [
+    111697,
+    111697
+   ],
+   "v2": [
+    111774,
+    111878
+   ],
+   "v1_text": "",
+   "v2_text": " Each party shall maintain commercial general liability insurance of at least $2,000,000 per occurrence."
+  }
+ ]
+}

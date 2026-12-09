@@ -2,20 +2,24 @@
 from __future__ import annotations
 
 import os
+import threading
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from . import semantic
 from .compare import NoClauses, compare_texts
 from .explain import provider_name
-from .parsing import SUPPORTED, ParseError, extract_text, is_supported, normalize
+from .parsing import SUPPORTED, ParseError, extract, is_supported, normalize
 
 MAX_BYTES = int(os.getenv("ELLE_MAX_BYTES", str(10 * 1024 * 1024)))
 DEMO = Path(__file__).resolve().parent / "demo"
 
 app = FastAPI(title="Elle", version="0.1.0")
+# load the optional matching models now, not inside the first comparison
+threading.Thread(target=semantic.warm_up, name="elle-warm-up", daemon=True).start()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.getenv("ELLE_CORS", "http://localhost:3000,http://127.0.0.1:3000").split(","),
@@ -45,7 +49,7 @@ def health():
     return {"ok": True, "explainer": provider_name()}
 
 
-async def _read(upload: UploadFile | None, text: str | None, label: str) -> tuple[str, str]:
+async def _read(upload: UploadFile | None, text: str | None, label: str):
     if upload is not None and upload.filename:
         if not is_supported(upload.filename):
             raise ApiError(415, "Elle can’t read that file",
@@ -55,19 +59,38 @@ async def _read(upload: UploadFile | None, text: str | None, label: str) -> tupl
             raise ApiError(413, "That file is too heavy",
                            f"{label} is over {MAX_BYTES // (1024 * 1024)} MB. Split it or export text only.")
         try:
-            body = extract_text(upload.filename, data)
+            body, layout = extract(upload.filename, data)
         except ParseError as exc:
             raise ApiError(422, "Elle couldn’t find the words", f"{label}: {exc}")
         name = upload.filename
     elif text and text.strip():
         if len(text.encode()) > MAX_BYTES:
             raise ApiError(413, "That text is too heavy", f"{label} is over {MAX_BYTES // (1024 * 1024)} MB.")
-        body, name = normalize(text), f"{label} (pasted)"
+        body, name, layout = normalize(text), f"{label} (pasted)", None
     else:
         raise ApiError(422, "One version is missing", f"Add {label} as a file or pasted text.")
     if len(body) < 40:
         raise ApiError(422, "Elle couldn’t find the words", f"{label} has almost no text to compare.")
-    return body, name
+    return body, name, layout
+
+
+def _with_layout(result: dict, layouts: dict) -> dict:
+    """Attach page rectangles for every cited span and sentence (PDF uploads only).
+    Kept out of the cache: the cache is keyed by text, the layout by file."""
+    for side, lay in layouts.items():
+        if lay is None:
+            continue
+        result["docs"][side]["pages"] = [{"w": w, "h": h} for w, h in lay.pages]
+        for c in result["changes"]:
+            sp = c.get(side)
+            if not sp:
+                continue
+            sp["rects"] = lay.rects(sp["start"], sp["end"])
+            sp["caret"] = not sp["rects"]
+            if sp["caret"]:  # text inserted in the other version: mark the point
+                sp["rects"] = lay.caret(sp["start"])
+            sp["sentence"]["rects"] = lay.rects(sp["sentence"]["start"], sp["sentence"]["end"])
+    return result
 
 
 @app.post("/api/compare")
@@ -77,10 +100,10 @@ async def compare(
     v1_text: str | None = Form(None),
     v2_text: str | None = Form(None),
 ):
-    t1, n1 = await _read(v1, v1_text, "Version 1")
-    t2, n2 = await _read(v2, v2_text, "Version 2")
+    t1, n1, l1 = await _read(v1, v1_text, "Version 1")
+    t2, n2, l2 = await _read(v2, v2_text, "Version 2")
     try:
-        return compare_texts(t1, t2, n1, n2)
+        return _with_layout(compare_texts(t1, t2, n1, n2), {"v1": l1, "v2": l2})
     except NoClauses:
         raise ApiError(422, "No clauses found", "Elle couldn’t find numbered clauses or headings in one of the versions.")
 

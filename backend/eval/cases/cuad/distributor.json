@@ -1,0 +1,163 @@
+{
+ "name": "distributor",
+ "source": "eval/contracts/cuad/distributor.txt",
+ "v1": "eval/contracts/cuad/distributor.txt",
+ "v2": "eval/contracts/generated/distributor.v2.txt",
+ "control": "eval/contracts/generated/distributor.ctrl.txt",
+ "expected": [
+  {
+   "kind": "moved",
+   "accept": [
+    "moved"
+   ],
+   "note": "respect to the subject matter hereof, and supersedes all pri",
+   "v1": [
+    69575,
+    69820
+   ],
+   "v2": [
+    76690,
+    76935
+   ],
+   "v1_text": "respect to the subject matter hereof, and supersedes all prior understandings, representations and warranties, written and oral. If any part of the terms and conditions stated herein are held void or unenforceable, such part will be treated 21\n\n",
+   "v2_text": "respect to the subject matter hereof, and supersedes all prior understandings, representations and warranties, written and oral. If any part of the terms and conditions stated herein are held void or unenforceable, such part will be treated 21\n\n"
+  },
+  {
+   "kind": "rewritten",
+   "accept": [
+    "unclear",
+    "modified"
+   ],
+   "note": "paragraph rewritten",
+   "v1": [
+    83623,
+    83980
+   ],
+   "v2": [
+    83674,
+    83951
+   ],
+   "v1_text": "For IVKs or System IVKs, the text \"IVK\" or \"SYSTEM IVK\" shall be printed on the very right side of the label. It has to be ensured that this text can't be misinterpreted as being part of the Serial No. ; this can be done by printing this text on a different level. [Siemens Medical Solutions decides and specifies whether a product is an IVK or System IVK.]",
+   "v2_text": "The parties will hold a joint review meeting each calendar quarter to assess performance, agree corrective actions and update the forecast. Minutes of each meeting will be circulated within ten (10) business days and will not amend this Agreement unless signed by both parties."
+  },
+  {
+   "kind": "amount",
+   "accept": [
+    "modified"
+   ],
+   "note": "$100,000 -> $50,000",
+   "v1": [
+    41668,
+    41676
+   ],
+   "v2": [
+    41668,
+    41675
+   ],
+   "v1_text": "$100,000",
+   "v2_text": "$50,000"
+  },
+  {
+   "kind": "period",
+   "accept": [
+    "modified"
+   ],
+   "note": "four (4) months -> ten (10) months",
+   "v1": [
+    41883,
+    41898
+   ],
+   "v2": [
+    41882,
+    41897
+   ],
+   "v1_text": "four (4) months",
+   "v2_text": "ten (10) months"
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "note": "June 8, 2010 -> September 8, 2011",
+   "v1": [
+    70799,
+    70811
+   ],
+   "v2": [
+    70600,
+    70617
+   ],
+   "v1_text": "June 8, 2010",
+   "v2_text": "September 8, 2011"
+  },
+  {
+   "kind": "modal",
+   "accept": [
+    "modified"
+   ],
+   "note": "shall -> may",
+   "v1": [
+    53606,
+    53611
+   ],
+   "v2": [
+    53654,
+    53657
+   ],
+   "v1_text": "shall",
+   "v2_text": "may"
+  },
+  {
+   "kind": "negation",
+   "accept": [
+    "modified"
+   ],
+   "note": "will -> will not",
+   "v1": [
+    43970,
+    43970
+   ],
+   "v2": [
+    43969,
+    43973
+   ],
+   "v1_text": "",
+   "v2_text": " not"
+  },
+  {
+   "kind": "sentence_removed",
+   "accept": [
+    "modified"
+   ],
+   "note": "Accuray and its licensors retain all intellectual property r",
+   "v1": [
+    51475,
+    51558
+   ],
+   "v2": [
+    51478,
+    51478
+   ],
+   "v1_text": "Accuray and its licensors retain all intellectual property rights in the Products. ",
+   "v2_text": ""
+  },
+  {
+   "kind": "sentence_added",
+   "accept": [
+    "modified"
+   ],
+   "note": " Either party may terminate this Agreement on ninety (90) da",
+   "v1": [
+    52858,
+    52858
+   ],
+   "v2": [
+    52778,
+    52906
+   ],
+   "v1_text": "",
+   "v2_text": " Either party may terminate this Agreement on ninety (90) days' written notice if the other party undergoes a change of control."
+  }
+ ]
+}

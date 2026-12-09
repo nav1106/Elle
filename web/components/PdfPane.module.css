@@ -1,0 +1,64 @@
+/* The original PDF: pages on a dark desk, cited spans drawn over them.
+   Marks keep the text view's language (Version Colour rule): v1 moon + strike, v2 decant. */
+.desk {
+  position: relative; overflow: auto; min-height: 0; margin: 0 14px 14px;
+  display: grid; align-content: start; gap: 18px; padding: 18px;
+  background: var(--raised);
+  scrollbar-color: var(--moon) transparent;
+}
+.desk::-webkit-scrollbar-thumb { border-color: var(--raised); background: var(--moon); }
+
+.page {
+  position: relative; width: 100%; background: var(--paper);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s var(--ease-out); }
+.page[data-drawn="true"] .canvas { opacity: 1; }
+.pageNo {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--f-mono); font-size: 12px; color: var(--moon);
+  background: var(--paper);
+}
+
+.fail { margin: 0; padding: 14px 16px; font-size: 13px; color: var(--heather); border: 1px solid var(--rule); }
+
+/* overlays: multiply keeps the printed words readable under the tint */
+.sent, .span, .caret { position: absolute; cursor: pointer; mix-blend-mode: multiply; }
+
+.sent { background: rgba(22, 19, 31, 0.05); transition: background 0.3s var(--ease-out); }
+.sent[data-on="true"] { background: rgba(193, 160, 172, 0.34); }
+
+.span { transition: background 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
+[data-side="v2"] .span { background: rgba(193, 160, 172, 0.55); }
+[data-side="v2"] .span[data-type="added"] { background: rgba(193, 160, 172, 0.35); }
+[data-side="v1"] .span {
+  /* tint plus a strike through the middle of the line */
+  background:
+    linear-gradient(to bottom, transparent calc(50% - 0.75px), rgba(22, 19, 31, 0.55) calc(50% - 0.75px), rgba(22, 19, 31, 0.55) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
+    rgba(128, 108, 121, 0.28);
+}
+[data-side="v1"] .span[data-type="removed"] { background: rgba(128, 108, 121, 0.24); }
+.span[data-type="unclear"] { background: transparent !important; box-shadow: inset 0 -1.5px 0 rgba(22, 19, 31, 0.6); }
+
+.span[data-on="true"] {
+  mix-blend-mode: normal;
+  background: repeating-linear-gradient(to bottom, rgba(193, 160, 172, 0.62) 0 2px, rgba(193, 160, 172, 0.4) 2px 4px);
+  box-shadow: 0 0 0 2px var(--black);
+  animation: flash 0.9s var(--ease-out);
+}
+[data-side="v1"] .span[data-on="true"] {
+  background:
+    linear-gradient(to bottom, transparent calc(50% - 0.75px), rgba(22, 19, 31, 0.7) calc(50% - 0.75px), rgba(22, 19, 31, 0.7) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
+    repeating-linear-gradient(to bottom, rgba(128, 108, 121, 0.5) 0 2px, rgba(128, 108, 121, 0.3) 2px 4px);
+}
+.span[data-type="unclear"][data-on="true"] { box-shadow: inset 0 -2px 0 var(--black), 0 0 0 2px var(--black); }
+@keyframes flash { from { box-shadow: 0 0 0 10px rgba(22, 19, 31, 0); } }
+
+.caret { min-width: 3px; background: var(--moon); mix-blend-mode: normal; transform: translateX(1px); }
+.caret[data-on="true"] { background: var(--black); animation: blink 1s steps(2) 3; }
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas { transition: none; }
+  .span[data-on="true"], .caret[data-on="true"] { animation: none; }
+}

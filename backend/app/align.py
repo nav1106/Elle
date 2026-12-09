@@ -4,11 +4,11 @@ Passes, strongest evidence first:
   1. same normalised heading (unique on both sides)       -> method "heading"
   2. same clause number and a compatible heading or body  -> method "number"
   3. best fuzzy score over heading + body                 -> method "fuzzy"
+     or, with app/semantic.py installed, reranker score      -> method "semantic"
 Leftovers are additions (v2 only) or removals (v1 only).
 
-`similarity` is the single hook where embeddings + a reranker plug in for
-moved / renamed clauses (Qwen3-Embedding-0.6B + bge-reranker-v2-m3 per the
-plan). Until those are installed it falls back to difflib.
+Embeddings + a reranker (app/semantic.py) score only the leftover clauses of pass 3.
+Without them installed, pass 3 uses difflib alone.
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 
+from . import semantic
 from .segment import Clause
 
 
@@ -23,7 +24,7 @@ from .segment import Clause
 class Match:
     v1: int | None
     v2: int | None
-    method: str  # heading | number | fuzzy | none
+    method: str  # heading | number | fuzzy | semantic | none
     confidence: float
     text_similarity: float
     moved: bool = False
@@ -105,23 +106,31 @@ def align(t1: str, c1: list[Clause], t2: str, c2: list[Clause]) -> list[Match]:
         if tsim >= 0.6 or bsim >= 0.6:
             take(c.index, j, "number", 0.6 + 0.4 * max(tsim, bsim), bsim)
 
-    # 3. fuzzy, greedy best-first
-    cands: list[tuple[float, int, int, float]] = []
-    for a in c1:
-        if a.index in used1:
-            continue
-        for b in c2:
-            if b.index in used2:
-                continue
+    # 3. leftovers, greedy best-first: difflib on the wording, plus (when installed)
+    #    embeddings + reranker on the meaning, for clauses that were renamed and reworded
+    left = [a for a in c1 if a.index not in used1]
+    right = [b for b in c2 if b.index not in used2]
+    sem: dict[tuple[int, int], float] = {}
+    if left and right and semantic.available():
+        def text(t: str, c: Clause) -> str:
+            return f"{c.title}. {_body(t, c)}"
+        raw = semantic.match_scores([text(t1, a) for a in left], [text(t2, b) for b in right])
+        sem = {(left[i].index, right[j].index): s for (i, j), s in raw.items()}
+    cands: list[tuple[float, int, int, float, str]] = []
+    for a in left:
+        for b in right:
             tsim = similarity(_norm(a.title), _norm(b.title))
             bsim = similarity(_body(t1, a), _body(t2, b))
-            score = 0.35 * tsim + 0.65 * bsim
+            score, method = 0.35 * tsim + 0.65 * bsim, "fuzzy"
+            r = sem.get((a.index, b.index))
+            if r is not None and r > score:
+                score, method = r, "semantic"
             if score >= 0.45:
-                cands.append((score, a.index, b.index, bsim))
-    for score, i, j, bsim in sorted(cands, reverse=True):
+                cands.append((score, a.index, b.index, bsim, method))
+    for score, i, j, bsim, method in sorted(cands, reverse=True):
         if i in used1 or j in used2:
             continue
-        take(i, j, "fuzzy", score, bsim)
+        take(i, j, method, score, bsim)
 
     for c in c1:
         if c.index not in used1:
@@ -133,9 +142,15 @@ def align(t1: str, c1: list[Clause], t2: str, c2: list[Clause]) -> list[Match]:
     # moved = matched pairs that break the longest common order
     paired = sorted([m for m in matches if m.v1 is not None and m.v2 is not None], key=lambda m: m.v1)
     keep = _lis([m.v2 for m in paired])
-    for k, m in enumerate(paired):
-        # only top-level reorderings count; sub-clauses travel with their parent
-        if k not in keep and "." not in c1[m.v1].key:
+    out_of_order = {m.v1 for k, m in enumerate(paired) if k not in keep}
+    pair_of = {c1[m.v1].key: m.v1 for m in paired}
+    for m in paired:
+        if m.v1 not in out_of_order:
+            continue
+        key = c1[m.v1].key
+        # a sub-clause that travelled with its moved parent is not a move of its own
+        parent = pair_of.get(key.rsplit(".", 1)[0]) if "." in key else None
+        if parent is None or parent not in out_of_order:
             m.moved = True
 
     matches.sort(key=lambda m: (m.v2 if m.v2 is not None else (m.v1 or 0) + 0.5))

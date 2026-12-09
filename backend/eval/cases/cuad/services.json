@@ -1,0 +1,111 @@
+{
+ "name": "services",
+ "source": "eval/contracts/cuad/services.txt",
+ "v1": "eval/contracts/cuad/services.txt",
+ "v2": "eval/contracts/generated/services.v2.txt",
+ "control": "eval/contracts/generated/services.ctrl.txt",
+ "expected": [
+  {
+   "kind": "period",
+   "accept": [
+    "modified"
+   ],
+   "note": "sixty (60) days -> seventy-five (75) days",
+   "v1": [
+    11288,
+    11303
+   ],
+   "v2": [
+    11181,
+    11203
+   ],
+   "v1_text": "sixty (60) days",
+   "v2_text": "seventy-five (75) days"
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "note": "October 1, 2019 -> January 1, 2020",
+   "v1": [
+    306,
+    321
+   ],
+   "v2": [
+    306,
+    321
+   ],
+   "v1_text": "October 1, 2019",
+   "v2_text": "January 1, 2020"
+  },
+  {
+   "kind": "modal",
+   "accept": [
+    "modified"
+   ],
+   "note": "shall -> may",
+   "v1": [
+    9181,
+    9186
+   ],
+   "v2": [
+    9076,
+    9079
+   ],
+   "v1_text": "shall",
+   "v2_text": "may"
+  },
+  {
+   "kind": "negation",
+   "accept": [
+    "modified"
+   ],
+   "note": "shall -> shall not",
+   "v1": [
+    8219,
+    8219
+   ],
+   "v2": [
+    8110,
+    8114
+   ],
+   "v1_text": "",
+   "v2_text": " not"
+  },
+  {
+   "kind": "sentence_removed",
+   "accept": [
+    "modified"
+   ],
+   "note": "Provider may not make any change in the Provider Representat",
+   "v1": [
+    2887,
+    2996
+   ],
+   "v2": [
+    2887,
+    2887
+   ],
+   "v1_text": "Provider may not make any change in the Provider Representatives without the prior consent of the Recipient. ",
+   "v2_text": ""
+  },
+  {
+   "kind": "sentence_added",
+   "accept": [
+    "modified"
+   ],
+   "note": " Neither party shall issue any press release regarding this ",
+   "v1": [
+    15566,
+    15566
+   ],
+   "v2": [
+    15466,
+    15584
+   ],
+   "v1_text": "",
+   "v2_text": " Neither party shall issue any press release regarding this Agreement without the other party's prior written consent."
+  }
+ ]
+}

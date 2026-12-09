@@ -1,0 +1,327 @@
+{
+ "name": "hoku_supply",
+ "real": true,
+ "source": "eval/contracts/edgar/SOURCES.md",
+ "v1": "eval/contracts/edgar/hoku_supply.v1.txt",
+ "v2": "eval/contracts/edgar/hoku_supply.v2.txt",
+ "labelled_by": "hand, from an independent git word diff (not Elle's output)",
+ "expected": [
+  {
+   "kind": "filing_header",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "EX-10.87 2 v138399_ex10-87.htm",
+   "v2_quote": "EX-10.97 3 ex10-97.htm"
+  },
+  {
+   "kind": "title",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "SUPPLY AGREEMENT - DATED AS OF NOVEMBER 13, 2008",
+   "v2_quote": "FIRST AMENDED AND RESTATED SUPPLY AGREEMENT",
+   "v2_after": "ex10-97.htm"
+  },
+  {
+   "kind": "filing_header",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Exhibit 10.87",
+   "v2_quote": "EXHIBIT 10.97"
+  },
+  {
+   "kind": "title",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "AGREEMENT",
+   "v1_after": "OF 1934, AS AMENDED.",
+   "v2_quote": "FIRST AMENDED AND RESTATED SUPPLY AGREEMENT",
+   "v2_after": "OF 1934, AS AMENDED."
+  },
+  {
+   "kind": "preamble",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "AGREEMENT,",
+   "v1_after": "AS AMENDED. AGREEMENT This",
+   "v2_quote": "FIRST AMENDED AND RESTATED SUPPLY AGREEMENT (this “AGREEMENT”) is made as of the date last set forth on the signature page hereto,",
+   "v2_after": "SUPPLY AGREEMENT This"
+  },
+  {
+   "kind": "address",
+   "accept": [
+    "modified"
+   ],
+   "note": "HOKU's address moved from Pocatello to Honolulu",
+   "v1_quote": "One Hoku Way, Pocatello, ID 83204 USA, whereby it is agreed",
+   "v2_quote": "1288 Ala Moana Blvd., Ste. 220 Honolulu, HI 96814 USA."
+  },
+  {
+   "kind": "recitals_added",
+   "accept": [
+    "modified",
+    "added"
+   ],
+   "v1_quote": "",
+   "v1_after": "Pocatello, ID 83204 USA, whereby it is agreed",
+   "v2_quote": "RECITALS WHEREAS, POLYMET and HOKU are parties to that certain supply agreement dated as of November 13, 2008",
+   "v2_to": "POLYMET and HOKU hereby agree"
+  },
+  {
+   "kind": "renumbering",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "2.1",
+   "v1_after": "QUALITY",
+   "v2_quote": "",
+   "v2_after": "QUALITY"
+  },
+  {
+   "kind": "renumbering",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "a)",
+   "v1_after": "warrants to HOKU that:",
+   "v2_quote": "2.1",
+   "v2_after": "warrants to HOKU that:"
+  },
+  {
+   "kind": "renumbering",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "b)",
+   "v1_after": "POLYMET (Annex 1).",
+   "v2_quote": "2.2",
+   "v2_after": "POLYMET (Annex 1)."
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "note": "supply starts a year later",
+   "v1_quote": "2009",
+   "v1_after": "commencing January 1st,",
+   "v2_quote": "2010",
+   "v2_after": "commencing January 1st,"
+  },
+  {
+   "kind": "row_removed",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "3.1.1 Calendar Year 2009: [*]",
+   "v2_quote": "",
+   "v2_after": "according to the following schedule:"
+  },
+  {
+   "kind": "minimum_added",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "3.1.2 Calendar Year 2010: [*]",
+   "v2_quote": "3.1 Calendar Year 2010: Approx. [*] but no less than 65 percent HOKU’s calendar yearly consumption except as per clause 4."
+  },
+  {
+   "kind": "minimum_added",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "3.1.3 Calendar Year 2011: [*]",
+   "v2_quote": "3.2 Calendar Year 2011: Approx. [*] but no less than 65 percent HOKU’s calendar yearly consumption except as per clause 4."
+  },
+  {
+   "kind": "sentence_removed",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Additional quantities above the minimum of [*] Metric Tons may be discussed and agreed in writing between the parties.",
+   "v2_quote": "",
+   "v2_after": "65 percent of HOKU’s calendar yearly consumption except as per clause 4."
+  },
+  {
+   "kind": "row_added",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "may be discussed and agreed in writing between the parties.",
+   "v2_quote": "3.3 Calendar Year 2012: Approx. [*] but no less than 65 percent of HOKU’s calendar yearly consumption except as per clause 4."
+  },
+  {
+   "kind": "rewritten",
+   "accept": [
+    "unclear",
+    "modified"
+   ],
+   "note": "pricing: 2009 fixed price + walk-away right replaced by right of first refusal and per-pound pricing",
+   "v1_quote": "The price of the Product in calendar year 2009 shall be a Fixed Price of [*] The price of the Product in calendar year 2010 and 2011 will be freely negotiated for each such calendar year. If the Parties are unable to agree on the price at least 60 days prior to the beginning of the applicable calendar year, then either Party shall have the right to terminate this Agreement without penalty, and following such termination in writing, both parties shall be released from any further obligations under this Agreement, except for any obligations related to past or pending shipments in the then-current calendar year.",
+   "v2_quote": "With regard to the quantities specified in paragraph 3, the prices of the Product in calendar years 2010, 2011 and 2012 will be freely negotiated",
+   "v2_to": "followed up by a telephone call to [*]."
+  },
+  {
+   "kind": "rewritten",
+   "accept": [
+    "unclear",
+    "modified",
+    "added"
+   ],
+   "note": "new per-pound price plus freight",
+   "v1_quote": "",
+   "v1_after": "pending shipments in the then-current calendar year.",
+   "v2_quote": "The price of the Product in any calendar year shall be a Fixed Price on a per pound of material basis plus any Inland Freight and pallet charges",
+   "v2_to": "These charges will be separate line items on each invoice."
+  },
+  {
+   "kind": "capitalisation",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Agreement",
+   "v1_after": "Payments Terms for this",
+   "v2_quote": "AGREEMENT",
+   "v2_after": "Payments Terms for this"
+  },
+  {
+   "kind": "unit",
+   "accept": [
+    "modified"
+   ],
+   "note": "weight tolerance becomes a percentage",
+   "v1_quote": "[*].",
+   "v1_after": "with a tolerance up to",
+   "v2_quote": "[*]%.",
+   "v2_after": "with a tolerance up to"
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "note": "term extended a year",
+   "v1_quote": "2011,",
+   "v1_after": "until December 31,",
+   "v2_quote": "2012,",
+   "v2_after": "until December 31,"
+  },
+  {
+   "kind": "punctuation",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "AGREEMENT",
+   "v1_after": "performance of its contractual obligations under this",
+   "v2_quote": "AGREEMENT,",
+   "v2_after": "performance of its contractual obligations under this"
+  },
+  {
+   "kind": "typo",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "majeure",
+   "v1_after": "perform this AGREEMENT due to a force",
+   "v2_quote": "majuere",
+   "v2_after": "perform this AGREEMENT due to a force"
+  },
+  {
+   "kind": "typo",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "the force",
+   "v1_after": "explaining the cause of",
+   "v2_quote": "theforce",
+   "v2_after": "explaining the cause of"
+  },
+  {
+   "kind": "typo",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "settled by",
+   "v1_after": "thereof which cannot be",
+   "v2_quote": "settledby",
+   "v2_after": "thereof which cannot be"
+  },
+  {
+   "kind": "page_marker",
+   "optional": true,
+   "accept": [
+    "modified",
+    "added",
+    "removed"
+   ],
+   "v1_quote": "Page 1",
+   "v2_quote": "Page 1"
+  },
+  {
+   "kind": "page_marker",
+   "optional": true,
+   "accept": [
+    "modified",
+    "added",
+    "removed"
+   ],
+   "v1_quote": "Page 2",
+   "v2_quote": "Page 2"
+  },
+  {
+   "kind": "page_marker",
+   "optional": true,
+   "accept": [
+    "modified",
+    "added",
+    "removed"
+   ],
+   "v1_quote": "Page 3",
+   "v2_quote": "Page 3"
+  },
+  {
+   "kind": "clause_added",
+   "accept": [
+    "added",
+    "modified"
+   ],
+   "note": "new entire-agreement clause superseding the original",
+   "v1_quote": "",
+   "v1_after": "or in any other manner provided by law.",
+   "v2_quote": "15. PRIOR AGREEMENTS This AGREEMENT constitutes the entire agreement between the Parties",
+   "v2_to": "shall alter the meaning or interpretation of this AGREEMENT."
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "13 November 2008",
+   "v2_quote": "May 21, 2009"
+  },
+  {
+   "kind": "signature_layout",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Scott Paul Braulio Lage Chief Operating Officer Vice President",
+   "v2_quote": "Name: Scott Paul Name: Braulio Lage Title: Chief Operating Officer Title: Vice President 5/21/2009"
+  }
+ ]
+}

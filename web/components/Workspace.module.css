@@ -171,3 +171,15 @@
 @media (prefers-reduced-motion: reduce) {
   .list li, .loadSteps li, .mark[data-on="true"], .caret[data-on="true"] { animation: none; }
 }
+
+/* Original PDF / Text switch (shown when a side was uploaded as a PDF) */
+.view { display: inline-flex; margin-left: auto; border: 1px solid var(--rule); }
+.view button {
+  height: 30px; padding: 0 12px; background: none; border: 0; font-size: 13px; color: var(--ink-2);
+  cursor: pointer; transition: background 0.2s, color 0.2s;
+}
+.view button + button { border-left: 1px solid var(--rule); }
+.view button[aria-pressed="true"] { background: var(--raised); color: var(--heather); }
+.view button:not([aria-pressed="true"]):hover { color: var(--heather); }
+.view + .minor { margin-left: 14px; }
+@media (max-width: 900px) { .view { margin-left: 0; } }

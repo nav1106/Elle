@@ -1,0 +1,129 @@
+{
+ "name": "outsourcing",
+ "source": "eval/contracts/cuad/outsourcing.txt",
+ "v1": "eval/contracts/cuad/outsourcing.txt",
+ "v2": "eval/contracts/generated/outsourcing.v2.txt",
+ "control": "eval/contracts/generated/outsourcing.ctrl.txt",
+ "expected": [
+  {
+   "kind": "moved",
+   "accept": [
+    "moved"
+   ],
+   "note": "Both parties shall take reasonable precautions to preserve i",
+   "v1": [
+    3636,
+    4282
+   ],
+   "v2": [
+    5231,
+    5877
+   ],
+   "v1_text": "Both parties shall take reasonable precautions to preserve in strict confidence any confidential or proprietary information obtained by them, their agents or employees concerning the business, products, equipment or services of the other party, including without limitation, trade secrets. Such reasonable precautions shall include exercising precautionary measures designed to preserve the secrecy of such information and to prevent its disclosure to third parties, except following prior consent of the other party, with such precautions being at least equivalent to those taken by each party with respect to its own confidential information.\n\n",
+   "v2_text": "Both parties shall take reasonable precautions to preserve in strict confidence any confidential or proprietary information obtained by them, their agents or employees concerning the business, products, equipment or services of the other party, including without limitation, trade secrets. Such reasonable precautions shall include exercising precautionary measures designed to preserve the secrecy of such information and to prevent its disclosure to third parties, except following prior consent of the other party, with such precautions being at least equivalent to those taken by each party with respect to its own confidential information.\n\n"
+  },
+  {
+   "kind": "rewritten",
+   "accept": [
+    "unclear",
+    "modified"
+   ],
+   "note": "paragraph rewritten",
+   "v1": [
+    2652,
+    3073
+   ],
+   "v2": [
+    2770,
+    3047
+   ],
+   "v1_text": "with the specifications set by Dragon Systems. Should MMI not supply the Services as agreed or should the Services become defective within 6 months from their delivery to Dragon Systems, Dragon Systems may at its option require MMI to complete or re-perform the Services within a reasonable period of time, rescind the contract or refuse payment of the compensation in part or in total, notwithstanding any damage claims.",
+   "v2_text": "The parties will hold a joint review meeting each calendar quarter to assess performance, agree corrective actions and update the forecast. Minutes of each meeting will be circulated within ten (10) business days and will not amend this Agreement unless signed by both parties."
+  },
+  {
+   "kind": "period",
+   "accept": [
+    "modified"
+   ],
+   "note": "sixty (60) days -> seventy-five (75) days",
+   "v1": [
+    5587,
+    5602
+   ],
+   "v2": [
+    4917,
+    4939
+   ],
+   "v1_text": "sixty (60) days",
+   "v2_text": "seventy-five (75) days"
+  },
+  {
+   "kind": "modal",
+   "accept": [
+    "modified"
+   ],
+   "note": "shall -> may",
+   "v1": [
+    3359,
+    3364
+   ],
+   "v2": [
+    3333,
+    3336
+   ],
+   "v1_text": "shall",
+   "v2_text": "may"
+  },
+  {
+   "kind": "negation",
+   "accept": [
+    "modified"
+   ],
+   "note": "will -> will not",
+   "v1": [
+    4571,
+    4571
+   ],
+   "v2": [
+    3897,
+    3901
+   ],
+   "v1_text": "",
+   "v2_text": " not"
+  },
+  {
+   "kind": "sentence_removed",
+   "accept": [
+    "modified"
+   ],
+   "note": "MMI shall immediately notify Dragon Systems in writing of an",
+   "v1": [
+    6071,
+    6245
+   ],
+   "v2": [
+    6054,
+    6054
+   ],
+   "v1_text": " MMI shall immediately notify Dragon Systems in writing of any theft, loss or damage to any Dragon Systems property and shall indemnify Dragon Systems in respect of the same.",
+   "v2_text": ""
+  },
+  {
+   "kind": "sentence_added",
+   "accept": [
+    "modified"
+   ],
+   "note": " Neither party shall issue any press release regarding this ",
+   "v1": [
+    1515,
+    1515
+   ],
+   "v2": [
+    1515,
+    1633
+   ],
+   "v1_text": "",
+   "v2_text": " Neither party shall issue any press release regarding this Agreement without the other party's prior written consent."
+  }
+ ]
+}

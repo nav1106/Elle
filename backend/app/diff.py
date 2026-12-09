@@ -47,8 +47,10 @@ def diff_spans(t1: str, s1: int, e1: int, t2: str, s2: int, e2: int) -> list[Hun
         if merged:
             p = merged[-1]
             gap_a, gap_b = t1[p.a_end:h.a_start], t2[p.b_end:h.b_start]
-            short = len(re.findall(r"\w+", gap_a)) <= 2 and gap_a.strip() == gap_b.strip()
-            if short and not re.search(r"[.;\n]", gap_a):
+            # whitespace-insensitive: a PDF wraps the same words at different points in each version
+            short = len(re.findall(r"\w+", gap_a)) <= 2 and " ".join(gap_a.split()) == " ".join(gap_b.split())
+            # a single line break is a wrap, not a boundary; a blank line or sentence end still is
+            if short and not re.search(r"[.;]|\n\s*\n", gap_a + gap_b):
                 p.a_end, p.b_end = max(p.a_end, h.a_end), max(p.b_end, h.b_end)
                 continue
         merged.append(Hunk(h.a_start, h.a_end, h.b_start, h.b_end))

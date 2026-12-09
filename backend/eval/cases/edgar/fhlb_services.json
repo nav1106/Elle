@@ -1,0 +1,126 @@
+{
+ "name": "fhlb_services",
+ "real": true,
+ "source": "eval/contracts/edgar/SOURCES.md",
+ "v1": "eval/contracts/edgar/fhlb_services.v1.txt",
+ "v2": "eval/contracts/edgar/fhlb_services.v2.txt",
+ "labelled_by": "hand, from an independent git word diff (not Elle's output)",
+ "expected": [
+  {
+   "kind": "filing_header",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "EX-10.3\n4\ndex103.htm",
+   "v2_quote": "EX-10.8\n5\ndex108.htm"
+  },
+  {
+   "kind": "filing_header",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "EXHIBIT 10.3",
+   "v2_quote": "Exhibit 10.8"
+  },
+  {
+   "kind": "recital",
+   "accept": [
+    "modified"
+   ],
+   "note": "now records the 2008 amendment",
+   "v1_quote": "is",
+   "v1_after": "(the “ Agreement ”) ",
+   "v2_quote": "originally entered into as of this 9th day of August, 2007, and further amended as of November 14, 2008, is"
+  },
+  {
+   "kind": "converter_spacing",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "(“Goldstein”);",
+   "v2_quote": "(“ Goldstein ”);"
+  },
+  {
+   "kind": "amount",
+   "accept": [
+    "modified"
+   ],
+   "note": "base fee raised",
+   "v1_quote": "$380,000",
+   "v2_quote": "$394,000"
+  },
+  {
+   "kind": "phrase_added",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "$380,000 per year",
+   "v2_quote": "for the year beginning January 1, 2008,"
+  },
+  {
+   "kind": "sentence_added",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "for the Services provided to the Bank under this Agreement.",
+   "v2_quote": "The\nBase Fee may be amended at any time in writing by mutual agreement of the parties."
+  },
+  {
+   "kind": "converter_spacing",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Bank:",
+   "v1_after": "To the ",
+   "v2_quote": "Bank :",
+   "v2_after": "To the "
+  },
+  {
+   "kind": "converter_spacing",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "to:",
+   "v1_after": "With a copy ",
+   "v2_quote": "to :",
+   "v2_after": "With a copy "
+  },
+  {
+   "kind": "converter_spacing",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Goldstein:",
+   "v1_after": "To Contractor and ",
+   "v2_quote": "Goldstein :",
+   "v2_after": "To Contractor and "
+  },
+  {
+   "kind": "punctuation",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "”)",
+   "v1_after": "the “ Base Fee",
+   "v2_quote": "”),",
+   "v2_after": "the “ Base Fee"
+  }
+ ],
+ "optional_patterns": {
+  "v1": [
+   "\n\\d{1,2}\n"
+  ],
+  "v2": [
+   "\n\\d{1,2}\n"
+  ]
+ }
+}

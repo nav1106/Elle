@@ -43,6 +43,9 @@ def rule_explanation(kind: str, before: str, after: str, ctx_before: str, ctx_af
     if kind == "removed":
         return f"Clause “{meta.get('title', '')}” is in v1 but was not found in v2."
     if kind == "moved":
+        if meta.get("from") == meta.get("to"):
+            return (f"Clause “{meta.get('title', '')}” (§{meta.get('from')}) kept its number but now sits elsewhere "
+                    "in the document; its wording is compared separately.")
         return f"Clause “{meta.get('title', '')}” moved from position {meta.get('from')} to {meta.get('to')}; its wording is compared separately."
     if kind == "unclear":
         pct = round(100 * meta.get("similarity", 0))

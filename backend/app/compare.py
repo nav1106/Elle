@@ -6,6 +6,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from . import semantic
 from .align import align
 from .diff import diff_spans, sentence_around
 from .explain import llm_explanation, provider_name, rule_explanation
@@ -15,7 +16,7 @@ UNCLEAR_CONFIDENCE = 0.6   # below this, alignment is too weak to describe the c
 UNCLEAR_SIMILARITY = 0.35  # below this, the clause was rewritten beyond a reliable diff
 UNCLEAR_CHURN = 0.45       # above this share of rewritten text, a word diff would mislead
 CACHE_DIR = Path(__file__).resolve().parent.parent / ".cache"
-PIPELINE_VERSION = "0.1.3"  # bump when segmenting/alignment/diff logic changes, to invalidate the cache
+PIPELINE_VERSION = "0.2.3"  # bump when segmenting/alignment/diff logic changes, to invalidate the cache
 
 
 class NoClauses(Exception):
@@ -31,7 +32,8 @@ def _ref(c) -> dict:
 
 
 def compare_texts(t1: str, t2: str, name1: str = "v1", name2: str = "v2") -> dict:
-    pair_id = hashlib.sha256((t1 + "\x00" + t2 + "\x00" + provider_name()).encode()).hexdigest()[:16]
+    key = "\x00".join((PIPELINE_VERSION, t1, t2, provider_name(), semantic.name()))
+    pair_id = hashlib.sha256(key.encode()).hexdigest()[:16]
     cache = CACHE_DIR / f"{pair_id}.json"
     if cache.exists():
         out = json.loads(cache.read_text("utf-8"))
@@ -130,7 +132,7 @@ def compare_texts(t1: str, t2: str, name1: str = "v1", name2: str = "v2") -> dic
                        "similarity": m.text_similarity, "moved": m.moved} for m in matches],
         "changes": changes,
         "stats": stats,
-        "engine": {"explainer": provider_name(), "aligner": "heading/number + difflib"},
+        "engine": {"explainer": provider_name(), "aligner": f"heading/number + {semantic.name()}"},
         "cached": False,
     }
     CACHE_DIR.mkdir(exist_ok=True)

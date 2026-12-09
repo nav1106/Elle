@@ -1,0 +1,129 @@
+{
+ "name": "manufacturing",
+ "source": "eval/contracts/cuad/manufacturing.txt",
+ "v1": "eval/contracts/cuad/manufacturing.txt",
+ "v2": "eval/contracts/generated/manufacturing.v2.txt",
+ "control": "eval/contracts/generated/manufacturing.ctrl.txt",
+ "expected": [
+  {
+   "kind": "rewritten",
+   "accept": [
+    "unclear",
+    "modified"
+   ],
+   "note": "paragraph rewritten",
+   "v1": [
+    37554,
+    38273
+   ],
+   "v2": [
+    37537,
+    37814
+   ],
+   "v1_text": "Fractora 5 Tips 60 Pin Pack. BodyTite II Controller Card As Fan Rework Assy Fractora 5 Tips 20 Pin Pack. Fractora Cabinet Front Cover A BodyTite II Cabinet Front Cov BodyTite - Shell Sample Fractora 5pcs Box Set 24 Pin DermAblate Electrode Connectio Body Tite Fractora-BodyFX Blue BodyTite RFAL Grey Platform BodyTite II Controller Card As T6 HP LED Card BodyTite System Packging Assy InMode System 2 Platform Only 24V PSU Card Assy. Gear Pump Assy. Heat Exchanger Assy Flow Meter Assy BodyTite II Top Assy InModeRF Color 1 Votiva InModeRF Color 2 BodyTite InModeRF Color 3 Contura BodyTite Color3 FRACTORA InMode System 2 Color1 Optimas InModeRF Color 5 BodyTite PRO InMode System 2 Color 2 Triton Fract.InitialTipsKit",
+   "v2_text": "The parties will hold a joint review meeting each calendar quarter to assess performance, agree corrective actions and update the forecast. Minutes of each meeting will be circulated within ten (10) business days and will not amend this Agreement unless signed by both parties."
+  },
+  {
+   "kind": "amount",
+   "accept": [
+    "modified"
+   ],
+   "note": "$200 -> $100",
+   "v1": [
+    21151,
+    21155
+   ],
+   "v2": [
+    21151,
+    21155
+   ],
+   "v1_text": "$200",
+   "v2_text": "$100"
+  },
+  {
+   "kind": "period",
+   "accept": [
+    "modified"
+   ],
+   "note": "two (2) years -> three (3) years",
+   "v1": [
+    32170,
+    32183
+   ],
+   "v2": [
+    32300,
+    32315
+   ],
+   "v1_text": "two (2) years",
+   "v2_text": "three (3) years"
+  },
+  {
+   "kind": "modal",
+   "accept": [
+    "modified"
+   ],
+   "note": "shall -> may",
+   "v1": [
+    28077,
+    28082
+   ],
+   "v2": [
+    28077,
+    28080
+   ],
+   "v1_text": "shall",
+   "v2_text": "may"
+  },
+  {
+   "kind": "negation",
+   "accept": [
+    "modified"
+   ],
+   "note": "will -> will not",
+   "v1": [
+    28629,
+    28629
+   ],
+   "v2": [
+    28627,
+    28631
+   ],
+   "v1_text": "",
+   "v2_text": " not"
+  },
+  {
+   "kind": "sentence_removed",
+   "accept": [
+    "modified"
+   ],
+   "note": "Notwithstanding the foregoing, Contractor shall be entitled ",
+   "v1": [
+    36293,
+    36442
+   ],
+   "v2": [
+    36425,
+    36425
+   ],
+   "v1_text": "Notwithstanding the foregoing, Contractor shall be entitled to assign its rights to be paid hereunder to banks or first tier financial institutions. ",
+   "v2_text": ""
+  },
+  {
+   "kind": "sentence_added",
+   "accept": [
+    "modified"
+   ],
+   "note": " Either party may terminate this Agreement on ninety (90) da",
+   "v1": [
+    30928,
+    30928
+   ],
+   "v2": [
+    30930,
+    31058
+   ],
+   "v1_text": "",
+   "v2_text": " Either party may terminate this Agreement on ninety (90) days' written notice if the other party undergoes a change of control."
+  }
+ ]
+}

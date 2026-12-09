@@ -1,0 +1,306 @@
+{
+ "name": "tactical_agency",
+ "real": true,
+ "source": "eval/contracts/edgar/SOURCES.md",
+ "v1": "eval/contracts/edgar/tactical_agency.v1.txt",
+ "v2": "eval/contracts/edgar/tactical_agency.v2.txt",
+ "labelled_by": "hand, from an independent git word diff (not Elle's output)",
+ "optional_patterns": {
+  "v1": [
+   "\\n-\\d{1,2}-\\n"
+  ],
+  "v2": [
+   "\\n\\d{1,2}\\n"
+  ]
+ },
+ "expected": [
+  {
+   "kind": "filing_header",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "EX-10.12 2 y02403exv10w12.htm EX-10.12",
+   "v2_quote": "EX-10.12 3 t080210c.htm AMENDED AND RESTATED AGENCY AGREEMENT"
+  },
+  {
+   "kind": "title",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "Exhibit 10.12",
+   "v2_quote": "AMENDED AND RESTATED",
+   "v2_after": "Exhibit 10.12"
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "November 11, 2009",
+   "v1_after": "UNITS OF LIMITED PARTNERSHIP INTEREST",
+   "v2_quote": "July 29, 2010"
+  },
+  {
+   "kind": "party_description",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "LLC, on behalf of its Smith Barney Channel",
+   "v1_after": "New York, New York 10013 Morgan Stanley Smith Barney",
+   "v2_quote": "",
+   "v2_after": "New York, New York 10013 Morgan Stanley Smith Barney LLC"
+  },
+  {
+   "kind": "phrase_removed",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "(formerly known as Citigroup Diversified Futures Fund L.P.)",
+   "v2_quote": "",
+   "v2_after": "Ladies and Gentlemen: Tactical Diversified Futures Fund L.P."
+  },
+  {
+   "kind": "phrase_removed",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "and in effect on the date hereof",
+   "v2_quote": "",
+   "v2_after": "Uniform Limited Partnership Act, as amended"
+  },
+  {
+   "kind": "punctuation",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "to futures contracts",
+   "v1_after": "including, but not limited",
+   "v2_quote": "to, futures contracts",
+   "v2_after": "including, but not limited"
+  },
+  {
+   "kind": "recital_rewritten",
+   "accept": [
+    "unclear",
+    "modified"
+   ],
+   "note": "public-offering history replaced by the prior agency agreement it supersedes",
+   "v1_quote": "Ceres Managed Futures LLC (formerly known as Citigroup Managed Futures LLC)",
+   "v1_to": "as set forth in Section 17.",
+   "v2_quote": "Citigroup Global Markets Inc., Morgan Stanley Smith Barney LLC, on behalf of its Smith Barney Channel, the Partnership",
+   "v2_to": "supersedes the Prior Agreement in all respects."
+  },
+  {
+   "kind": "phrase_added",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Units",
+   "v1_after": "additional capital for the Partnership by the sale of",
+   "v2_quote": "continued sale of units of limited partnership interest therein (the “Units”)",
+   "v2_after": "additional capital for the Partnership by the"
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "August 1, 2009,",
+   "v2_quote": "April 23, 2010,"
+  },
+  {
+   "kind": "party_description",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "LLC, on behalf of its Smith Barney Channel,",
+   "v1_after": "set forth in it, Citigroup Global Markets Inc. and Morgan Stanley Smith Barney",
+   "v2_quote": "",
+   "v2_after": "set forth in it, Citigroup Global Markets Inc. and Morgan Stanley Smith Barney LLC"
+  },
+  {
+   "kind": "party_description",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "LLC, on behalf of its Smith Barney Channel,",
+   "v1_after": "in cooperation with Citigroup Global Markets Inc. and Morgan Stanley Smith Barney",
+   "v2_quote": "",
+   "v2_after": "in cooperation with Citigroup Global Markets Inc. and Morgan Stanley Smith Barney LLC"
+  },
+  {
+   "kind": "party_description",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "on behalf of its Smith Barney Channel,",
+   "v1_after": "or Morgan Stanley Smith Barney LLC,",
+   "v2_quote": "",
+   "v2_after": "either Citigroup Global Markets Inc. or Morgan Stanley 3 Smith Barney LLC,"
+  },
+  {
+   "kind": "name",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "opened at JPMorgan Chase Bank,",
+   "v2_quote": "N.A.,",
+   "v2_after": "opened at JPMorgan Chase Bank,"
+  },
+  {
+   "kind": "escrow_bank",
+   "accept": [
+    "modified"
+   ],
+   "note": "proceeds may be held at Citibank instead of any different bank",
+   "v1_quote": "a different bank.",
+   "v1_after": "the General Partner may elect to hold subscription proceeds at",
+   "v2_quote": "its affiliate, Citibank, N.A.",
+   "v2_after": "the General Partner may elect to hold subscription proceeds at"
+  },
+  {
+   "kind": "escrow_bank",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "a different bank,",
+   "v1_after": "elects to hold subscription proceeds at",
+   "v2_quote": "Citibank, N.A.,",
+   "v2_after": "elects to hold subscription proceeds at"
+  },
+  {
+   "kind": "capitalisation",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Net Assets.",
+   "v2_quote": "net assets."
+  },
+  {
+   "kind": "plural",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "brokerage fee to pay",
+   "v2_quote": "brokerage fees to pay"
+  },
+  {
+   "kind": "word_added",
+   "accept": [
+    "modified"
+   ],
+   "note": "indemnity becomes several",
+   "v1_quote": "",
+   "v1_after": "Section 9. Indemnification and Contribution . Each of you",
+   "v2_quote": "individually",
+   "v2_after": "Section 9. Indemnification and Contribution . Each of you"
+  },
+  {
+   "kind": "party_description",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "on behalf of its Smith Barney Channel, will be mailed",
+   "v2_quote": "",
+   "v2_after": "or, if sent to Morgan Stanley Smith Barney LLC,"
+  },
+  {
+   "kind": "party_description",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "LLC, on behalf of its Smith Barney Channel, at:",
+   "v1_after": "telegraphed and confirmed to Morgan Stanley Smith Barney",
+   "v2_quote": "",
+   "v2_after": "telegraphed and confirmed to Morgan Stanley Smith Barney LLC"
+  },
+  {
+   "kind": "party_description",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "LLC, on behalf of its Smith Barney Channel",
+   "v1_after": "at: Morgan Stanley Smith Barney",
+   "v2_quote": "",
+   "v2_after": "LLC at: Morgan Stanley Smith Barney LLC"
+  },
+  {
+   "kind": "capitalisation",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "agreement.",
+   "v1_after": "in accordance with the terms of this",
+   "v2_quote": "Agreement.",
+   "v2_after": "in accordance with the terms of this"
+  },
+  {
+   "kind": "converter_spacing",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "59th Street — 10th Floor",
+   "v2_quote": "59 th Street - 10 th Floor"
+  },
+  {
+   "kind": "effective_date",
+   "accept": [
+    "modified"
+   ],
+   "note": "retroactive effective date 31 Jul 2009 becomes 1 Jun 2010",
+   "v1_quote": "This Agreement is effective with retroactive effect to July 31, 2009.",
+   "v2_quote": "The effective date of this Agreement is June 1, 2010."
+  },
+  {
+   "kind": "signature_layout",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "By: Name: /s/Jennifer Magro",
+   "v1_to": "Title: Managing Director Title: Managing Director",
+   "v2_quote": "By: /s/ Jennifer Magro",
+   "v2_to": "Name: Laurie A. Hesslein Title: Managing Director",
+   "v1_after": "(General Partner)",
+   "v2_after": "(General Partner)"
+  },
+  {
+   "kind": "appendix_removed",
+   "accept": [
+    "removed",
+    "modified"
+   ],
+   "v1_quote": "APPENDIX I Blue Sky Memorandum",
+   "v2_quote": "",
+   "v2_after": "Name: Laurie A. Hesslein Title: Managing Director"
+  },
+  {
+   "kind": "punctuation",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Act”)",
+   "v1_after": "in effect on the date hereof (the “Partnership",
+   "v2_quote": "Act”),",
+   "v2_after": "Partnership Act, as amended (the “Partnership"
+  },
+  {
+   "kind": "punctuation",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "made, or (ii)",
+   "v2_quote": "made or (ii)"
+  }
+ ]
+}

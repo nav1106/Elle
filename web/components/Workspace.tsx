@@ -6,6 +6,7 @@ import Logo from "./Logo";
 import Arrow from "./Arrow";
 import DropSlots from "./DropSlots";
 import DocPane from "./DocPane";
+import PdfPane from "./PdfPane";
 import ErrorScene from "./ErrorScene";
 import ScanElephant from "./ScanElephant";
 import { ApiError, compareDemo, compareFiles, handoff, MAX_MB, type Change, type ChangeType, type CompareResult } from "@/lib/api";
@@ -42,6 +43,8 @@ export default function Workspace() {
   const [hide, setHide] = useState<Set<ChangeType>>(new Set());
   const [showMinor, setShowMinor] = useState(false);
   const [mobilePane, setMobilePane] = useState<"v1" | "v2">("v2");
+  const [view, setView] = useState<"pdf" | "text">("pdf");
+  const files = useRef<{ v1: File | null; v2: File | null }>({ v1: null, v2: null });
   const last = useRef<() => Promise<CompareResult>>(null);
   const p1 = useRef<HTMLDivElement>(null);
   const p2 = useRef<HTMLDivElement>(null);
@@ -69,18 +72,19 @@ export default function Workspace() {
     }
   }, []);
 
-  const runFiles = useCallback((files: { v1: File | null; v2: File | null }) => {
+  const runFiles = useCallback((chosen: { v1: File | null; v2: File | null }) => {
+    files.current = chosen;
     return run(async () => {
-      for (const [k, f] of [["Version 1", files.v1], ["Version 2", files.v2]] as const) {
+      for (const [k, f] of [["Version 1", chosen.v1], ["Version 2", chosen.v2]] as const) {
         if (!f) throw new ApiError(422, "One version is missing", `Add ${k}.`);
         if (!OK_EXT.test(f.name)) throw new ApiError(415, undefined, `${k} is “${f.name}”. Use PDF, DOCX, TXT or MD.`);
         if (f.size > MAX_MB * 1024 * 1024) throw new ApiError(413, undefined, `${k} is ${(f.size / 1048576).toFixed(1)} MB. Files must be under ${MAX_MB} MB.`);
       }
-      return compareFiles(files);
-    }, `${files.v1?.name} → ${files.v2?.name}`);
+      return compareFiles(chosen);
+    }, `${chosen.v1?.name} → ${chosen.v2?.name}`);
   }, [run]);
 
-  const runDemo = useCallback(() => run(compareDemo, "Synthetic services agreement, v1 → v2"), [run]);
+  const runDemo = useCallback(() => { files.current = { v1: null, v2: null }; return run(compareDemo, "Synthetic services agreement, v1 → v2"); }, [run]);
 
   useEffect(() => {
     if (started.current) return;
@@ -99,6 +103,12 @@ export default function Workspace() {
     [result, hide, showMinor],
   );
 
+  // a side shows its original PDF when the upload was a PDF the API could map
+  const hasPdf = (side: "v1" | "v2") =>
+    !!(result?.docs[side].pages?.length && files.current[side] && /\.pdf$/i.test(files.current[side]!.name));
+  const anyPdf = !!result && (hasPdf("v1") || hasPdf("v2"));
+  const showPdf = (side: "v1" | "v2") => view === "pdf" && hasPdf(side);
+
   // scroll both documents to the active change
   useEffect(() => {
     if (!active) return;
@@ -116,7 +126,7 @@ export default function Workspace() {
       pane?.scrollIntoView({ block: "start", behavior: "smooth" });
     }
     picked.current = false;
-  }, [active, mobilePane]);
+  }, [active, mobilePane, view]);
   const pick = useCallback((id: string) => { picked.current = true; setActive(id); }, []);
 
   // j / k and arrows step through changes
@@ -194,6 +204,12 @@ export default function Workspace() {
                 <span className={styles.dot} data-type={k} aria-hidden="true" />{label} <span className="num">{result.stats[k]}</span>
               </button>
             ))}
+            {anyPdf && (
+              <div className={styles.view} role="group" aria-label="Document view">
+                <button aria-pressed={view === "pdf"} onClick={() => setView("pdf")}>Original PDF</button>
+                <button aria-pressed={view === "text"} onClick={() => setView("text")}>Text</button>
+              </div>
+            )}
             {result.stats.minor > 0 && (
               <label className={styles.minor}>
                 <input type="checkbox" checked={showMinor} onChange={(e) => setShowMinor(e.target.checked)} />
@@ -239,8 +255,11 @@ export default function Workspace() {
                 <button key={v} role="tab" aria-selected={mobilePane === v} onClick={() => setMobilePane(v)}>{v.toUpperCase()}</button>
               ))}
             </div>
-            <DocPane ref={p1} side="v1" doc={result.docs.v1} changes={visible} active={active} onPick={setActive} hidden={false} />
-            <DocPane ref={p2} side="v2" doc={result.docs.v2} changes={visible} active={active} onPick={setActive} hidden={false} />
+            {(["v1", "v2"] as const).map((side) => showPdf(side)
+              ? <PdfPane key={`${side}-pdf`} ref={side === "v1" ? p1 : p2} side={side} doc={result.docs[side]} file={files.current[side]!}
+                  changes={visible} active={active} onPick={setActive} />
+              : <DocPane key={`${side}-text`} ref={side === "v1" ? p1 : p2} side={side} doc={result.docs[side]} changes={visible}
+                  active={active} onPick={setActive} hidden={false} />)}
             <style>{`@media (max-width: 900px){ [data-side="${mobilePane === "v1" ? "v2" : "v1"}"]{ display:none !important; } }`}</style>
           </main>
         </>

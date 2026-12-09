@@ -1,0 +1,99 @@
+{
+ "name": "msa_paraphrase",
+ "source": "app/demo/msa_v1.txt",
+ "v1": "app/demo/msa_v1.txt",
+ "v2": "eval/contracts/handmade/msa_paraphrase.v2.txt",
+ "expected": [
+  {
+   "kind": "paraphrased",
+   "accept": [
+    "moved",
+    "modified",
+    "unclear"
+   ],
+   "note": "8. Confidentiality. -> 11. Non-Disclosure.",
+   "v1": [
+    2181,
+    2423
+   ],
+   "v2": [
+    2790,
+    3066
+   ],
+   "v1_text": "8. Confidentiality. Each party shall protect the other party's Confidential Information with at least the same care it uses for its own, and no less than reasonable care. These obligations survive for five (5) years after this Agreement ends.",
+   "v2_text": "11. Non-Disclosure. Neither side may reveal the other's Confidential Information, and each must guard it at least as carefully as it guards its own secrets, and never with less than reasonable care. This duty lasts for five (5) years after the Agreement terminates or expires."
+  },
+  {
+   "kind": "paraphrased",
+   "accept": [
+    "moved",
+    "modified",
+    "unclear"
+   ],
+   "note": "9. Audit Rights. -> 8. Records and Inspection.",
+   "v1": [
+    2425,
+    2598
+   ],
+   "v2": [
+    2181,
+    2402
+   ],
+   "v1_text": "9. Audit Rights. Provider shall maintain accurate records of the Services and shall permit Client to audit them once per calendar year on fifteen (15) business days' notice.",
+   "v2_text": "8. Records and Inspection. Provider will keep complete and correct books relating to the Services, and Client may inspect those books one time in each calendar year after giving fifteen (15) business days' advance notice."
+  },
+  {
+   "kind": "paraphrased",
+   "accept": [
+    "moved",
+    "modified",
+    "unclear"
+   ],
+   "note": "10. Non-Solicitation. -> 9. Hiring Restrictions.",
+   "v1": [
+    2600,
+    2779
+   ],
+   "v2": [
+    2404,
+    2607
+   ],
+   "v1_text": "10. Non-Solicitation. During the term and for twelve (12) months afterwards, neither party shall solicit for employment any employee of the other party who worked on the Services.",
+   "v2_text": "9. Hiring Restrictions. While this Agreement is in force and for twelve (12) months after it ends, neither party will try to recruit staff of the other party who were involved in delivering the Services."
+  },
+  {
+   "kind": "decoy_removed",
+   "accept": [
+    "removed"
+   ],
+   "note": "Notices deleted",
+   "v1": [
+    2962,
+    3096
+   ],
+   "v2": [
+    3251,
+    3251
+   ],
+   "v1_text": "12. Notices. Notices must be in writing and delivered by hand, by courier or by email to the addresses set out in the signature block.",
+   "v2_text": ""
+  },
+  {
+   "kind": "decoy_added",
+   "accept": [
+    "added"
+   ],
+   "note": "Insurance added",
+   "v1": [
+    3096,
+    3096
+   ],
+   "v2": [
+    3068,
+    3251
+   ],
+   "v1_text": "",
+   "v2_text": "12. Insurance. Provider shall carry professional indemnity insurance of at least $2,000,000 for the duration of this Agreement and shall provide a certificate of insurance on request."
+  }
+ ]
+}

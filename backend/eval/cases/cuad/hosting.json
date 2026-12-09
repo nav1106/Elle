@@ -1,0 +1,180 @@
+{
+ "name": "hosting",
+ "source": "eval/contracts/cuad/hosting.txt",
+ "v1": "eval/contracts/cuad/hosting.txt",
+ "v2": "eval/contracts/generated/hosting.v2.txt",
+ "control": "eval/contracts/generated/hosting.ctrl.txt",
+ "expected": [
+  {
+   "kind": "moved",
+   "accept": [
+    "moved"
+   ],
+   "note": "services, any information that is, in i-on's sole discretion",
+   "v1": [
+    9078,
+    9369
+   ],
+   "v2": [
+    13367,
+    13658
+   ],
+   "v1_text": "services, any information that is, in i-on's sole discretion, unlawful, obscene, threatening, abusive, libelous, or harmful, or encourages conduct that would constitute a criminal offense, give rise to civil liability, or otherwise violate any local, state, national, or International law.\n\n",
+   "v2_text": "services, any information that is, in i-on's sole discretion, unlawful, obscene, threatening, abusive, libelous, or harmful, or encourages conduct that would constitute a criminal offense, give rise to civil liability, or otherwise violate any local, state, national, or International law.\n\n"
+  },
+  {
+   "kind": "rewritten",
+   "accept": [
+    "unclear",
+    "modified"
+   ],
+   "note": "paragraph rewritten",
+   "v1": [
+    9722,
+    10106
+   ],
+   "v2": [
+    9341,
+    9618
+   ],
+   "v1_text": "The term of this Agreement for the Hosted Site shall commence upon April 1, 1999 and shall continue for a period of six (6) months, unless earlier terminated in accordance with provisions hereof. This Agreement shall automatically be renewed for one (1) or more one (1) month periods unless either the Customer or i-on gives notice to the other party of its intention not to renew the",
+   "v2_text": "The parties will hold a joint review meeting each calendar quarter to assess performance, agree corrective actions and update the forecast. Minutes of each meeting will be circulated within ten (10) business days and will not amend this Agreement unless signed by both parties."
+  },
+  {
+   "kind": "amount",
+   "accept": [
+    "modified"
+   ],
+   "note": "$200 -> $400",
+   "v1": [
+    3952,
+    3956
+   ],
+   "v2": [
+    3956,
+    3960
+   ],
+   "v1_text": "$200",
+   "v2_text": "$400"
+  },
+  {
+   "kind": "period",
+   "accept": [
+    "modified"
+   ],
+   "note": "thirty (30) days -> forty-five (45) days",
+   "v1": [
+    10322,
+    10338
+   ],
+   "v2": [
+    9834,
+    9854
+   ],
+   "v1_text": "thirty (30) days",
+   "v2_text": "forty-five (45) days"
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "note": "April 1, 1999 -> July 1, 2000",
+   "v1": [
+    4262,
+    4275
+   ],
+   "v2": [
+    4266,
+    4278
+   ],
+   "v1_text": "April 1, 1999",
+   "v2_text": "July 1, 2000"
+  },
+  {
+   "kind": "modal",
+   "accept": [
+    "modified"
+   ],
+   "note": "shall -> may",
+   "v1": [
+    8307,
+    8312
+   ],
+   "v2": [
+    8310,
+    8313
+   ],
+   "v1_text": "shall",
+   "v2_text": "may"
+  },
+  {
+   "kind": "negation",
+   "accept": [
+    "modified"
+   ],
+   "note": "will -> will not",
+   "v1": [
+    1507,
+    1507
+   ],
+   "v2": [
+    1507,
+    1511
+   ],
+   "v1_text": "",
+   "v2_text": " not"
+  },
+  {
+   "kind": "jurisdiction",
+   "accept": [
+    "modified"
+   ],
+   "note": "Florida -> Massachusetts",
+   "v1": [
+    13500,
+    13507
+   ],
+   "v2": [
+    13120,
+    13133
+   ],
+   "v1_text": "Florida",
+   "v2_text": "Massachusetts"
+  },
+  {
+   "kind": "sentence_removed",
+   "accept": [
+    "modified"
+   ],
+   "note": "The customer is responsible to use the resources with sensit",
+   "v1": [
+    8666,
+    8757
+   ],
+   "v2": [
+    8667,
+    8667
+   ],
+   "v1_text": "The customer is responsible to use the resources with sensitivity to the rights of others. ",
+   "v2_text": ""
+  },
+  {
+   "kind": "sentence_added",
+   "accept": [
+    "modified"
+   ],
+   "note": " Each party shall maintain commercial general liability insu",
+   "v1": [
+    12910,
+    12910
+   ],
+   "v2": [
+    12426,
+    12530
+   ],
+   "v1_text": "",
+   "v2_text": " Each party shall maintain commercial general liability insurance of at least $2,000,000 per occurrence."
+  }
+ ]
+}
