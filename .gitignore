@@ -1,0 +1,8 @@
+backend/.venv
+backend/.cache
+__pycache__/
+*.pyc
+.env
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/

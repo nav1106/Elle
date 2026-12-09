@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T12:00:00Z",
+  "title": "Design System: Elle",
+  "extensions": {
+    "colorMeta": {
+      "back-in-black": {
+        "role": "neutral",
+        "displayName": "Back in Black",
+        "canonical": "#16131f",
+        "tonalRamp": [
+          "oklch(12% 0.025 295)",
+          "oklch(19% 0.028 295)",
+          "oklch(28% 0.03 295)",
+          "oklch(40% 0.03 295)",
+          "oklch(54% 0.025 295)",
+          "oklch(68% 0.02 295)",
+          "oklch(82% 0.012 295)",
+          "oklch(95% 0.005 295)"
+        ]
+      },
+      "mountain-heather": {
+        "role": "primary",
+        "displayName": "Mountain Heather",
+        "canonical": "#f0d9e4",
+        "tonalRamp": [
+          "oklch(20% 0.02 350)",
+          "oklch(32% 0.03 350)",
+          "oklch(45% 0.035 350)",
+          "oklch(58% 0.04 350)",
+          "oklch(70% 0.04 350)",
+          "oklch(81% 0.035 350)",
+          "oklch(90% 0.03 350)",
+          "oklch(96% 0.015 350)"
+        ]
+      },
+      "decanting": {
+        "role": "secondary",
+        "displayName": "Decanting",
+        "canonical": "#c1a0ac",
+        "tonalRamp": [
+          "oklch(18% 0.02 355)",
+          "oklch(30% 0.035 355)",
+          "oklch(42% 0.045 355)",
+          "oklch(55% 0.05 355)",
+          "oklch(65% 0.05 355)",
+          "oklch(74% 0.045 355)",
+          "oklch(85% 0.03 355)",
+          "oklch(95% 0.012 355)"
+        ]
+      },
+      "moonscape": {
+        "role": "tertiary",
+        "displayName": "Moonscape",
+        "canonical": "#806c79",
+        "tonalRamp": [
+          "oklch(16% 0.02 335)",
+          "oklch(27% 0.03 335)",
+          "oklch(38% 0.035 335)",
+          "oklch(48% 0.035 335)",
+          "oklch(56% 0.035 335)",
+          "oklch(68% 0.03 335)",
+          "oklch(82% 0.02 335)",
+          "oklch(94% 0.008 335)"
+        ]
+      },
+      "funkie-friday": {
+        "role": "neutral",
+        "displayName": "Funkie Friday",
+        "canonical": "#4a3f4b",
+        "tonalRamp": [
+          "oklch(16% 0.018 320)",
+          "oklch(25% 0.022 320)",
+          "oklch(37% 0.025 320)",
+          "oklch(48% 0.025 320)",
+          "oklch(60% 0.022 320)",
+          "oklch(72% 0.018 320)",
+          "oklch(84% 0.012 320)",
+          "oklch(95% 0.005 320)"
+        ]
+      },
+      "heather-dim": {
+        "role": "neutral",
+        "displayName": "Heather Dim",
+        "canonical": "#c9b3bf",
+        "tonalRamp": [
+          "oklch(20% 0.015 345)",
+          "oklch(32% 0.02 345)",
+          "oklch(45% 0.025 345)",
+          "oklch(58% 0.028 345)",
+          "oklch(70% 0.028 345)",
+          "oklch(78% 0.025 345)",
+          "oklch(88% 0.018 345)",
+          "oklch(96% 0.008 345)"
+        ]
+      },
+      "heather-quiet": {
+        "role": "neutral",
+        "displayName": "Heather Quiet",
+        "canonical": "#a38f9b",
+        "tonalRamp": [
+          "oklch(18% 0.015 340)",
+          "oklch(29% 0.02 340)",
+          "oklch(41% 0.025 340)",
+          "oklch(53% 0.028 340)",
+          "oklch(66% 0.028 340)",
+          "oklch(77% 0.022 340)",
+          "oklch(87% 0.015 340)",
+          "oklch(95% 0.006 340)"
+        ]
+      },
+      "raised-night": {
+        "role": "neutral",
+        "displayName": "Raised Night",
+        "canonical": "#1e1a29",
+        "tonalRamp": [
+          "oklch(13% 0.025 295)",
+          "oklch(21% 0.03 295)",
+          "oklch(30% 0.032 295)",
+          "oklch(42% 0.03 295)",
+          "oklch(56% 0.025 295)",
+          "oklch(70% 0.02 295)",
+          "oklch(84% 0.012 295)",
+          "oklch(95% 0.005 295)"
+        ]
+      },
+      "rule-hairline": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "rgba(240, 217, 228, 0.14)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Pixel Display",
+        "purpose": "Hero and closing statements in caps, empty-state titles, error numbers."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings, max 18ch."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Step titles and error-scene titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "UI and marketing copy; ledes capped near 46-48ch."
+      },
+      "document": {
+        "displayName": "Contract Serif",
+        "purpose": "Contract text only, on paper, max 70ch."
+      },
+      "label": {
+        "displayName": "Evidence Mono",
+        "purpose": "Buttons, nav, clause numbers, char-range citations, file names."
+      },
+      "tag": {
+        "displayName": "Pixel Tag",
+        "purpose": "V1/V2 tags, change-type badges, step counters."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper-lift",
+        "value": "0 30px 60px -30px rgba(0, 0, 0, 0.7), 0 2px 0 rgba(0,0,0,0.2)",
+        "purpose": "Only under a paper sheet of contract text on the dark ground."
+      },
+      {
+        "name": "active-span-ring",
+        "value": "0 0 0 2px #16131f",
+        "purpose": "Marks the selected cited span in a document pane; flashes in from 8px."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Default for state transitions, reveals, list entry, highlight wipes."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Looping error-scene poses (bounce, wobble, breathe)."
+      },
+      {
+        "name": "hover-short",
+        "value": "0.25s",
+        "purpose": "Button and list-row hover."
+      },
+      {
+        "name": "scan-rise",
+        "value": "0.6s",
+        "purpose": "Scanlines rising into a drop slot on hover or drag."
+      },
+      {
+        "name": "headline-rise",
+        "value": "1.1s, 80ms stagger",
+        "purpose": "Hero headline lines rising out of a clip on load."
+      },
+      {
+        "name": "error-bounce",
+        "value": "1.1s infinite",
+        "purpose": "Error-scene elephant jump and ground-shadow squash."
+      },
+      {
+        "name": "elephant-assemble",
+        "value": "~2s quartic ease-out, once per mount",
+        "purpose": "Hero mascot lines slide in from the right on first load only; resizes redraw in place. No idle glitch."
+      },
+      {
+        "name": "reduced-motion-hold",
+        "value": "key frame",
+        "purpose": "Under reduced motion, looping error poses hold their key frame (jump apex, full squash, tilt with question mark) instead of stopping at a neutral stance."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "error-stack",
+        "value": "760px"
+      },
+      {
+        "name": "workspace-stack",
+        "value": "900px"
+      },
+      {
+        "name": "hero-stack",
+        "value": "980px"
+      },
+      {
+        "name": "workspace-wide",
+        "value": "1180px"
+      }
+    ],
+    "textures": [
+      {
+        "name": "scan",
+        "value": "repeating-linear-gradient(to bottom, currentColor 0 1px, transparent 1px 4px)",
+        "purpose": "The system's single texture: logo, button hover, drop slots, active row."
+      },
+      {
+        "name": "scan-highlight",
+        "value": "repeating-linear-gradient(to bottom, rgba(193,160,172,1) 0 2px, rgba(193,160,172,0.6) 2px 4px)",
+        "purpose": "Inserted/active v2 span fill; Moonscape variant for v1."
+      },
+      {
+        "name": "elephant-tone",
+        "value": "line thickness = 0.32 + tone(x, y); light from upper left",
+        "purpose": "Line weight carries the mascot's form: full lines on head, ear and back; thin, broken lines on the belly, far legs and toward the ground."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Heather slab with mono label; scanlines wash in on hover.",
+      "html": "<button class=\"ds-btn\">Compare versions</button>",
+      "css": ".ds-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border: 1px solid #f0d9e4; background: #f0d9e4; color: #16131f; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; letter-spacing: 0.02em; border-radius: 0; cursor: pointer; transition: transform 0.25s cubic-bezier(0.16,1,0.3,1); } .ds-btn::after { content: ''; position: absolute; inset: 0; color: #16131f; opacity: 0; background: repeating-linear-gradient(to bottom, currentColor 0 1px, transparent 1px 4px); transition: opacity 0.3s cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover::after { opacity: 0.12; } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid #c1a0ac; outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action; underline and the shared SVG arrow nudge on hover.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#\">Try the demo pair <svg class=\"ds-arrow\" width=\"16\" height=\"10\" viewBox=\"0 0 22 12\" aria-hidden=\"true\"><path d=\"M0 6h19M14 1l6 5-6 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg></a>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 4px; color: #f0d9e4; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; text-decoration: none; text-underline-offset: 0.22em; } .ds-btn-ghost .ds-arrow { transition: transform 0.3s cubic-bezier(0.16,1,0.3,1); } .ds-btn-ghost:hover { text-decoration: underline; } .ds-btn-ghost:hover .ds-arrow { transform: translateX(4px); } .ds-btn-ghost:focus-visible { outline: 2px solid #c1a0ac; outline-offset: 3px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Change-type filter with a square colour dot; unpressed strikes through.",
+      "html": "<div style=\"display:flex;gap:10px;background:#16131f;padding:12px\"><button class=\"ds-chip\" aria-pressed=\"true\"><span class=\"ds-dot\" data-type=\"added\"></span>Added 4</button><button class=\"ds-chip\" aria-pressed=\"false\"><span class=\"ds-dot\" data-type=\"removed\"></span>Removed 2</button></div>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; background: none; color: #f0d9e4; border: 1px solid rgba(240,217,228,0.14); font: 13px Geist, system-ui, sans-serif; cursor: pointer; transition: border-color 0.2s, opacity 0.2s, background 0.2s; } .ds-chip[aria-pressed='true'] { border-color: rgba(240,217,228,0.35); background: #1e1a29; } .ds-chip[aria-pressed='false'] { opacity: 0.55; text-decoration: line-through; } .ds-chip:hover { border-color: #f0d9e4; } .ds-chip:focus-visible { outline: 2px solid #c1a0ac; outline-offset: 3px; } .ds-dot { width: 9px; height: 9px; background: #f0d9e4; } .ds-dot[data-type='added'] { background: #c1a0ac; } .ds-dot[data-type='removed'] { background: #806c79; }"
+    },
+    {
+      "name": "Change Badges",
+      "kind": "chip",
+      "refersTo": "badge-modified",
+      "description": "Silkscreen status tags; removed is Decanting text on black with a Moonscape outline; unclear is first-class.",
+      "html": "<div style=\"display:flex;gap:10px;background:#16131f;padding:12px\"><span class=\"ds-badge\">MODIFIED</span><span class=\"ds-badge\" data-type=\"added\">ADDED</span><span class=\"ds-badge\" data-type=\"removed\">REMOVED</span><span class=\"ds-badge\" data-type=\"moved\">MOVED</span><span class=\"ds-badge\" data-type=\"unclear\">UNCLEAR HOW</span></div>",
+      "css": ".ds-badge { font-family: Silkscreen, ui-monospace, monospace; font-size: 10.5px; letter-spacing: 0.04em; padding: 3px 6px 2px; background: #f0d9e4; color: #16131f; } .ds-badge[data-type='added'] { background: #c1a0ac; } .ds-badge[data-type='removed'] { background: #16131f; color: #c1a0ac; outline: 1px solid #806c79; outline-offset: -1px; } .ds-badge[data-type='moved'] { background: transparent; color: #f0d9e4; outline: 1.5px solid #f0d9e4; outline-offset: -1.5px; } .ds-badge[data-type='unclear'] { background: transparent; color: #f0d9e4; outline: 1px dashed #f0d9e4; outline-offset: -1px; }"
+    },
+    {
+      "name": "Drop Slot",
+      "kind": "input",
+      "refersTo": "drop-slot",
+      "description": "Dashed file slot; scanlines rise in on hover and drag.",
+      "html": "<label class=\"ds-slot\"><span class=\"ds-tag\">V2</span><span class=\"ds-label\">Drop the revised version</span><span class=\"ds-meta\">PDF, DOCX, TXT</span></label>",
+      "css": ".ds-slot { position: relative; display: grid; align-content: space-between; gap: 6px; width: 240px; min-height: 112px; padding: 14px 16px; border: 1px dashed rgba(240,217,228,0.32); background: rgba(240,217,228,0.02); color: #f0d9e4; font-family: Geist, system-ui, sans-serif; cursor: pointer; transition: border-color 0.3s cubic-bezier(0.16,1,0.3,1); } .ds-slot::before { content: ''; position: absolute; inset: 0; pointer-events: none; color: #f0d9e4; background: repeating-linear-gradient(to bottom, currentColor 0 1px, transparent 1px 4px); opacity: 0; clip-path: inset(100% 0 0 0); transition: clip-path 0.6s cubic-bezier(0.16,1,0.3,1), opacity 0.6s cubic-bezier(0.16,1,0.3,1); } .ds-slot:hover { border-color: #c1a0ac; } .ds-slot:hover::before { clip-path: inset(0 0 0 0); opacity: 0.06; } .ds-slot:focus-within { border: 1px solid #f0d9e4; } .ds-tag { font-family: Silkscreen, ui-monospace, monospace; font-size: 13px; letter-spacing: 0.06em; color: #c1a0ac; } .ds-label { font-size: 17px; font-weight: 500; } .ds-meta { font-size: 13px; color: #a38f9b; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "Pixel wordmark left, mono links right ending in an outlined Compare.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-wordmark\">ELLE</span><span class=\"ds-links\"><a href=\"#\">How it works</a><a href=\"#\">Honest answers</a><a href=\"#\" class=\"ds-cta\">Compare</a></span></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 32px; background: #16131f; color: #f0d9e4; } .ds-wordmark { font-family: Silkscreen, ui-monospace, monospace; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; } .ds-links { display: flex; align-items: center; gap: 28px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; } .ds-links a { color: #c9b3bf; text-decoration: none; transition: color 0.2s; text-underline-offset: 0.22em; } .ds-links a:hover { color: #f0d9e4; text-decoration: underline; } .ds-links .ds-cta { color: #f0d9e4; border: 1px solid rgba(240,217,228,0.14); padding: 8px 14px; } .ds-links .ds-cta:hover { border-color: #f0d9e4; text-decoration: none; } .ds-links a:focus-visible { outline: 2px solid #c1a0ac; outline-offset: 3px; }"
+    },
+    {
+      "name": "Paper Sheet with Cited Change",
+      "kind": "card",
+      "refersTo": "paper-sheet",
+      "description": "Contract text on heather paper; v1/v2 spans as striped highlights.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-sheet-head\"><span>§ 7.2</span><span>Limitation of Liability</span></div><p class=\"ds-line\"><span class=\"ds-ver\">V1</span><span>Liability shall not exceed $<mark class=\"ds-del\">1,000,000</mark>.</span></p><p class=\"ds-line\"><span class=\"ds-ver\">V2</span><span>Liability shall not exceed $<mark class=\"ds-ins\">500,000</mark>.</span></p></div>",
+      "css": ".ds-sheet { background: #f0d9e4; color: #16131f; padding: 32px; max-width: 520px; box-shadow: 0 30px 60px -30px rgba(0,0,0,0.7), 0 2px 0 rgba(0,0,0,0.2); } .ds-sheet-head { display: flex; justify-content: space-between; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 13px; color: #4a3f4b; padding-bottom: 14px; border-bottom: 1px solid rgba(22,19,31,0.18); margin-bottom: 22px; } .ds-line { display: grid; grid-template-columns: 34px 1fr; font-family: 'Source Serif 4 Variable', Georgia, serif; font-size: 1.15rem; line-height: 1.55; margin: 0 0 14px; } .ds-ver { font-family: Silkscreen, ui-monospace, monospace; font-size: 12px; padding-top: 0.45em; color: #4a3f4b; } .ds-del, .ds-ins { color: inherit; padding: 0 0.1em; } .ds-del { text-decoration: line-through; text-decoration-color: rgba(22,19,31,0.55); background: repeating-linear-gradient(to bottom, rgba(128,108,121,0.55) 0 2px, rgba(128,108,121,0.25) 2px 4px); } .ds-ins { background: repeating-linear-gradient(to bottom, rgba(193,160,172,1) 0 2px, rgba(193,160,172,0.6) 2px 4px); }"
+    },
+    {
+      "name": "Error Scene",
+      "kind": "custom",
+      "refersTo": "error-scene",
+      "description": "Decanting ground, huge pixel number, bouncing four-legged silhouette with ground shadow; reduced motion holds the jump apex.",
+      "html": "<div class=\"ds-err\"><div class=\"ds-stage\"><div class=\"ds-body\"></div><div class=\"ds-shadow\"></div></div><div><div class=\"ds-code\">404</div><p class=\"ds-err-title\">Elle couldn't find that page.</p></div></div>",
+      "css": ".ds-err { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px; padding: 40px; background: #c1a0ac; color: #16131f; } .ds-stage { display: grid; justify-items: center; align-content: end; height: 180px; } .ds-body { width: 110px; height: 70px; background: #16131f; border-radius: 50% 50% 20% 20%; animation: ds-jump 1.1s cubic-bezier(0.65,0,0.35,1) infinite; transform-origin: 50% 100%; } .ds-shadow { width: 80px; height: 14px; border-radius: 50%; background: #16131f; opacity: 0.9; margin-top: 12px; animation: ds-shadow 1.1s cubic-bezier(0.65,0,0.35,1) infinite; } .ds-code { font-family: Silkscreen, ui-monospace, monospace; font-weight: 700; font-size: 5rem; line-height: 0.85; margin-bottom: 18px; } .ds-err-title { font-family: Geist, system-ui, sans-serif; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.02em; margin: 0; } @keyframes ds-jump { 0%,100% { transform: translateY(0) scale(1.04,0.96); } 12% { transform: none; } 50% { transform: translateY(-60%) scale(0.98,1.03); } 88% { transform: none; } } @keyframes ds-shadow { 0%,100% { transform: scaleX(1); opacity: 0.9; } 50% { transform: scaleX(0.55); opacity: 0.35; } } @media (prefers-reduced-motion: reduce) { .ds-body, .ds-shadow { animation: none; } .ds-body { transform: translateY(-55%) scale(0.98,1.03); } .ds-shadow { transform: scaleX(0.58); opacity: 0.4; } }"
+    },
+    {
+      "name": "Arrow",
+      "kind": "custom",
+      "description": "The one directional arrow: inline SVG stroke in currentColor, mirrored for left. Replaces typed arrow glyphs.",
+      "html": "<span class=\"ds-arrow-demo\">Back to Elle <svg width=\"16\" height=\"10\" viewBox=\"0 0 22 12\" aria-hidden=\"true\"><path d=\"M0 6h19M14 1l6 5-6 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg></span>",
+      "css": ".ds-arrow-demo { display: inline-flex; align-items: center; gap: 8px; padding: 12px; background: #16131f; color: #f0d9e4; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Scanline Clerk",
+    "overview": "Elle is a night-shift reading room drawn in horizontal lines. The ground is Back in Black; everything that carries meaning (the mascot, the logo mark, button hovers, the active list row, highlighted spans) is built from the same 1px-on-4px scanline. The product's job is finding which line changed, so the line is both the ornament and the evidence. Contracts themselves sit on heather paper inside the dark shell, set in a book serif, so the reader always knows which surface is the document and which is the tool.\n\nDensity is calm on the landing page and tight in the compare workspace: one gutter token governs both, hairline rules divide regions, and there are no cards floating on cards. Corners are square everywhere in the UI. Motion is spent in one place at a time: the elephant assembles from lines once on load, parts around the cursor and re-knits with a spring; otherwise things move only when the user asks. The intensity target is striking and smooth, explicitly not overdone.\n\nConfirmed rejections from the direction contract: no glass surfaces, no gradient text, and no \"chat with your PDF\" gradient blob with a prompt box.",
+    "keyCharacteristics": [
+      "Five-colour binding palette (palette.jpg), dark ground, heather ink.",
+      "Scanline texture as the single recurring material.",
+      "Pixel face (Silkscreen) for big statements, numbers, version tags and status badges only.",
+      "Paper sheets for contract text; mono for spans, clause numbers and citations.",
+      "Square corners, hairline rules, one soft shadow under paper.",
+      "v1 is Moonscape, v2 is Decanting, everywhere."
+    ],
+    "rules": [
+      {
+        "name": "The Version Colour Rule",
+        "body": "v1 is always Moonscape and v2 is always Decanting, in tags, dots, highlights and the mascot's ghost/front figure. Never swap them and never use either for anything that is not a version or change type.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Inversion Rule",
+        "body": "Contract text lives on Mountain Heather paper with Back in Black ink; on paper, selection inverts to black on heather. The tool chrome never uses the paper fill except for the primary button and the error scene.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pixel Budget Rule",
+        "body": "Silkscreen is for statements, numbers and short status tags. Never set a sentence of running text, a button label or a citation in it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "Grotesk speaks for the tool, serif speaks for the contract, mono speaks for the evidence (spans, sections, characters). Keep each in its lane.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal Step Rule",
+        "body": "To show selection or grouping, step the surface colour (to Raised Night or Funkie Friday) and, where it earns it, overlay scanlines at very low opacity (0.035 to 0.12). Do not add shadows to chrome.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** build texture from the one scanline token (1px line, 4px pitch, currentColor) and keep its opacity low on chrome (0.035 to 0.12).",
+      "**Do** keep v1 on Moonscape and v2 on Decanting in every tag, dot, highlight and illustration.",
+      "**Do** set contract text in Source Serif 4 on Mountain Heather paper, max 70ch, and citations in Geist Mono.",
+      "**Do** keep UI corners at 0 and divide regions with the 14% heather hairline.",
+      "**Do** use Heather Quiet (#a38f9b) as the dimmest text colour on the dark ground.",
+      "**Do** give \"unclear how\" and \"not found\" their own visible treatment: the dashed-outline badge for unclear, a Decanting \"not found\" citation for a missing side.",
+      "**Do** use the exponential ease-out (cubic-bezier(0.16, 1, 0.3, 1)) for state transitions and honour reduced motion by drawing final states, or for a looping illustration by holding its most telling key frame.",
+      "**Do** draw directional arrows with the one shared SVG arrow (22 by 12 viewBox, 1.6 stroke, currentColor, mirrored for left), never a typed arrow glyph."
+    ],
+    "donts": [
+      "**Don't** use glass, backdrop blur or gradient text.",
+      "**Don't** use smooth decorative gradients; the only gradients in the system are hard-stop scanline stripes.",
+      "**Don't** set running text, buttons or citations in Silkscreen.",
+      "**Don't** add drop shadows to UI chrome; only paper gets the lift.",
+      "**Don't** round UI corners; curves are reserved for the elephant and its ground shadow.",
+      "**Don't** introduce colours outside the five-colour palette and its listed text steps."
+    ]
+  }
+}

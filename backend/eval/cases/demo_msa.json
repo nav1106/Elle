@@ -1,0 +1,25 @@
+{
+  "v1": "app/demo/msa_v1.txt",
+  "v2": "app/demo/msa_v2.txt",
+  "note": "Synthetic pair. Each entry is one known edit. 'cite' must appear inside the cited v2 span (or v1 span for removals).",
+  "expected": [
+    {"type": "modified", "clause": "preamble", "cite_v1": "March 1", "cite_v2": "April 15"},
+    {"type": "modified", "clause": "1", "cite_v2": "Personal Data"},
+    {"type": "modified", "clause": "2", "cite_v1": "reasonable skill and care", "cite_v2": "industry standards"},
+    {"type": "modified", "clause": "3", "cite_v1": "thirty (30)", "cite_v2": "forty-five (45)"},
+    {"type": "modified", "clause": "3", "cite_v1": "sixty (60)", "cite_v2": "thirty (30)"},
+    {"type": "moved", "clause": "4", "cite_v2": "Confidentiality"},
+    {"type": "modified", "clause": "6", "cite_v1": "sixty (60)", "cite_v2": "thirty (30)"},
+    {"type": "unclear", "clause": "7", "cite_v2": "licensed, not sold"},
+    {"type": "modified", "clause": "8.2", "cite_v1": "$1,000,000", "cite_v2": "$500,000"},
+    {"type": "modified", "clause": "9", "cite_v1": "shall", "cite_v2": "may"},
+    {"type": "removed", "clause": "10", "cite_v1": "Non-Solicitation"},
+    {"type": "modified", "clause": "10", "cite_v1": "Delaware", "cite_v2": "New York"},
+    {"type": "modified", "clause": "10", "cite_v1": "Wilmington, Delaware", "cite_v2": "New York County"},
+    {"type": "added", "clause": "12", "cite_v2": "Data Protection"}
+  ],
+  "allowed_minor": 2,
+  "no_answer": [
+    {"question": "Did the indemnification cap change?", "expect": "not found"}
+  ]
+}
