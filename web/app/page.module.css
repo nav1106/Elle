@@ -117,7 +117,7 @@
   .entry { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .links a:not(.navCta) { display: none; }
+  .links a:not(.navCta):not(.navAccount) { display: none; }
   .hero { padding-top: 84px; }
   .heroCopy { gap: 20px; }
   .elephant { height: 46vw; margin-bottom: 0; }

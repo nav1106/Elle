@@ -41,6 +41,9 @@ def _first(p: re.Pattern, s: str) -> str | None:
 _MARKER = re.compile(r"(?:\(?\d+(?:\.\d+)*[.)]?|\(?[a-z]{1,4}[.)]|\([a-z]{1,4}\))?")
 
 
+_PAGE_NUMBER = re.compile(r"(?:page\s*)?\d{1,4}(?:\s*(?:of|/)\s*\d{1,4})?|-\s*(?:\d{1,4}|[ivxlc]{1,5})\s*-|\[\d{1,4}\]", re.I)
+
+
 def rule_explanation(kind: str, before: str, after: str, ctx_before: str, ctx_after: str, meta: dict) -> str:
     if kind == "added":
         return f"New clause “{meta.get('title', '')}” appears only in v2. Not found in v1."
@@ -71,12 +74,23 @@ def rule_explanation(kind: str, before: str, after: str, ctx_before: str, ctx_af
         if not a:
             return f"Numbering changed: clause number “{before.strip()}” was dropped ({cut})."
         return f"Numbering changed: “{before.strip()}” is now “{after.strip()}” ({cut})."
+    if not b or not a:
+        lone = (before or after).strip()
+        ctx = ctx_before if b else ctx_after
+        if (_PAGE_NUMBER.fullmatch(lone)
+                and re.search(r"(?:^|\n)[ \t]*" + re.escape(lone) + r"[ \t]*(?:\n|$)", ctx)):
+            # a page number left in the text by the source document: layout, not wording
+            return f"Page number “{lone}” {'removed' if b else 'added'}: page layout, not contract text."
     if (b, a) in _MODALS:
         return _MODALS[(b, a)]
     ren = meta.get("renumbered") or {}
     if b in ren and ren[b] == a and re.search(r"Section\s*$", ctx_before[: max(0, ctx_before.find(before))] if before in ctx_before else ""):
         return f"Cross-reference updated from Section {before} to Section {after} to follow the renumbering."
+    # a value can only have *changed* when the edit replaced text: a pure addition or deletion
+    # (e.g. a table row dropped) must not pair an amount it removed with an unrelated one nearby
     for label, pat in (("Amount", _MONEY), ("Date", _DATE), ("Period", _DURATION), ("Rate", _PERCENT)):
+        if not b or not a:
+            break
         xs = [x for x in pat.findall(ctx_before) if x not in pat.findall(ctx_after)]
         ys = [y for y in pat.findall(ctx_after) if y not in pat.findall(ctx_before)]
         if xs and ys:

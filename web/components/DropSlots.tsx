@@ -3,6 +3,7 @@
 import Arrow from "@/components/Arrow";
 import { useRef, useState } from "react";
 import { ACCEPT, HOSTED } from "@/lib/api";
+import { useSession } from "@/lib/supabase";
 import styles from "./DropSlots.module.css";
 
 type Files = { v1: File | null; v2: File | null };
@@ -61,6 +62,7 @@ export default function DropSlots({ onCompare, onDemo, busy = false, compact = f
   onCompare: (files: Files) => void; onDemo: () => void; busy?: boolean; compact?: boolean;
 }) {
   const [files, setFiles] = useState<Files>({ v1: null, v2: null });
+  const session = useSession();
   const ready = !!files.v1 && !!files.v2;
   return (
     <form
@@ -89,7 +91,9 @@ export default function DropSlots({ onCompare, onDemo, busy = false, compact = f
       </div>
       <p className={styles.hint}>
         PDF, DOCX, TXT or MD, up to 10&nbsp;MB each. Demo contracts are synthetic.
-        {HOSTED && <> This is a public demo: don’t upload confidential contracts. Uploads are compared in memory and not kept.</>}
+        {session
+          ? <> Signed in: both files and the result are saved to your documents until you delete them.</>
+          : HOSTED && <> This is a public demo: don’t upload confidential contracts. Without signing in, uploads are compared in memory and not kept.</>}
       </p>
     </form>
   );

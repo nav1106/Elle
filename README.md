@@ -97,8 +97,22 @@ Scripted edits include a sub-clause inserted at the head of a numbered run, so e
 
 ## Hosted demo
 
-API on Render's free plan (`backend/Dockerfile.slim`, `render.yaml`: no matching models, same eval scores), web app on Vercel with `NEXT_PUBLIC_ELLE_API` pointing at it. The hosted API keeps no uploads (`ELLE_CACHE=off`) and uses rule explanations only. `backend/Dockerfile` is the full image with both models, for a host with 8 GB+ RAM. Steps: [DEPLOY.md](DEPLOY.md).
+API on Render's free plan (`backend/Dockerfile.slim`, `render.yaml`: no matching models, same eval scores), web app on Vercel with `NEXT_PUBLIC_ELLE_API` pointing at it. Anonymous comparisons keep nothing (`ELLE_CACHE=off`) and use rule explanations only. `backend/Dockerfile` is the full image with both models, for a host with 8 GB+ RAM. Steps: [DEPLOY.md](DEPLOY.md).
+
+## Accounts, versions and history
+
+Optional, with Supabase (sign-in by email link or Google; Postgres for storage). Signed-in users get **documents** that collect versions over time: each new version is compared with the previous one at once, and any two versions can be compared on demand. Every comparison is kept in **History** until the user deletes it (per comparison, version, document, or the whole account). Original PDFs are stored so saved comparisons keep the page view.
+
+- `backend/app/db.py`: tables `documents`, `versions`, `comparisons` (SQLAlchemy). `DATABASE_URL` = Postgres; unset = a local SQLite file. On Postgres they live in schema `elle` with row level security on, so Supabase's public REST API can't read them.
+- `backend/app/auth.py`: verifies Supabase access tokens (project signing keys via JWKS, or the legacy shared secret).
+- `backend/app/library.py`: the API (`/api/documents`, `/api/comparisons`, `/api/me`, ...). Every query is filtered by the caller's user id; per-user storage quota `ELLE_USER_QUOTA_MB`.
+- Web: `/signin`, `/documents`, `/documents/[id]`, `/history`, `/account`; `/compare?c=<id>` reopens a saved comparison. Without `NEXT_PUBLIC_SUPABASE_*` none of this appears.
+- Tests: `python -m pytest` in `backend/` (sign-in tokens, ownership checks, versions, deletion, quota).
+
+## PDF page furniture and split tables
+
+`layout.read_pdf` drops running headers and footers (lines at the top or bottom of a page that repeat on other pages, numbers aside) and page numbers, drops a table's header row when it is repeated at the top of the page the table continues onto, and joins pages with a plain line break. Re-paginating a contract therefore no longer shows as changes. Word tables are read in document order, a row per line. A lone page number that the source text itself carries is reported as a minor "Page number" change, hidden by default. Check: `python -m eval.check_pdfs` (fixtures from `python -m eval.make_pdf_tables`, which needs Edge or Chrome).
 
 ## Not built yet (per CLAUDE.md build order)
 
-Postgres + pgvector (not needed yet: only leftover clauses are embedded, per comparison), OCR for scanned PDFs, table-merge logic for Docling, more than two documents.
+pgvector for search across contracts (only leftover clauses are embedded, per comparison), OCR for scanned PDFs, clause-by-clause history across a whole version chain.

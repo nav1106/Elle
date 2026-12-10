@@ -86,14 +86,60 @@ def normalize_with_map(raw: str) -> tuple[str, list[int]]:
     return text, idx
 
 
+_PAGE_NO = re.compile(r"(?:page\s*)?#(?:\s*(?:of|/)\s*#)?|-\s*(?:#|[ivxlc]+)\s*-|\[#\]|[ivxlc]{1,5}")
+EDGE_LINES = 2  # lines at the top and bottom of a page that may be running headers/footers
+
+
+def _shape(line: str) -> str:
+    """A line with its numbers blanked, so "Page 2 of 9" and "Page 3 of 9" look the same."""
+    return re.sub(r"\d+", "#", " ".join(line.lower().split()))
+
+
+def _furniture(pages: list[list[str]]) -> list[set[int]]:
+    """Indexes of each page's running header/footer lines and page numbers.
+
+    A line counts when it sits in the top or bottom EDGE_LINES of its page and either
+    looks like a page number or repeats (numbers aside) in the same place on another page.
+    Without this, a footer that lands mid-clause in one version and elsewhere in the
+    other reads as text added and removed."""
+    def edges(lines: list[str]):
+        idx = [i for i, ln in enumerate(lines) if ln.strip()]
+        return [("top", i) for i in idx[:EDGE_LINES]] + [("bottom", i) for i in idx[-EDGE_LINES:]]
+
+    seen: dict[tuple[str, str], set[int]] = {}
+    for n, lines in enumerate(pages):
+        for where, i in edges(lines):
+            seen.setdefault((where, _shape(lines[i])), set()).add(n)
+    out: list[set[int]] = []
+    for n, lines in enumerate(pages):
+        drop: set[int] = set()
+        for where, i in edges(lines):
+            shape = _shape(lines[i])
+            if _PAGE_NO.fullmatch(shape) or (len(pages) > 1 and len(seen[(where, shape)]) > 1):
+                drop.add(i)
+        out.append(drop)
+    return out
+
+
+def _repeated_head(prev: list[str], lines: list[str], drop: set[int]) -> set[int]:
+    """A table's column-header row printed again at the top of the page it continues onto."""
+    before = {" ".join(ln.split()) for ln in prev if ln.strip()}
+    for i, ln in enumerate(lines):
+        if i in drop or not ln.strip():
+            continue
+        text = " ".join(ln.split())
+        return {i} if text in before and len(text.split()) >= 2 and not text.endswith((".", ";", ":")) else set()
+    return set()
+
+
 def read_pdf(data: bytes) -> tuple[str, Layout]:
     import pypdfium2 as pdfium
 
     doc = pdfium.PdfDocument(data)
+    pages: list[tuple[float, float]] = []
+    page_lines: list[list[str]] = []                 # each page's text, line by line
+    page_boxes: list[list[list[Box | None]]] = []    # a box per character of each line
     try:
-        raw: list[str] = []
-        src: list[Box | None] = []
-        pages: list[tuple[float, float]] = []
         for n in range(len(doc)):
             page = doc[n]
             cl, cb, cr, ct = page.get_cropbox()
@@ -105,28 +151,54 @@ def read_pdf(data: bytes) -> tuple[str, Layout]:
             # pdfium reports a hyphen at a line end as \x02 or U+FFFE (sometimes plus a line break).
             # In contracts these are nearly always real compounds ("third-party", "know-how"), so
             # keep a plain "-" and drop the break: re-wrapped text must not read as a change.
-            for m in re.finditer("[\x02￾](\r\n|\n|\r)?", text):
+            for m in re.finditer("[\x02\ufffe](\r\n|\n|\r)?", text):
                 skip.update(range(m.start() + 1, m.end()))
-            kept: list[str] = []
+            lines: list[str] = []
+            boxes: list[list[Box | None]] = []
+            cur: list[str] = []
+            cur_b: list[Box | None] = []
             for i, ch in enumerate(text):
-                if i in skip:
+                if i in skip or ch == "\r":
                     continue
-                if ch in "\x02￾":
+                if ch == "\n":
+                    lines.append("".join(cur))
+                    boxes.append(cur_b)
+                    cur, cur_b = [], []
+                    continue
+                if ch in "\x02\ufffe":
                     ch = "-"
-                kept.append(ch)
+                cur.append(ch)
                 if ch.isspace():
-                    src.append(None)
+                    cur_b.append(None)
                     continue
                 l, b, r, t = tp.get_charbox(i, loose=True)
-                src.append((n, (l - cl) / w, (ct - t) / h, (r - cl) / w, (ct - b) / h) if r > l else None)
-            raw.append("".join(kept))
-            if n < len(doc) - 1:
-                raw.append("\n\n")
-                src.extend([None, None])
+                cur_b.append((n, (l - cl) / w, (ct - t) / h, (r - cl) / w, (ct - b) / h) if r > l else None)
+            lines.append("".join(cur))
+            boxes.append(cur_b)
+            page_lines.append(lines)
+            page_boxes.append(boxes)
             tp.close()
             page.close()
     finally:
         doc.close()
+
+    drops = _furniture(page_lines)
+    for n in range(1, len(page_lines)):
+        drops[n] |= _repeated_head(page_lines[n - 1], page_lines[n], drops[n])
+
+    # Pages join with a plain line break, like lines within a page: the text must not
+    # depend on where page breaks fall, or a re-paginated version reads as changed.
+    raw: list[str] = []
+    src: list[Box | None] = []
+    for n, (lines, boxes) in enumerate(zip(page_lines, page_boxes)):
+        for i, (ln, bx) in enumerate(zip(lines, boxes)):
+            if i in drops[n]:
+                continue
+            if raw:
+                raw.append("\n")
+                src.append(None)
+            raw.append(ln)
+            src.extend(bx)
     full = "".join(raw)
     text, idx = normalize_with_map(full)
     return text, Layout(pages, [src[i] for i in idx])

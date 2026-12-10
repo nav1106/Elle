@@ -16,7 +16,7 @@ RUN pip install -r requirements.txt
 
 COPY app ./app
 
-RUN useradd -m -u 1000 elle
+RUN useradd -m -u 1000 elle && mkdir -p /srv/.cache && chown elle /srv/.cache  # local SQLite when DATABASE_URL is unset
 USER elle
 
 EXPOSE 10000

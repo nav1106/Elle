@@ -21,7 +21,7 @@ UNCLEAR_KEPT = 0.2         # at most this share of the old text touched: the cla
 CACHE_DIR = Path(os.getenv("ELLE_CACHE_DIR") or Path(__file__).resolve().parent.parent / ".cache")
 # ELLE_CACHE=off keeps uploaded text off disk (hosted demo); results are then recomputed each time
 CACHE_ON = os.getenv("ELLE_CACHE", "on").lower() not in ("off", "0", "false", "no")
-PIPELINE_VERSION = "0.5.6"  # bump when segmenting/alignment/diff logic changes, to invalidate the cache
+PIPELINE_VERSION = "0.5.8"  # bump when segmenting/alignment/diff logic changes, to invalidate the cache
 
 
 class NoClauses(Exception):
@@ -121,7 +121,7 @@ def compare_texts(t1: str, t2: str, name1: str = "v1", name2: str = "v2") -> dic
                                 ch["v1"]["sentence"]["text"] if ch["v1"] else "",
                                 ch["v2"]["sentence"]["text"] if ch["v2"] else "", ch["meta"])
         # "minor" comes from the rules, so a model's wording never changes what counts as a change
-        ch["minor"] = rule.startswith(("Cross-reference updated", "Numbering changed"))
+        ch["minor"] = rule.startswith(("Cross-reference updated", "Numbering changed", "Page number"))
         text, status, raw = None, "off", ""
         if ch["type"] == "modified" and not ch["minor"]:
             text, status, raw = llm_explanation(before, after, ch["v1"]["sentence"]["text"], ch["v2"]["sentence"]["text"], ch["meta"]["title"])

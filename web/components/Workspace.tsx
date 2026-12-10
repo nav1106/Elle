@@ -9,7 +9,10 @@ import DocPane from "./DocPane";
 import PdfPane from "./PdfPane";
 import ErrorScene from "./ErrorScene";
 import ScanElephant from "./ScanElephant";
-import { ApiError, compareDemo, compareFiles, handoff, MAX_MB, type Change, type ChangeType, type CompareResult } from "@/lib/api";
+import Link from "next/link";
+import AccountLink from "./AccountLink";
+import { ApiError, compareDemo, compareFiles, handoff, library, MAX_MB, type Change, type ChangeType, type CompareResult } from "@/lib/api";
+import { AUTH_ON, useSession } from "@/lib/supabase";
 import styles from "./Workspace.module.css";
 
 type State =
@@ -84,18 +87,31 @@ export default function Workspace() {
     }, `${chosen.v1?.name} → ${chosen.v2?.name}`);
   }, [run]);
 
+  // a saved comparison: the stored result, plus the original PDFs for the page view
+  const runSaved = useCallback((id: string) => run(async () => {
+    const r = await library.comparison(id);
+    const s = r.saved!;
+    const [f1, f2] = await Promise.all([
+      s.v1.pdf ? library.file(s.v1.id, r.docs.v1.name).catch(() => null) : null,
+      s.v2.pdf ? library.file(s.v2.id, r.docs.v2.name).catch(() => null) : null,
+    ]);
+    files.current = { v1: f1, v2: f2 };
+    return r;
+  }, "Opening a saved comparison"), [run]);
+
   const runDemo = useCallback(() => { files.current = { v1: null, v2: null }; return run(compareDemo, "Synthetic services agreement, v1 → v2"); }, [run]);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    if (params.get("demo")) runDemo();
+    if (params.get("c")) runSaved(params.get("c")!);
+    else if (params.get("demo")) runDemo();
     else if (params.get("from") === "hero") {
       const f = handoff.take();
       if (f) runFiles(f);
       else router.replace("/compare");
     }
-  }, [params, runDemo, runFiles, router]);
+  }, [params, runDemo, runFiles, runSaved, router]);
 
   const result = state.s === "done" ? state.r : null;
   const visible = useMemo(
@@ -147,6 +163,12 @@ export default function Workspace() {
   }, [result, visible, active]);
 
   const reset = () => { setState({ s: "idle" }); router.replace("/compare"); };
+  const session = useSession();
+  // after a signed-in comparison, put its id in the address so a reload or a shared tab reopens it
+  useEffect(() => {
+    const id = result?.saved?.comparison_id;
+    if (id && params.get("c") !== id) router.replace(`/compare?c=${id}`, { scroll: false });
+  }, [result, params, router]);
 
   return (
     <div className={styles.shell}>
@@ -160,6 +182,14 @@ export default function Workspace() {
           </p>
         ) : <span />}
         <div className={styles.barRight}>
+          {result?.saved ? (
+            <Link href={`/documents/${result.saved.document_id}`} className={styles.saved} title="Open the document">
+              Saved to <span>{result.saved.document_title}</span> · V{result.saved.v1.number} → V{result.saved.v2.number}
+            </Link>
+          ) : result && AUTH_ON && session === null && !params.get("demo") ? (
+            <Link href="/signin?next=/documents" className={styles.saved}>Not saved · sign in to keep comparisons</Link>
+          ) : null}
+          <AccountLink className={styles.account} />
           {result && <span className={styles.engine}>Explanations: {result.engine.explainer === "rules" ? "rules (no model set)" : result.engine.explainer}</span>}
           {state.s !== "idle" && <button className={styles.newBtn} onClick={reset}>New comparison</button>}
         </div>

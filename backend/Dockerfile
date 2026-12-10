@@ -23,7 +23,7 @@ d('Qwen/Qwen3-Embedding-0.6B'); d('BAAI/bge-reranker-v2-m3')" \
 COPY app ./app
 
 # Spaces run the container as uid 1000
-RUN useradd -m -u 1000 elle
+RUN useradd -m -u 1000 elle && mkdir -p /srv/.cache && chown elle /srv/.cache  # local SQLite when DATABASE_URL is unset
 USER elle
 
 EXPOSE 7860

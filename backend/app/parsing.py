@@ -52,6 +52,34 @@ def _try_docling(data: bytes, ext: str) -> str | None:
         return None
 
 
+def _docx_blocks(d) -> list[str]:
+    """Paragraphs and tables in document order. A table becomes one block, a row per line,
+    cells separated by spaces (as rows read from a PDF), so a table that Word splits over
+    pages, or that has a repeated header row, still reads as one continuous table."""
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
+
+    out: list[str] = []
+    for child in d.element.body.iterchildren():
+        tag = child.tag.rsplit("}", 1)[-1]
+        if tag == "p":
+            out.append(Paragraph(child, d).text)
+        elif tag == "tbl":
+            rows: list[str] = []
+            for i, row in enumerate(Table(child, d).rows):
+                cells: list[str] = []
+                for cell in row.cells:  # merged cells repeat; keep each once
+                    t = " ".join(cell.text.split())
+                    if t and (not cells or cells[-1] != t):
+                        cells.append(t)
+                line = " ".join(cells)
+                # header rows marked "repeat at top of each page" are stored once; drop exact repeats
+                if line and not (i and row._tr.trPr is not None and row._tr.trPr.xpath("./w:tblHeader")):
+                    rows.append(line)
+            out.append("\n".join(rows))
+    return out
+
+
 def extract_text(name: str, data: bytes) -> str:
     return extract(name, data)[0]
 
@@ -100,7 +128,7 @@ def extract(name: str, data: bytes):
             import docx  # python-docx
 
             d = docx.Document(io.BytesIO(data))
-            paras = [p.text for p in d.paragraphs]
+            paras = _docx_blocks(d)
         except Exception as exc:
             raise ParseError(f"Could not read the Word file ({exc.__class__.__name__}).") from exc
         return normalize("\n\n".join(paras)), None

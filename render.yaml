@@ -17,3 +17,12 @@ services:
     envVars:
       - key: ELLE_CORS
         sync: false   # your Vercel address, set after the web app is deployed
+      # saved documents and sign-in (see DEPLOY.md, part 3); leave unset to run without accounts
+      - key: DATABASE_URL
+        sync: false   # Supabase -> Connect -> Session pooler URI (Render has no IPv6, so not the direct one)
+      - key: SUPABASE_URL
+        sync: false   # https://<project-ref>.supabase.co
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false   # secret key, only used to delete a user's sign-in when they delete their account
+      - key: ELLE_USER_QUOTA_MB
+        value: "50"

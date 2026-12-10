@@ -4,6 +4,7 @@ import Logo from "@/components/Logo";
 import ScanElephant from "@/components/ScanElephant";
 import HeroActions from "@/components/HeroActions";
 import Reveal from "@/components/Reveal";
+import AccountLink from "@/components/AccountLink";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -14,6 +15,7 @@ export default function Home() {
         <nav aria-label="Primary" className={styles.links}>
           <a href="#how">How it works</a>
           <a href="#honest">Honest answers</a>
+          <AccountLink className={styles.navAccount} />
           <Link href="/compare" className={styles.navCta}>Compare</Link>
         </nav>
       </header>
