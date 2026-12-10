@@ -213,7 +213,7 @@ export default function Workspace() {
             {result.stats.minor > 0 && (
               <label className={styles.minor}>
                 <input type="checkbox" checked={showMinor} onChange={(e) => setShowMinor(e.target.checked)} />
-                Show renumbered references <span className="num">({result.stats.minor})</span>
+                Show renumbering <span className="num">({result.stats.minor})</span>
               </label>
             )}
           </div>

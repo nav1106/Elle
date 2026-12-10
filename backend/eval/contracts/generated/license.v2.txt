@@ -314,7 +314,9 @@ Source: CYTODYN INC., 10-Q, 1/9/2020
 
 3.3 Operating Principles; Expenses. The Parties hereby acknowledge and agree that the deliberations and decision-making of the JC, and any subcommittee established by the JC shall be in accordance with the following operating principles: (a) decisions should be made in a prompt manner; and (b) the Parties' mutual objective is to maximize the clinical and commercial success of the Licensed Products in the Field in the Territory, consistent with sound and ethical business and scientific practices. The Parties shall each bear all expenses of their respective representatives on the JC, Alliance Managers and any other subcommittee established under this Agreement and such costs shall not be included in any other category of expenses under this Agreement, nor will they be deducted from Net Sales. The JC, the Alliance Managers and any other committees established pursuant to this Agreement or as determined by the foregoing committees, will have only such powers as are specifically delegated to it in this Agreement, and will have no power to amend this Agreement or waive a Party's rights or obligations under this Agreement. Either Party may propose topics for inclusion in the agenda for a meeting of the JC; provided that that the chairperson of the JC shall have the authority to determine in which order such topics are discussed in the subject meeting.
 
-3.4 Information Disclosure. Information that otherwise falls under the definition of Confidential Information contained in reports made pursuant to Section 3.1 or otherwise communicated between the Parties will be subject to the confidentiality provisions of Section 10.1. Each Party shall have the right to use the Confidential Information disclosed by the other Party without charge, but only to the extent necessary to enable each Party to carry out its respective role defined in this Agreement or otherwise in exercise of rights granted to it pursuant to this Agreement.
+3.4 Information Disclosure. Information that otherwise falls under the definition of Confidential Information contained in reports made pursuant to Section 3.1 or otherwise communicated between the Parties will be subject to the confidentiality provisions of Section 10.1.
+
+3.5 Each Party shall have the right to use the Confidential Information disclosed by the other Party without charge, but only to the extent necessary to enable each Party to carry out its respective role defined in this Agreement or otherwise in exercise of rights granted to it pursuant to this Agreement, unless the parties agree otherwise in writing.
 
 ARTICLE 4 DEVELOPMENT
 
@@ -544,9 +546,7 @@ authority to award punitive or any other type of damages not measured by a Party
 
 Source: CYTODYN INC., 10-Q, 1/9/2020
 
-12.8 Confidentiality. Any and all activities conducted under this Article 12, including any and all proceedings and decisions hereunder, shall be deemed Confidential Information of each of the Parties, and shall be subject to Article 10.
-
-12.9 WAIVER OF RIGHT TO JURY TRIAL. In connection with the Parties' rights under this Article 12, EACH PARTY, TO THE EXTENT PERMITTED BY LAW, KNOWINGLY, VOLUNTARILY, AND INTENTIONALLY WAIVES ITS RIGHT TO A TRIAL BY JURY IN ANY ACTION OR OTHER LEGAL PROCEEDING ARISING OUT OF OR RELATING TO THIS AGREEMENT AND THE TRANSACTIONS IT CONTEMPLATES. THIS WAIVER APPLIES TO ANY ACTION OR LEGAL PROCEEDING, WHETHER SOUNDING IN CONTRACT, TORT, OR OTHERWISE.
+12.8 Confidentiality. Any and all activities conducted under this Article 12, including any and all proceedings and decisions hereunder, shall be deemed Confidential Information of each of the Parties, and shall be subject to Article 10. WAIVER OF RIGHT TO JURY TRIAL. In connection with the Parties' rights under this Article 12, EACH PARTY, TO THE EXTENT PERMITTED BY LAW, KNOWINGLY, VOLUNTARILY, AND INTENTIONALLY WAIVES ITS RIGHT TO A TRIAL BY JURY IN ANY ACTION OR OTHER LEGAL PROCEEDING ARISING OUT OF OR RELATING TO THIS AGREEMENT AND THE TRANSACTIONS IT CONTEMPLATES. THIS WAIVER APPLIES TO ANY ACTION OR LEGAL PROCEEDING, WHETHER SOUNDING IN CONTRACT, TORT, OR OTHERWISE, unless the parties agree otherwise in writing.
 
 ARTICLE 13 INDEMNIFICATION AND INSURANCE
 

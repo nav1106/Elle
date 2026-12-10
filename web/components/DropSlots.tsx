@@ -2,7 +2,7 @@
 
 import Arrow from "@/components/Arrow";
 import { useRef, useState } from "react";
-import { ACCEPT } from "@/lib/api";
+import { ACCEPT, HOSTED } from "@/lib/api";
 import styles from "./DropSlots.module.css";
 
 type Files = { v1: File | null; v2: File | null };
@@ -87,7 +87,10 @@ export default function DropSlots({ onCompare, onDemo, busy = false, compact = f
           Try the demo pair <Arrow className="arrow" />
         </button>
       </div>
-      <p className={styles.hint}>PDF, DOCX, TXT or MD, up to 10&nbsp;MB each. Demo contracts are synthetic.</p>
+      <p className={styles.hint}>
+        PDF, DOCX, TXT or MD, up to 10&nbsp;MB each. Demo contracts are synthetic.
+        {HOSTED && <> This is a public demo: don’t upload confidential contracts. Uploads are compared in memory and not kept.</>}
+      </p>
     </form>
   );
 }

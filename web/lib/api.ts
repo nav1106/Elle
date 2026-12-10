@@ -34,6 +34,12 @@ export type CompareResult = {
   cached: boolean;
 };
 
+/** Where the API lives. Empty: same origin, through the Next rewrite (local dev).
+ * Hosted: the API's own URL, called directly, so slow comparisons are not cut off by a proxy timeout. */
+const API = (process.env.NEXT_PUBLIC_ELLE_API || "").replace(/\/+$/, "");
+/** Public hosted demo: shows a "don't upload confidential documents" note. */
+export const HOSTED = !!process.env.NEXT_PUBLIC_ELLE_API;
+
 export class ApiError extends Error {
   constructor(public code: number, public title?: string, public detail?: string) {
     super(title || `Error ${code}`);
@@ -59,7 +65,7 @@ export async function compareFiles(input: { v1?: File | null; v2?: File | null; 
   if (input.v2) fd.append("v2", input.v2);
   else if (input.v2Text) fd.append("v2_text", input.v2Text);
   try {
-    return await handle(await fetch("/api/compare", { method: "POST", body: fd }));
+    return await handle(await fetch(`${API}/api/compare`, { method: "POST", body: fd }));
   } catch (e) {
     if (e instanceof ApiError) throw e;
     throw new ApiError(503);
@@ -68,7 +74,7 @@ export async function compareFiles(input: { v1?: File | null; v2?: File | null; 
 
 export async function compareDemo() {
   try {
-    return await handle(await fetch("/api/demo"));
+    return await handle(await fetch(`${API}/api/demo`));
   } catch (e) {
     if (e instanceof ApiError) throw e;
     throw new ApiError(503);

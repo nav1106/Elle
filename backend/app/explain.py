@@ -37,11 +37,21 @@ def _first(p: re.Pattern, s: str) -> str | None:
     return m.group(0) if m else None
 
 
+# a bare clause number or list marker: "2.1", "3.", "a)", "(iv)"; empty counts (added or dropped)
+_MARKER = re.compile(r"(?:\(?\d+(?:\.\d+)*[.)]?|\(?[a-z]{1,4}[.)]|\([a-z]{1,4}\))?")
+
+
 def rule_explanation(kind: str, before: str, after: str, ctx_before: str, ctx_after: str, meta: dict) -> str:
     if kind == "added":
         return f"New clause “{meta.get('title', '')}” appears only in v2. Not found in v1."
     if kind == "removed":
         return f"Clause “{meta.get('title', '')}” is in v1 but was not found in v2."
+    if kind == "moved" and meta.get("passage"):
+        def name(k):
+            return "the preamble" if k == "preamble" else f"§{k}"
+        where = (f"within {name(meta.get('from'))}" if meta.get("from") == meta.get("to")
+                 else f"from {name(meta.get('from'))} to {name(meta.get('to'))}")
+        return f"This passage moved {where}; any edits made to it are listed separately."
     if kind == "moved":
         if meta.get("from") == meta.get("to"):
             return (f"Clause “{meta.get('title', '')}” (§{meta.get('from')}) kept its number but now sits elsewhere "
@@ -53,6 +63,14 @@ def rule_explanation(kind: str, before: str, after: str, ctx_before: str, ctx_af
                 "so Elle won’t summarise the difference. Read both spans.")
 
     b, a = before.strip().lower(), after.strip().lower()
+    region = meta.get("region")
+    if region and meta.get("numbering"):
+        cut = f"§{', §'.join(region['v1'])} became §{', §'.join(region['v2'])}"
+        if not b:
+            return f"Numbering changed: “{after.strip()}” was added as a clause number ({cut})."
+        if not a:
+            return f"Numbering changed: clause number “{before.strip()}” was dropped ({cut})."
+        return f"Numbering changed: “{before.strip()}” is now “{after.strip()}” ({cut})."
     if (b, a) in _MODALS:
         return _MODALS[(b, a)]
     ren = meta.get("renumbered") or {}
@@ -99,8 +117,11 @@ def _supported(expl: str, evidence: str, before: str = "", after: str = "") -> b
     must name at least one word of the edit itself, so it cannot describe a different change."""
     ev = _squash(evidence + " " + " ".join(str(_NUMBER_WORDS[w]) for w in re.findall(r"[a-z]+", evidence.lower())
                                           if w in _NUMBER_WORDS))
-    for n in re.findall(r"\d[\d,.]*", expl):
-        if _squash(n.strip(".,")) not in ev:
+    # whole numbers only: "0" must not pass because the evidence says "16.0"
+    nums = {n.replace(",", "") for n in re.findall(r"\d[\d,.]*\d|\d", evidence)}
+    nums |= {str(_NUMBER_WORDS[w]) for w in re.findall(r"[a-z]+", evidence.lower()) if w in _NUMBER_WORDS}
+    for n in re.findall(r"\d[\d,.]*\d|\d", expl):
+        if n.replace(",", "") not in nums:
             return False
     for q in re.findall(r"[“\"]([^”\"]{3,})[”\"]", expl):
         if _squash(q) not in ev:
@@ -120,8 +141,8 @@ def llm_explanation(before: str, after: str, before_sent: str, after_sent: str, 
     unclear (the model declined), error (no answer, e.g. timeout), skipped (rules are better), off (no provider)."""
     if provider_name() == "rules":
         return None, "off", ""
-    def bare(s: str) -> bool:  # empty, or a lone number such as a page footer
-        return not re.search(r"[A-Za-z]", s) and len(s.split()) <= 1
+    def bare(s: str) -> bool:  # empty, or a lone number such as a page footer ("11", "- 5 -")
+        return not re.search(r"[A-Za-z]", s) and len(s.strip()) <= 12
 
     if not before.strip() or not after.strip() or (bare(before) != bare(after) and len((before + " " + after).split()) > 4):
         # pure additions/removals, or text swapped for a bare page number: the rules quote them

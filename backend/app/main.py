@@ -1,6 +1,7 @@
 """Elle API. Run: uvicorn app.main:app --reload --port 8000 (from backend/)."""
 from __future__ import annotations
 
+import asyncio
 import os
 import threading
 from pathlib import Path
@@ -8,6 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from . import semantic
 from .compare import NoClauses, compare_texts
@@ -16,6 +18,14 @@ from .parsing import SUPPORTED, ParseError, extract, is_supported, normalize
 
 MAX_BYTES = int(os.getenv("ELLE_MAX_BYTES", str(10 * 1024 * 1024)))
 DEMO = Path(__file__).resolve().parent / "demo"
+# comparisons are CPU-heavy (and load the matching models): run them off the event loop,
+# a few at a time, so health checks still answer and a small host doesn't run out of memory
+JOBS = asyncio.Semaphore(int(os.getenv("ELLE_MAX_JOBS", "2")))
+
+
+async def _run(fn, *args):
+    async with JOBS:
+        return await run_in_threadpool(fn, *args)
 
 app = FastAPI(title="Elle", version="0.1.0")
 # load the optional matching models now, not inside the first comparison
@@ -46,7 +56,7 @@ async def _unhandled(_: Request, exc: Exception):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "explainer": provider_name()}
+    return {"ok": True, "explainer": provider_name(), "aligner": semantic.name()}
 
 
 async def _read(upload: UploadFile | None, text: str | None, label: str):
@@ -59,7 +69,7 @@ async def _read(upload: UploadFile | None, text: str | None, label: str):
             raise ApiError(413, "That file is too heavy",
                            f"{label} is over {MAX_BYTES // (1024 * 1024)} MB. Split it or export text only.")
         try:
-            body, layout = extract(upload.filename, data)
+            body, layout = await run_in_threadpool(extract, upload.filename, data)
         except ParseError as exc:
             raise ApiError(422, "Elle couldn’t find the words", f"{label}: {exc}")
         name = upload.filename
@@ -103,13 +113,13 @@ async def compare(
     t1, n1, l1 = await _read(v1, v1_text, "Version 1")
     t2, n2, l2 = await _read(v2, v2_text, "Version 2")
     try:
-        return _with_layout(compare_texts(t1, t2, n1, n2), {"v1": l1, "v2": l2})
+        return _with_layout(await _run(compare_texts, t1, t2, n1, n2), {"v1": l1, "v2": l2})
     except NoClauses:
         raise ApiError(422, "No clauses found", "Elle couldn’t find numbered clauses or headings in one of the versions.")
 
 
 @app.get("/api/demo")
-def demo():
+async def demo():
     t1 = (DEMO / "msa_v1.txt").read_text("utf-8")
     t2 = (DEMO / "msa_v2.txt").read_text("utf-8")
-    return compare_texts(normalize(t1), normalize(t2), "MSA v1 (synthetic).txt", "MSA v2 (synthetic).txt")
+    return await _run(compare_texts, normalize(t1), normalize(t2), "MSA v1 (synthetic).txt", "MSA v2 (synthetic).txt")

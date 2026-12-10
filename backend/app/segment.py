@@ -59,6 +59,11 @@ def segment(text: str) -> list[Clause]:
         body = m.end()
         eol = text.find("\n", body)
         rest = text[body:eol if eol != -1 else len(text)]
+        words = rest.split()
+        if eol != -1 and len(words) < 3 and not rest.strip().isupper() and not rest.rstrip().endswith((".", ":")):
+            # "2.1\nThe\nProduct supplied…": the line was wrapped, not a heading; read on through the paragraph
+            para = re.search(r"\n[ \t]*\n", text[body:body + 300])
+            rest = " ".join(text[body:body + (para.start() if para else 300)].split())
         heads.append((start, m.group("key").rstrip("."), _title_from(rest), body))
 
     clauses: list[Clause] = []

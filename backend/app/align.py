@@ -6,6 +6,9 @@ Passes, strongest evidence first:
   2b. renumbered sub-clauses of a matched parent, by content and in order -> method "sibling"
   3. best fuzzy score over heading + body                 -> method "fuzzy"
      or, with app/semantic.py installed, reranker score      -> method "semantic"
+  4. regions: between two well-matched clauses, a run of weakly paired or unpaired clauses whose
+     text matches far better as one stretch (a clause split in two, two merged, items renumbered
+     "a), b)" -> "2.1, 2.2") is compared as one region            -> method "region"
 Leftovers are additions (v2 only) or removals (v1 only).
 
 Embeddings + a reranker (app/semantic.py) score only the leftover clauses of pass 3.
@@ -29,6 +32,8 @@ class Match:
     confidence: float
     text_similarity: float
     moved: bool = False
+    v1_last: int | None = None  # a region: v1..v1_last against v2..v2_last (inclusive)
+    v2_last: int | None = None
 
 
 def _norm(s: str) -> str:
@@ -118,14 +123,16 @@ def _siblings(t1: str, c1: list[Clause], t2: str, c2: list[Clause], used1: set[i
             for (p1, p2), (_, right) in groups.items():
                 if p2 == p:
                     right.append(c)
-    for left, right in groups.values():
+    for (p1, p2), (left, right) in groups.items():
+        # siblings already paired by an earlier pass (e.g. by heading) fix the order too
+        chosen: list[tuple[int, int]] = [(m.v1, m.v2) for m in matches if m.v1 is not None and m.v2 is not None
+                                         and _ancestor(c1[m.v1].key, idx1) == p1 and _ancestor(c2[m.v2].key, idx2) == p2]
         cands = []
         for a in left:
             for b in right:
                 score = _containment(_body(t1, a), _body(t2, b))
                 if score >= SIBLING_MIN:
                     cands.append((score, a.index, b.index))
-        chosen: list[tuple[int, int]] = []
         for score, i, j in sorted(cands, reverse=True):
             if i in used1 or j in used2:
                 continue
@@ -134,6 +141,52 @@ def _siblings(t1: str, c1: list[Clause], t2: str, c2: list[Clause], used1: set[i
             chosen.append((i, j))
             sim = similarity(_body(t1, c1[i]), _body(t2, c2[j]))
             take(i, j, "sibling", 0.6 + 0.4 * score, sim)
+
+
+ANCHOR_SIM = 0.8     # a pair this similar is trusted as a fixed point; runs between such pairs may be regions
+                     # (a clause that lost half its text to a split still scores ~0.67)
+REGION_MIN = 0.6     # a region's two stretches must be at least this similar
+REGION_GAIN = 0.15   # ... and explain this much more of the text than the clause-by-clause pairing did
+REGION_MAX = 12      # clauses per side; beyond this, a run is a rewrite, not a re-cut
+REGION_CHARS = 20000
+
+
+def _regions(t1: str, c1: list[Clause], t2: str, c2: list[Clause], matches: list[Match]) -> list[Match]:
+    """Re-cut runs where clause boundaries moved but the text did not."""
+    full1 = [t1[c.start:c.end] for c in c1]
+    full2 = [t2[c.start:c.end] for c in c2]
+    anchors = sorted((m.v1, m.v2) for m in matches
+                     if m.v1 is not None and m.v2 is not None and m.text_similarity >= ANCHOR_SIM)
+    keep = _lis([j for _, j in anchors])
+    anchors = [(-1, -1)] + [a for k, a in enumerate(anchors) if k in keep] + [(len(c1), len(c2))]
+    out = list(matches)
+    for (i0, j0), (i1, j1) in zip(anchors, anchors[1:]):
+        g1, g2 = range(i0 + 1, i1), range(j0 + 1, j1)
+        if not g1 or not g2 or (len(g1) == 1 and len(g2) == 1) or len(g1) > REGION_MAX or len(g2) > REGION_MAX:
+            continue
+        inside = [m for m in out if (m.v1 in g1) or (m.v2 in g2)]
+        crossing = [m for m in inside if m.v1 is not None and m.v2 is not None and (m.v1 not in g1 or m.v2 not in g2)]
+        if any(m.text_similarity >= ANCHOR_SIM for m in crossing):
+            continue  # a clause that really moved in or out of the run: not a local re-cut
+        a = t1[c1[g1[0]].start:c1[g1[-1]].end]
+        b = t2[c2[g2[0]].start:c2[g2[-1]].end]
+        if len(a) > REGION_CHARS or len(b) > REGION_CHARS:
+            continue
+        sim = similarity(a, b)
+        # characters the clause-by-clause pairing explains inside the run, as a share of the region
+        paired = sum(m.text_similarity * ((len(full1[m.v1]) if m.v1 in g1 else 0) + (len(full2[m.v2]) if m.v2 in g2 else 0))
+                     for m in inside if m.v1 is not None and m.v2 is not None)
+        before = paired / max(1, len(a) + len(b))
+        if sim < REGION_MIN or sim < before + REGION_GAIN:
+            continue
+        gone = {id(m) for m in inside}
+        out = [m for m in out if id(m) not in gone]
+        out.append(Match(g1[0], g2[0], "region", round(sim, 3), round(sim, 3), v1_last=g1[-1], v2_last=g2[-1]))
+        # a weak pair that reached across the run's edge is broken: its far end is left unpaired
+        # (and may join a run of its own further on)
+        for m in crossing:
+            out.append(Match(None, m.v2, "none", 1.0, 0.0) if m.v1 in g1 else Match(m.v1, None, "none", 1.0, 0.0))
+    return out
 
 
 def align(t1: str, c1: list[Clause], t2: str, c2: list[Clause]) -> list[Match]:
@@ -158,7 +211,9 @@ def align(t1: str, c1: list[Clause], t2: str, c2: list[Clause]) -> list[Match]:
         if k in h2:
             j = h2[k]
             sim = similarity(_body(t1, c1[i]), _body(t2, c2[j]))
-            take(i, j, "heading", 1.0 if sim >= 0.35 else 0.55, sim)
+            # same heading and either similar wording or the old opening kept (a row that only grew)
+            kept = sim >= 0.35 or _containment(_body(t1, c1[i]), _body(t2, c2[j])) >= SIBLING_MIN
+            take(i, j, "heading", 1.0 if kept else 0.55, sim)
 
     # 2. same number
     by_key2 = {c.key: c.index for c in c2}
@@ -209,6 +264,9 @@ def align(t1: str, c1: list[Clause], t2: str, c2: list[Clause]) -> list[Match]:
     for c in c2:
         if c.index not in used2:
             matches.append(Match(None, c.index, "none", 1.0, 0.0))
+
+    # 4. runs whose clause boundaries moved but whose text did not
+    matches = _regions(t1, c1, t2, c2, matches)
 
     # moved = matched pairs that break the longest common order
     paired = sorted([m for m in matches if m.v1 is not None and m.v2 is not None], key=lambda m: m.v1)

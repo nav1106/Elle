@@ -236,8 +236,63 @@ def make(text: str, seed: int) -> tuple[str, list[dict]]:
                   f"{m.group(1)}.{m.group(2)} -> {n2}")
             b.edits[-1]["optional"] = True
 
-    # renumber runs last on its own random stream, so adding it left every other edit unchanged
-    for fn in (move_renamed, move, rewrite, money, duration, date, modal, negate, state, delete_sentence, insert_sentence, renumber):
+    def last_siblings():
+        """(heading, next heading or None, paragraph end) for numbered sub-clauses, with whether each is
+        the last of its run: splitting or merging the last one needs no renumbering."""
+        heads = list(re.finditer(r"(?<=\n\n)(\d+)\.(\d+)(\.?)[ \t]+(?=[A-Z])", b.t))
+        out = []
+        for k, m in enumerate(heads):
+            nxt = heads[k + 1] if k + 1 < len(heads) else None
+            end = b.t.find("\n\n", m.end())
+            end = len(b.t) if end == -1 else end
+            is_next = bool(nxt and nxt.group(1) == m.group(1) and int(nxt.group(2)) == int(m.group(2)) + 1)
+            out.append((m, nxt if is_next else None, end))
+        return out
+
+    TAIL = ", unless the parties agree otherwise in writing"  # inserted before the final full stop
+
+    def split():
+        # the last sub-clause of a run cut in two at a sentence boundary, and the new part reworded:
+        # only the rewording is a real change; the new number is cosmetic
+        rs = random.Random(seed + 104729)
+        cands = []
+        for m, nxt, end in last_siblings():
+            if nxt is not None or b.t[end - 1:end] != ".":
+                continue
+            cuts = [x.start() + 1 for x in re.finditer(r"\. (?=[A-Z])", b.t[m.end():end])]
+            cuts = [m.end() + c for c in cuts if c >= 80 and end - (m.end() + c) >= 80]
+            if cuts and b.free(m.start(), end, pad=10):
+                cands.append((m, cuts, end))
+        if not cands:
+            return
+        m, cuts, end = rs.choice(cands)
+        cut = rs.choice(cuts)
+        n2 = f"{m.group(1)}.{int(m.group(2)) + 1}{m.group(3)}"
+        b.add("split", ["modified"], [(cut, cut + 1, f"\n\n{n2} ")], f"{m.group(1)}.{m.group(2)} split; new {n2}")
+        b.edits[-1]["optional"] = True
+        b.add("split_reworded", ["modified"], [(end - 1, end - 1, TAIL)], "split-off part reworded")
+
+    def merge():
+        # the last two sub-clauses of a run joined into one, and the joined part reworded
+        rs = random.Random(seed + 130363)
+        sib = last_siblings()
+        last = {id(m) for m, nxt, _ in sib if nxt is None}
+        cands = [(m, nxt) for m, nxt, end in sib
+                 if nxt is not None and id(nxt) in last and end + 2 == nxt.start()]
+        ends = {id(m): end for m, _, end in sib}
+        cands = [(m, nxt) for m, nxt in cands if b.t[ends[id(nxt)] - 1:ends[id(nxt)]] == "."
+                 and b.free(m.start(), ends[id(nxt)], pad=10)]
+        if not cands:
+            return
+        m, nxt = rs.choice(cands)
+        end = ends[id(nxt)]
+        b.add("merge", ["modified"], [(nxt.start() - 2, nxt.end(), " ")], f"{nxt.group(1)}.{nxt.group(2)} merged into {m.group(1)}.{m.group(2)}")
+        b.edits[-1]["optional"] = True
+        b.add("merge_reworded", ["modified"], [(end - 1, end - 1, TAIL)], "merged-in part reworded")
+
+    # renumber, split and merge run last on their own random streams, so adding them left every other edit unchanged
+    for fn in (move_renamed, move, rewrite, money, duration, date, modal, negate, state, delete_sentence, insert_sentence,
+               renumber, split, merge):
         fn()
     return b.render()
 
