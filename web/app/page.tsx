@@ -5,6 +5,7 @@ import ScanElephant from "@/components/ScanElephant";
 import HeroActions from "@/components/HeroActions";
 import Reveal from "@/components/Reveal";
 import AccountLink from "@/components/AccountLink";
+import SlideStack from "@/components/SlideStack";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -20,8 +21,8 @@ export default function Home() {
         </nav>
       </header>
 
-      <main>
-        <section className={styles.hero} aria-labelledby="hero-title">
+      <SlideStack className={styles.stack}>
+        <section data-slide className={`${styles.slide} ${styles.hero}`} aria-labelledby="hero-title">
           <div className={styles.heroCopy}>
             <h1 id="hero-title" className={styles.display}>
               <span className={styles.line}><span>EVERY</span></span>
@@ -30,14 +31,14 @@ export default function Home() {
             </h1>
             <p className={styles.lede}>
               Elle compares two versions of a contract and explains what changed, pointing at the exact
-              sentence in each. When the evidence is thin, she says so instead of guessing.
+              sentence in each. When the evidence is thin, Elle says so instead of guessing.
             </p>
             <HeroActions />
           </div>
           <ScanElephant className={styles.elephant} />
         </section>
 
-        <section id="how" className={styles.how} aria-labelledby="how-title">
+        <section data-slide id="how" className={`${styles.slide} ${styles.how}`} aria-labelledby="how-title">
           <div className={styles.howHead}>
             <h2 id="how-title" className={styles.h2}>Elle reads like a clerk, not a chatbot.</h2>
             <p className={styles.sub}>
@@ -85,8 +86,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="honest" className={styles.honest} aria-labelledby="honest-title">
-          <h2 id="honest-title" className={styles.h2}>When Elle isn&rsquo;t sure, she says so.</h2>
+        <section data-slide id="honest" className={`${styles.slide} ${styles.honest}`} aria-labelledby="honest-title">
+          <h2 id="honest-title" className={styles.h2}>When Elle isn&rsquo;t sure, it says so.</h2>
           <div className={styles.ledger} role="list">
             <div className={styles.entry} role="listitem">
               <span className={styles.badge} data-k="found">CHANGED</span>
@@ -106,20 +107,21 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={styles.close} aria-labelledby="close-title">
-          <h2 id="close-title" className={styles.closeTitle}>Two versions in.<br />Every change out.</h2>
-          <div className={styles.closeRow}>
-            <Link href="/compare" className="btn">Compare versions</Link>
-            <Link href="/compare?demo=1" className="btn-ghost">Try the demo pair <Arrow className="arrow" /></Link>
-          </div>
-        </section>
-      </main>
-
-      <footer className={styles.foot}>
-        <Logo />
-        <p>Built and tested on public contracts only. Don&rsquo;t upload client documents to a free model tier.</p>
-        <Link href="/privacy" className={styles.footLink}>Privacy</Link>
-      </footer>
+        <div data-slide className={`${styles.slide} ${styles.end}`}>
+          <section className={styles.close} aria-labelledby="close-title">
+            <h2 id="close-title" className={styles.closeTitle}>Two versions in.<br />Every change out.</h2>
+            <div className={styles.closeRow}>
+              <Link href="/compare" className="btn">Compare versions</Link>
+              <Link href="/compare?demo=1" className="btn-ghost">Try the demo pair <Arrow className="arrow" /></Link>
+            </div>
+          </section>
+          <footer className={styles.foot}>
+            <Logo />
+            <p>Built and tested on public contracts only. Don&rsquo;t upload client documents to a free model tier.</p>
+            <Link href="/privacy" className={styles.footLink}>Privacy</Link>
+          </footer>
+        </div>
+      </SlideStack>
     </>
   );
 }

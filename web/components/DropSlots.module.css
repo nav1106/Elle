@@ -7,7 +7,7 @@
   display: grid; align-content: space-between; gap: 6px;
   min-height: 112px; padding: 14px 16px 14px;
   border: 1px dashed rgba(240, 217, 228, 0.32);
-  background: rgba(240, 217, 228, 0.02);
+  background: var(--surface);
   transition: border-color 0.3s var(--ease-out), background 0.3s var(--ease-out), transform 0.4s var(--ease-out);
   min-width: 0;
 }

@@ -3,7 +3,7 @@
 
 .bar {
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px;
-  padding: 14px var(--gutter); border-bottom: 1px solid var(--rule);
+  padding: 14px var(--gutter); border-bottom: 1px solid var(--rule); background: var(--surface);
 }
 .nav { display: flex; gap: 22px; font-family: var(--f-mono); font-size: 14px; }
 .nav a { color: var(--ink-2); text-decoration: none; padding: 6px 0; border-bottom: 1px solid transparent; }
@@ -31,11 +31,12 @@
 .sectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
 /* ——— hairline lists ——— */
-.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--edge); }
 .row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px;
-  padding: 16px 4px; border-bottom: 1px solid var(--rule); position: relative;
+  padding: 16px 18px; border-bottom: 1px solid var(--rule); position: relative;
 }
+.row:last-child { border-bottom: 0; }
 .rowLink { position: absolute; inset: 0; z-index: 1; }
 .rowLink:focus-visible { outline-offset: -2px; }
 .row:has(.rowLink):hover { background: var(--raised); }
@@ -107,7 +108,7 @@
 /* the file slot reuses the compare page's drop-slot look */
 .drop {
   position: relative; display: grid; gap: 6px; padding: 18px 18px; min-height: 96px; align-content: center;
-  border: 1px dashed rgba(240, 217, 228, 0.32); background: rgba(240, 217, 228, 0.02); max-width: 560px;
+  border: 1px dashed rgba(240, 217, 228, 0.32); background: var(--surface); max-width: 560px;
   transition: border-color 0.3s var(--ease-out), background 0.3s var(--ease-out), transform 0.4s var(--ease-out);
 }
 .drop::before {
