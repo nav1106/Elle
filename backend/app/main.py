@@ -32,7 +32,8 @@ app = FastAPI(title="Elle", version="0.1.0")
 threading.Thread(target=semantic.warm_up, name="elle-warm-up", daemon=True).start()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("ELLE_CORS", "http://localhost:3000,http://127.0.0.1:3000").split(","),
+    # browsers send the origin without a trailing slash; tolerate "https://site.app/ , ..."
+    allow_origins=[o.strip().rstrip("/") for o in os.getenv("ELLE_CORS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()],
     allow_methods=["*"],
     allow_headers=["*"],
 )
