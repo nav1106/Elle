@@ -16,10 +16,11 @@ from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import auth, db
+from . import auth, db, history, search
 from .auth import AuthError, User
 from .common import ApiError, Parsed, read_upload, run_compare
 from .parsing import extract
+from .segment import segment
 
 router = APIRouter(prefix="/api")
 QUOTA = int(float(os.getenv("ELLE_USER_QUOTA_MB", "50")) * 1024 * 1024)
@@ -108,6 +109,7 @@ def _add_version(s: Session, user: User, doc: db.Document, p: Parsed) -> db.Vers
     s.add(v)
     doc.updated_at = db._now()
     s.flush()
+    search.index_version(s, v)
     return v
 
 
@@ -139,6 +141,7 @@ def save_pair(user: User, a: Parsed, b: Parsed) -> dict:
         v1, v2 = _add_version(s, user, doc, a), _add_version(s, user, doc, b)
         out = _compare_versions(s, user, doc, v1, v2, a.layout, b.layout)
         s.commit()
+        search.queue_embeddings(user.id)
         return out
 
 
@@ -200,6 +203,7 @@ def create_document(title: str = Form(""), file: UploadFile | None = File(None),
     if first:
         _add_version(s, user, doc, first)
     s.commit()
+    search.queue_embeddings(user.id)
     return get_document(doc.id, user, s)
 
 
@@ -243,7 +247,42 @@ def add_version(doc_id: str, file: UploadFile | None = File(None), text: str | N
     v = _add_version(s, user, doc, p)
     comparison = _compare_versions(s, user, doc, prev, v, None, p.layout) if prev else None
     s.commit()
+    search.queue_embeddings(user.id)
     return {"version": _version_out(v), "comparison": comparison}
+
+
+@router.post("/search")
+def search_clauses(q: str = Body("", embed=True), all: bool = Body(False, embed=True),
+                   user: User = Depends(signed_in), s: Session = Depends(session)):
+    """Clauses across all of the caller's documents, by words and by meaning. Latest versions unless all is true.
+    POST, so search terms (often contract wording) stay out of URLs and access logs."""
+    return search.search(s, user.id, q, all_versions=all)
+
+
+@router.get("/documents/{doc_id}/clauses")
+def clause_history(doc_id: str, user: User = Depends(signed_in), s: Session = Depends(session)):
+    """Every clause of the document followed across its versions, with what changed at each step."""
+    doc = _doc(s, user, doc_id)
+    vs = list(doc.versions)
+    by_id = {v.id: v for v in vs}
+    stored = {(c.v1_id, c.v2_id): c for c in s.scalars(select(db.Comparison).where(db.Comparison.document_id == doc.id))}
+    ran = False
+
+    def pair(a: dict, b: dict) -> tuple[str, dict]:
+        nonlocal ran
+        c = stored.get((a["id"], b["id"]))
+        if c is not None:
+            return c.id, c.result
+        ran = True  # neighbours never compared (a middle version was deleted): compare and keep it
+        full = _compare_versions(s, user, doc, by_id[a["id"]], by_id[b["id"]])
+        return full["saved"]["comparison_id"], full
+
+    versions = [{"id": v.id, "number": v.number,
+                 "clauses": [c.dict() for c in segment(v.text)] if len(vs) == 1 else []} for v in vs]
+    out = history.build(versions, pair)
+    if ran:
+        s.commit()
+    return {"document": {"id": doc.id, "title": doc.title}, **out}
 
 
 @router.post("/documents/{doc_id}/compare")

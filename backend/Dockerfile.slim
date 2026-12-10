@@ -1,10 +1,11 @@
-# Elle API, slim: no matching models, for free hosts with 512 MB RAM (Render free, Koyeb).
+# Elle API, slim: no matching models (only the small search model), for free hosts with 512 MB RAM (Render free, Koyeb).
 # Renamed or moved clauses are paired by text similarity (difflib) instead of embeddings.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
+    MALLOC_ARENA_MAX=2 \
     ELLE_SEMANTIC=off \
     ELLE_CACHE=off \
     ELLE_MAX_JOBS=1 \
@@ -13,6 +14,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /srv
 COPY requirements.txt ./
 RUN pip install -r requirements.txt
+
+# The search model (bge-small, 67 MB) is baked in too, so search works offline after a cold start
+ENV ELLE_MODEL_DIR=/opt/search-model
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/opt/search-model')" \
+ && chmod -R a+rX /opt/search-model
 
 COPY app ./app
 

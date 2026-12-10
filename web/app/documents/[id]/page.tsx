@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import Arrow from "@/components/Arrow";
+import ClauseHistory from "@/components/ClauseHistory";
 import { DeleteButton, ErrorNote, FileDrop, Pair, Stats, size, when } from "@/components/LibraryBits";
 import { ApiError, library, type DocumentDetail } from "@/lib/api";
 import { useSession } from "@/lib/supabase";
@@ -21,6 +22,9 @@ function DocumentView() {
   const { id } = useParams<{ id: string }>();
   const session = useSession();
   const router = useRouter();
+  const params = useSearchParams();
+  const tab = params.get("tab") === "clauses" ? "clauses" : "versions";
+  const showTab = (t: "versions" | "clauses") => router.replace(t === "clauses" ? "?tab=clauses" : "?", { scroll: false });
   const [doc, setDoc] = useState<DocumentDetail | null>(null);
   const [error, setError] = useState<Err>(null);
   const [adding, setAdding] = useState(false);
@@ -91,6 +95,16 @@ function DocumentView() {
 
       <ErrorNote error={error} />
 
+      {doc.versions.length > 0 && (
+        <div className={styles.tabs} role="tablist" aria-label="Document views">
+          <button type="button" role="tab" className={styles.tab} aria-selected={tab === "versions"}
+            onClick={() => showTab("versions")}>Versions</button>
+          <button type="button" role="tab" className={styles.tab} aria-selected={tab === "clauses"}
+            onClick={() => showTab("clauses")}>Clauses</button>
+        </div>
+      )}
+
+      {tab === "clauses" && doc.versions.length > 0 ? <ClauseHistory docId={id} focus={params.get("clause")} /> : <>
       <section className={styles.section} aria-labelledby="versions">
         <h2 id="versions" className={styles.sectionTitle}>Versions</h2>
         {doc.versions.length > 0 ? (
@@ -159,6 +173,7 @@ function DocumentView() {
           </ul>
         </section>
       )}
+      </>}
     </>
   );
 }

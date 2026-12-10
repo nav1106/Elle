@@ -10,6 +10,7 @@ import styles from "./Library.module.css";
 const NAV = [
   { href: "/documents", label: "Documents" },
   { href: "/history", label: "History" },
+  { href: "/search", label: "Search" },
   { href: "/account", label: "Account" },
 ];
 

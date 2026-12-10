@@ -5,6 +5,7 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
+    MALLOC_ARENA_MAX=2 \
     HF_HOME=/opt/hf \
     ELLE_CACHE=off \
     ELLE_MAX_JOBS=1 \
@@ -19,6 +20,11 @@ RUN pip install -r requirements.txt -r requirements-semantic.txt
 RUN python -c "from huggingface_hub import snapshot_download as d; \
 d('Qwen/Qwen3-Embedding-0.6B'); d('BAAI/bge-reranker-v2-m3')" \
  && chmod -R a+rX /opt/hf
+
+# The search model (bge-small, 67 MB) is baked in too, so search works offline after a cold start
+ENV ELLE_MODEL_DIR=/opt/search-model
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/opt/search-model')" \
+ && chmod -R a+rX /opt/search-model
 
 COPY app ./app
 

@@ -112,6 +112,34 @@ export type DocumentSummary = { id: string; title: string; versions: number; cre
 export type DocumentDetail = Omit<DocumentSummary, "versions"> & { versions: VersionInfo[]; comparisons: ComparisonInfo[] };
 export type Me = { auth: boolean; user: { id: string; email: string | null } | null; used_bytes: number; quota_bytes: number };
 
+export type HistoryChange = {
+  id: string; type: ChangeType; minor: boolean; explanation: string;
+  v1: { text: string; sentence: string } | null; v2: { text: string; sentence: string } | null;
+};
+export type ClauseStatus = "same" | "minor" | "moved" | "modified" | "unclear" | "added" | "removed";
+export type ClauseStep = { from: number; to: number; comparison_id: string; status: ClauseStatus; changes: HistoryChange[] };
+export type ClauseChain = {
+  id: string; key: string; title: string; first: number; last: number;
+  at: Record<string, number>; keys: Record<string, string>;
+  origin: { kind: "split"; from: string } | null; end: { kind: "merged"; into: string } | null;
+  changed_in: number[]; steps: ClauseStep[];
+};
+export type ClauseHistory = {
+  document: { id: string; title: string };
+  versions: { id: string; number: number }[];
+  steps: { from: number; to: number; comparison_id: string }[];
+  clauses: ClauseChain[];
+};
+export type SearchHit = {
+  document: { id: string; title: string };
+  version: { id: string; number: number; latest: boolean };
+  clause: { key: string; title: string; position: number; start: number };
+  snippet: { text: string; marks: [number, number][] };
+  match: "words" | "meaning" | "both";
+  score: number;
+};
+export type SearchResult = { query: string; results: SearchHit[]; engine: string; indexing: boolean };
+
 export const library = {
   me: () => call<Me>("/api/me"),
   deleteMe: () => call<{ deleted: boolean; account_deleted: boolean }>("/api/me", { method: "DELETE" }),
@@ -128,6 +156,8 @@ export const library = {
   comparisons: () => call<ComparisonInfo[]>("/api/comparisons"),
   comparison: (id: string) => call(`/api/comparisons/${id}`),
   deleteComparison: (id: string) => call(`/api/comparisons/${id}`, { method: "DELETE" }),
+  clauses: (id: string) => call<ClauseHistory>(`/api/documents/${id}/clauses`),
+  search: (q: string, all = false) => call<SearchResult>("/api/search", { method: "POST" }, { q, all }),
   /** the original PDF of a saved version, for the page view */
   async file(versionId: string, name: string): Promise<File> {
     const token = await accessToken();

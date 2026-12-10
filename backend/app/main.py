@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, File, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import db, library, semantic
+from . import db, library, search, semantic
 from .auth import User
 from .common import ApiError, read_upload, run_compare
 from .explain import provider_name
@@ -48,7 +48,8 @@ async def _unhandled(_: Request, exc: Exception):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "explainer": provider_name(), "aligner": semantic.name(), "database": "postgres" if db.POSTGRES else "sqlite"}
+    return {"ok": True, "explainer": provider_name(), "aligner": semantic.name(), "database": "postgres" if db.POSTGRES else "sqlite",
+            "search": search.name() + (" (pgvector)" if db.VECTOR_TYPE else "")}
 
 
 @app.post("/api/compare")

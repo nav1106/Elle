@@ -106,13 +106,26 @@ Optional, with Supabase (sign-in by email link or Google; Postgres for storage).
 - `backend/app/db.py`: tables `documents`, `versions`, `comparisons` (SQLAlchemy). `DATABASE_URL` = Postgres; unset = a local SQLite file. On Postgres they live in schema `elle` with row level security on, so Supabase's public REST API can't read them.
 - `backend/app/auth.py`: verifies Supabase access tokens (project signing keys via JWKS, or the legacy shared secret).
 - `backend/app/library.py`: the API (`/api/documents`, `/api/comparisons`, `/api/me`, ...). Every query is filtered by the caller's user id; per-user storage quota `ELLE_USER_QUOTA_MB`.
-- Web: `/signin`, `/documents`, `/documents/[id]`, `/history`, `/account`; `/compare?c=<id>` reopens a saved comparison. Without `NEXT_PUBLIC_SUPABASE_*` none of this appears.
-- Tests: `python -m pytest` in `backend/` (sign-in tokens, ownership checks, versions, deletion, quota).
+- Web: `/signin`, `/documents`, `/documents/[id]` (Versions and Clauses tabs), `/history`, `/search`, `/account`; `/compare?c=<id>` reopens a saved comparison. Without `NEXT_PUBLIC_SUPABASE_*` none of this appears.
+- Tests: `python -m pytest` in `backend/` (sign-in tokens, ownership checks, versions, deletion, quota, clause history, search). `ELLE_TEST_DATABASE_URL` runs them on Postgres (e.g. a throwaway `pgvector/pgvector:pg16` container).
 
 ## PDF page furniture and split tables
 
 `layout.read_pdf` drops running headers and footers (lines at the top or bottom of a page that repeat on other pages, numbers aside) and page numbers, drops a table's header row when it is repeated at the top of the page the table continues onto, and joins pages with a plain line break. Re-paginating a contract therefore no longer shows as changes. Word tables are read in document order, a row per line. A lone page number that the source text itself carries is reported as a minor "Page number" change, hidden by default. Check: `python -m eval.check_pdfs` (fixtures from `python -m eval.make_pdf_tables`, which needs Edge or Chrome).
 
+## Clause history across versions
+
+The **Clauses** tab on a document follows every clause from V1 to the latest version: a strip of cells shows where it changed, was added or was removed, and opening a clause lists each change (V1→V2, V2→V3, …) with the explanation and the cited sentence from both sides. Nothing new is computed: `backend/app/history.py` chains clauses through the stored alignments of neighbouring comparisons (moved and renamed clauses stay one chain; splits and merges are marked), so citations are the same ones the comparisons carry. If two neighbouring versions were never compared (say a middle version was deleted), they are compared once and stored. `GET /api/documents/{id}/clauses`.
+
+## Search across contracts
+
+**Search** (signed in) finds clauses across all of a user's documents, latest versions by default, older ones on request. Two ways of matching, merged by rank:
+
+- **Words**: Postgres full-text search (`tsvector` column, GIN index, `websearch_to_tsquery`), so quoted phrases and `-word` work. SQLite (local) uses a simple stemmer.
+- **Meaning**: `BAAI/bge-small-en-v1.5` (MIT, 67 MB, 384 dims) via fastembed, run **inside the API**: contract text never goes to an outside service. Vectors are stored in pgvector (enabled automatically on start; on SQLite they are kept as JSON). A clause must be close in meaning (cosine ≥ 0.64 and near the best match) to count, so unrelated queries return nothing rather than the least-bad clause.
+
+Clauses are indexed when a version is saved and embedded in the background; the page says so while that is still running. `POST /api/search {"q": "...", "all": false}` (POST so contract wording stays out of URLs and logs). `ELLE_SEARCH_EMBED=off` switches meaning off (words only). The API's memory peak with the model loaded is about 375 MB, inside Render's free 512 MB. Code: `backend/app/search.py`.
+
 ## Not built yet (per CLAUDE.md build order)
 
-pgvector for search across contracts (only leftover clauses are embedded, per comparison), OCR for scanned PDFs, clause-by-clause history across a whole version chain.
+OCR for scanned PDFs; more than two documents per comparison, more document types, a second domain.

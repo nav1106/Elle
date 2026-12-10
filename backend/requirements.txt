@@ -9,4 +9,6 @@ openai>=1.50
 sqlalchemy>=2.0
 psycopg[binary]>=3.2
 pyjwt[crypto]>=2.9
-# Optional: requirements-semantic.txt (embeddings + reranker). Later: pgvector for cross-contract search
+# Optional: requirements-semantic.txt (embeddings + reranker for renamed/moved clauses)
+# search across contracts: small embedding model run in-process (MIT, 67 MB); ELLE_SEARCH_EMBED=off for words only
+fastembed>=0.5

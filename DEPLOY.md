@@ -75,7 +75,10 @@ Without these settings the app runs as before: compare and forget, no sign-in li
 
 Save, rebuild and deploy. On start the API creates its tables in a schema named `elle` (not `public`, so
 Supabase's public REST API with the anon key can't read uploaded contracts) and turns on row level security.
-`/api/health` then shows `"database":"postgres"`.
+`/api/health` then shows `"database":"postgres"`. It also turns on the `vector` extension (pgvector, in Supabase's
+`extensions` schema) for **Search**, and `/api/health` shows `"search":"words + bge-small-en-v1.5 (pgvector)"`.
+The search model is baked into the image; it peaks around 375 MB of the free plan's 512 MB. If the service
+runs out of memory, set `ELLE_SEARCH_EMBED=off` on Render: search then matches words only.
 
 ### 4.4 Vercel (web)
 **Settings → Environment Variables**: add `NEXT_PUBLIC_SUPABASE_URL` (the project URL) and
