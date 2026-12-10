@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HOSTED } from "@/lib/api";
 import Arrow from "@/components/Arrow";
 import styles from "./ErrorScene.module.css";
 
@@ -12,7 +13,9 @@ export const ERRORS: Record<number, { pose: Pose; title: string; line: string; d
   422: { pose: "tilt", title: "Elle couldn’t find the words", line: "The file opened, but there was nothing to compare.", detail: "Scanned PDFs need OCR first. Numbered clauses or headings help Elle align versions." },
   429: { pose: "pant", title: "Elle needs a breather", line: "Too many comparisons at once.", detail: "Wait a few seconds, then try again." },
   500: { pose: "dizzy", title: "Elle tripped", line: "Something broke while comparing.", detail: "Nothing was saved. Try again; if it keeps happening, the API log has the details." },
-  503: { pose: "sleep", title: "Elle’s engine is napping", line: "The comparison API isn’t answering.", detail: <>Start it from <code>backend/</code>: <code>uvicorn app.main:app --port 8000</code></> },
+  503: { pose: "sleep", title: "Elle’s engine is napping", line: "The comparison API isn’t answering.", detail: HOSTED
+    ? "The free server sleeps when nobody has used it for a while. It takes about a minute to wake up, then try again."
+    : <>Start it from <code>backend/</code>: <code>uvicorn app.main:app --port 8000</code></> },
 };
 
 export function ElephantSilhouette({ pose }: { pose: Pose }) {
