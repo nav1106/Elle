@@ -13,8 +13,14 @@ from dataclasses import dataclass, asdict
 _GAP = r"(?:[ \t]+\n?|\n(?:[ \t]*\n)?)[ \t]*"  # spaces, a line break, or one blank line between number and title
 # "ARTICLE IV", "Section 3.2", "SECTION 12:"
 _ARTICLE = re.compile(r"(?m)^[ \t]*(?P<h>(?:ARTICLE|Article|SECTION|Section)[ \t]+(?P<key>[0-9IVXLC]+(?:\.[0-9]+)*)\.?"
-                      r"[ \t]*[:.\-–—]?[ \t]*)")
+                      r"[ \t]*[:.\-–—]?[ \t]*)"
+                      # a title, a line break or the end must follow: "Section 6 will not apply…" or
+                      # "Section 9, Section 10…" at the start of a wrapped line is a reference, not a heading
+                      r"(?=[A-Z0-9\"“(\[]|\n|\Z)")
 # "1. Title", "7.2 Text", "12.3.1 Text" (single-level numbers need a trailing dot)
+# a number that follows one of these words and a single line break is a reference wrapped onto the next line
+_XREF_BEFORE = re.compile(r"\b(?:clauses?|sections?|paragraphs?|articles?|subsections?|exhibits?|schedules?|"
+                          r"and|or|of|to|in|under|per|see)[ \t]*\n[ \t]*\Z", re.I)
 _NUMBERED = re.compile(r"(?m)^[ \t]*(?P<h>(?P<key>(?:\d+\.)+\d*|\d+(?:\.\d+)+)" + _GAP + r")(?=[A-Z\"“(])")
 
 
@@ -45,6 +51,8 @@ def segment(text: str) -> list[Clause]:
     found: dict[int, re.Match] = {}
     for rx in (_ARTICLE, _NUMBERED):
         for m in rx.finditer(text):
+            if rx is _NUMBERED and _XREF_BEFORE.search(text, max(0, m.start("h") - 40), m.start("h")):
+                continue  # "...except as per clause\n4." is a wrapped cross-reference, not a heading
             found.setdefault(m.start("h"), m)
     for start in sorted(found):
         m = found[start]

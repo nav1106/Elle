@@ -46,6 +46,8 @@ INSERTS = [
     "Neither party shall issue any press release regarding this Agreement without the other party's prior written consent.",
     "All amounts payable under this Agreement are exclusive of value added tax, which shall be added where applicable.",
 ]
+NEW_SUBCLAUSE = ("Data Protection. Each party shall comply with all applicable data protection laws when it "
+                 "processes personal data received from the other party under this Agreement.")
 REWRITE = ("The parties will hold a joint review meeting each calendar quarter to assess performance, agree corrective "
            "actions and update the forecast. Minutes of each meeting will be circulated within ten (10) business days "
            "and will not amend this Agreement unless signed by both parties.")
@@ -207,7 +209,35 @@ def make(text: str, seed: int) -> tuple[str, list[dict]]:
         body = p.group(1) + RENAMES[p.group(2).strip().lower()] + p.group(0)[p.end(2) - p.start():]
         b.add("moved_renamed", ["moved"], [(p.start(), p.end() + 2, ""), (d, d, body + "\n\n")], body[:60])
 
-    for fn in (move_renamed, move, rewrite, money, duration, date, modal, negate, state, delete_sentence, insert_sentence):
+    def renumber():
+        # a new sub-clause inserted at the head of a run of numbered siblings: every later sibling
+        # shifts (7.2 -> 7.3, ...). Only the insertion is a real change; each new number is cosmetic.
+        heads = list(re.finditer(r"(?<=\n\n)(\d+)\.(\d+)(\.?)[ \t]+(?=[A-Z])", b.t))
+        runs, run = [], []
+        for m in heads:
+            if run and m.group(1) == run[-1].group(1) and int(m.group(2)) == int(run[-1].group(2)) + 1:
+                run.append(m)
+            else:
+                if len(run) >= 3:
+                    runs.append(run)
+                run = [m]
+        if len(run) >= 3:
+            runs.append(run)
+        runs = [r for r in runs if all(b.free(m.start(), m.end(), pad=10) for m in r) and b.free(r[0].start(), r[0].start())]
+        if not runs:
+            return
+        r = random.Random(seed + 7919).choice(runs)
+        first = r[0]
+        new = f"{first.group(1)}.{first.group(2)}{first.group(3)} {NEW_SUBCLAUSE}\n\n"
+        b.add("subclause_inserted", ["added"], [(first.start(), first.start(), new)], new[:60])
+        for m in r:
+            n2 = f"{m.group(1)}.{int(m.group(2)) + 1}"
+            b.add("renumbered", ["modified"], [(m.start(), m.start() + len(m.group(1)) + 1 + len(m.group(2)), n2)],
+                  f"{m.group(1)}.{m.group(2)} -> {n2}")
+            b.edits[-1]["optional"] = True
+
+    # renumber runs last on its own random stream, so adding it left every other edit unchanged
+    for fn in (move_renamed, move, rewrite, money, duration, date, modal, negate, state, delete_sentence, insert_sentence, renumber):
         fn()
     return b.render()
 

@@ -15,8 +15,9 @@ from .segment import segment
 UNCLEAR_CONFIDENCE = 0.6   # below this, alignment is too weak to describe the change
 UNCLEAR_SIMILARITY = 0.35  # below this, the clause was rewritten beyond a reliable diff
 UNCLEAR_CHURN = 0.45       # above this share of rewritten text, a word diff would mislead
+UNCLEAR_KEPT = 0.2         # at most this share of the old text touched: the clause only grew, diff it
 CACHE_DIR = Path(__file__).resolve().parent.parent / ".cache"
-PIPELINE_VERSION = "0.2.8"  # bump when segmenting/alignment/diff logic changes, to invalidate the cache
+PIPELINE_VERSION = "0.3.2"  # bump when segmenting/alignment/diff logic changes, to invalidate the cache
 
 
 class NoClauses(Exception):
@@ -73,9 +74,12 @@ def compare_texts(t1: str, t2: str, name1: str = "v1", name2: str = "v2") -> dic
         hunks = diff_spans(t1, a.body_start, a.end, t2, b.body_start, b.end)
         if not hunks:
             continue
-        churn = max(sum(h.a_end - h.a_start for h in hunks) / max(1, a.end - a.body_start),
-                    sum(h.b_end - h.b_start for h in hunks) / max(1, b.end - b.body_start))
-        if m.confidence < UNCLEAR_CONFIDENCE or m.text_similarity < UNCLEAR_SIMILARITY or churn > UNCLEAR_CHURN:
+        old_churn = sum(h.a_end - h.a_start for h in hunks) / max(1, a.end - a.body_start)
+        churn = max(old_churn, sum(h.b_end - h.b_start for h in hunks) / max(1, b.end - b.body_start))
+        # a clause that kept its old wording and only gained text diffs reliably, however much it grew
+        grew_only = old_churn <= UNCLEAR_KEPT
+        if m.confidence < UNCLEAR_CONFIDENCE or (not grew_only and (m.text_similarity < UNCLEAR_SIMILARITY
+                                                                    or churn > UNCLEAR_CHURN)):
             changes.append({"type": "unclear", "clause": clause,
                             "v1": _span(t1, a.body_start, a.end, a.start, a.end),
                             "v2": _span(t2, b.body_start, b.end, b.start, b.end),

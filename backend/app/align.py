@@ -3,6 +3,7 @@
 Passes, strongest evidence first:
   1. same normalised heading (unique on both sides)       -> method "heading"
   2. same clause number and a compatible heading or body  -> method "number"
+  2b. renumbered sub-clauses of a matched parent, by content and in order -> method "sibling"
   3. best fuzzy score over heading + body                 -> method "fuzzy"
      or, with app/semantic.py installed, reranker score      -> method "semantic"
 Leftovers are additions (v2 only) or removals (v1 only).
@@ -69,6 +70,72 @@ def _lis(seq: list[int]) -> set[int]:
     return out
 
 
+SIBLING_MIN = 0.6  # content score a renumbered sub-clause needs to pair with a sibling
+
+
+def _lead(text: str) -> list[str]:
+    """Words of a clause's first paragraph: what identifies a row. The tail of the last sub-clause
+    often carries the parent's next paragraph on both sides, which says nothing about the row."""
+    words: list[str] = []
+    for para in re.split(r"\n[ \t]*\n", text.strip()):
+        words += re.findall(r"\[\*\]|\w+", para.lower())
+        if len(words) >= 3:
+            break
+    return words[:60]
+
+
+def _containment(a: str, b: str) -> float:
+    """Share of the shorter opening found, in order, in the other one: a row that gained words
+    ("Year 2010: [*]" -> "Year 2010: Approx. [*] but no less than ...") still scores 1."""
+    wa, wb = _lead(a), _lead(b)
+    if not wa or not wb:
+        return 0.0
+    same = sum(blk.size for blk in SequenceMatcher(None, wa, wb, autojunk=False).get_matching_blocks())
+    return same / min(len(wa), len(wb))
+
+
+def _ancestor(key: str, index_of: dict[str, int]) -> int | None:
+    while "." in key:
+        key = key.rsplit(".", 1)[0]
+        if key in index_of:
+            return index_of[key]
+    return None
+
+
+def _siblings(t1: str, c1: list[Clause], t2: str, c2: list[Clause], used1: set[int], used2: set[int],
+              matches: list["Match"], take) -> None:
+    pair = {m.v1: m.v2 for m in matches}
+    idx1 = {c.key: c.index for c in c1}
+    idx2 = {c.key: c.index for c in c2}
+    groups: dict[tuple[int, int], tuple[list[Clause], list[Clause]]] = {}
+    for c in c1:
+        p = _ancestor(c.key, idx1)
+        if c.index not in used1 and p is not None and p in pair:
+            groups.setdefault((p, pair[p]), ([], []))[0].append(c)
+    for c in c2:
+        p = _ancestor(c.key, idx2)
+        if c.index not in used2 and p is not None:
+            for (p1, p2), (_, right) in groups.items():
+                if p2 == p:
+                    right.append(c)
+    for left, right in groups.values():
+        cands = []
+        for a in left:
+            for b in right:
+                score = _containment(_body(t1, a), _body(t2, b))
+                if score >= SIBLING_MIN:
+                    cands.append((score, a.index, b.index))
+        chosen: list[tuple[int, int]] = []
+        for score, i, j in sorted(cands, reverse=True):
+            if i in used1 or j in used2:
+                continue
+            if any((i < x) != (j < y) for x, y in chosen):
+                continue  # would cross an earlier pair: renumbering keeps order
+            chosen.append((i, j))
+            sim = similarity(_body(t1, c1[i]), _body(t2, c2[j]))
+            take(i, j, "sibling", 0.6 + 0.4 * score, sim)
+
+
 def align(t1: str, c1: list[Clause], t2: str, c2: list[Clause]) -> list[Match]:
     used1: set[int] = set()
     used2: set[int] = set()
@@ -105,6 +172,10 @@ def align(t1: str, c1: list[Clause], t2: str, c2: list[Clause]) -> list[Match]:
         bsim = similarity(_body(t1, c), _body(t2, c2[j]))
         if tsim >= 0.6 or bsim >= 0.6:
             take(c.index, j, "number", 0.6 + 0.4 * max(tsim, bsim), bsim)
+
+    # 2b. renumbered siblings: sub-clauses of one matched parent whose numbers shifted
+    #     (3.1.1, 3.1.2 -> 3.1, 3.2). Paired by content, best first, never crossing each other.
+    _siblings(t1, c1, t2, c2, used1, used2, matches, take)
 
     # 3. leftovers, greedy best-first: difflib on the wording, plus (when installed)
     #    embeddings + reranker on the meaning, for clauses that were renamed and reworded

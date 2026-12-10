@@ -16,8 +16,8 @@
     31083
    ],
    "v2": [
-    35653,
-    35923
+    35825,
+    36095
    ],
    "v1_text": "11 Notices. Notices contemplated by this Agreement must be in writing and may be sent by registered or certified mail, postage prepaid, to the address specified in the first paragraph of this Agreement or to any other address designated by prior written notice.\n\n",
    "v2_text": "11 Communications. Notices contemplated by this Agreement must be in writing and may be sent by registered or certified mail, postage prepaid, to the address specified in the first paragraph of this Agreement or to any other address designated by prior written notice.\n\n"
@@ -51,8 +51,8 @@
     31617
    ],
    "v2": [
-    30995,
-    31272
+    31167,
+    31444
    ],
    "v1_text": "The Parties consent to, acknowledge, and agree that any dispute arising out of or relating to this Agreement, including the breach, termination or validity thereof, shall be brought exclusively before the state and federal courts in and for the City of Wilmington and County of New Castle, Delaware Each Party waives any objection based on forum non conveniens.",
    "v2_text": "The parties will hold a joint review meeting each calendar quarter to assess performance, agree corrective actions and update the forecast. Minutes of each meeting will be circulated within ten (10) business days and will not amend this Agreement unless signed by both parties."
@@ -119,8 +119,8 @@
     33627
    ],
    "v2": [
-    33282,
-    33286
+    33454,
+    33458
    ],
    "v1_text": "",
    "v2_text": " not"
@@ -158,6 +158,77 @@
    ],
    "v1_text": "",
    "v2_text": " Neither party shall issue any press release regarding this Agreement without the other party's prior written consent."
+  },
+  {
+   "kind": "subclause_inserted",
+   "accept": [
+    "added"
+   ],
+   "note": "10.1 Data Protection. Each party shall comply with all appli",
+   "v1": [
+    28700,
+    28700
+   ],
+   "v2": [
+    28702,
+    28874
+   ],
+   "v1_text": "",
+   "v2_text": "10.1 Data Protection. Each party shall comply with all applicable data protection laws when it processes personal data received from the other party under this Agreement.\n\n"
+  },
+  {
+   "kind": "renumbered",
+   "accept": [
+    "modified"
+   ],
+   "note": "10.1 -> 10.2",
+   "optional": true,
+   "v1": [
+    28700,
+    28704
+   ],
+   "v2": [
+    28874,
+    28878
+   ],
+   "v1_text": "10.1",
+   "v2_text": "10.2"
+  },
+  {
+   "kind": "renumbered",
+   "accept": [
+    "modified"
+   ],
+   "note": "10.2 -> 10.3",
+   "optional": true,
+   "v1": [
+    29555,
+    29559
+   ],
+   "v2": [
+    29729,
+    29733
+   ],
+   "v1_text": "10.2",
+   "v2_text": "10.3"
+  },
+  {
+   "kind": "renumbered",
+   "accept": [
+    "modified"
+   ],
+   "note": "10.3 -> 10.4",
+   "optional": true,
+   "v1": [
+    30415,
+    30419
+   ],
+   "v2": [
+    30589,
+    30593
+   ],
+   "v1_text": "10.3",
+   "v2_text": "10.4"
   }
  ]
 }

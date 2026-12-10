@@ -77,7 +77,7 @@ def _sub(pattern: str, repl: str, text: str, idx: list[int]) -> tuple[str, list[
 def normalize_with_map(raw: str) -> tuple[str, list[int]]:
     """Same output as parsing.normalize, plus each output char's index in `raw`."""
     text, idx = raw, list(range(len(raw)))
-    for pat, rep in (("\r\n", "\n"), ("\r", "\n"), ("\xa0", " "), (r"[ \t]+", " "), (r" *\n *", "\n"), (r"\n{3,}", "\n\n")):
+    for pat, rep in (("\r\n", "\n"), ("\r", "\n"), ("\xa0", " "), (r"[​-‍⁠﻿­]", ""), (r"[ \t]+", " "), (r" *\n *", "\n"), (r"\n{3,}", "\n\n")):
         text, idx = _sub(pat, rep, text, idx)
     lead = len(text) - len(text.lstrip())
     trail = len(text.rstrip())

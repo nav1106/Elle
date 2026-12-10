@@ -26,7 +26,11 @@ def is_supported(name: str) -> bool:
     return _ext(name) in SUPPORTED
 
 
+_INVISIBLE = re.compile(r"[​-‍⁠﻿­]")  # zero-width spaces/joiners, BOM, soft hyphen
+
+
 def normalize(text: str) -> str:
+    text = _INVISIBLE.sub("", text)  # never real text, but they make identical words differ
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace(" ", " ")
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r" *\n *", "\n", text)

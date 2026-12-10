@@ -1,0 +1,230 @@
+{
+ "name": "neuronetics_consulting",
+ "real": true,
+ "source": "eval/contracts/edgar/SOURCES.md",
+ "v1": "eval/contracts/edgar/neuronetics_consulting.v1.txt",
+ "v2": "eval/contracts/edgar/neuronetics_consulting.v2.txt",
+ "labelled_by": "hand, from an independent word diff (not Elle's output)",
+ "optional_patterns": {
+  "v1": [
+   "(?:Amended and Restated Consulting Agreement\\s+)?Page \\d+"
+  ],
+  "v2": [
+   "(?:Amended and Restated Consulting Agreement\\s+)?Page \\d+"
+  ]
+ },
+ "expected": [
+  {
+   "kind": "filing_header",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "EX-10.10 2 stim-20260331xex10d10.htm EX-10.10 Exhibit 10.10",
+   "v2_quote": "EX-10.1 2 d138318dex101.htm EX-10.1 Exhibit 10.1"
+  },
+  {
+   "kind": "effective_date",
+   "accept": [
+    "modified"
+   ],
+   "note": "fixed 22 April 2026 becomes the later signature date",
+   "v1_quote": "effective as of April 22, 2026",
+   "v2_quote": "dated as of the later of the dates set forth on the signature page hereto"
+  },
+  {
+   "kind": "party_description",
+   "accept": [
+    "modified"
+   ],
+   "note": "Neuronetics now includes Greenbrook and affiliates",
+   "v1_quote": "a Delaware corporation (“ Neuronetics ”),",
+   "v2_quote": "together with its subsidiaries and affiliates, including Greenbrook TMS Inc.",
+   "v2_to": "collectively, “ Neuronetics ”)"
+  },
+  {
+   "kind": "recitals_rewritten",
+   "accept": [
+    "modified"
+   ],
+   "note": "prior agreement re-described (April 15, hourly) and new recitals on the interim PAO agreement and its termination; adjacent, so one change",
+   "v1_quote": "22, 2026 (the “ Old Agreement ”);",
+   "v1_after": "that certain Consulting Agreement dated as of April",
+   "v2_quote": "15, 2026, pursuant to which Consultant provided various finance",
+   "v2_to": "Form 10-Q"
+  },
+  {
+   "kind": "defined_term",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Old",
+   "v1_after": "the Parties desire to amend and restate the",
+   "v2_quote": "General",
+   "v2_after": "the Parties desire to amend and restate the"
+  },
+  {
+   "kind": "grammar",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "to have Consultant",
+   "v1_after": "WHEREAS, Neuronetics desires",
+   "v2_quote": "Consultant to",
+   "v2_after": "WHEREAS, Neuronetics desires"
+  },
+  {
+   "kind": "defined_term",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Old",
+   "v1_after": "1.1. Amendment and Restatement. The",
+   "v2_quote": "General",
+   "v2_after": "1.1. Amendment and Restatement. The"
+  },
+  {
+   "kind": "rate_basis",
+   "accept": [
+    "modified"
+   ],
+   "note": "compensation becomes a monthly rate",
+   "v1_quote": "",
+   "v1_after": "2. Compensation. 2.1.",
+   "v2_quote": "Monthly",
+   "v2_after": "2. Compensation. 2.1."
+  },
+  {
+   "kind": "rate_basis",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "Neuronetics will pay Consultant at the",
+   "v2_quote": "monthly",
+   "v2_after": "Neuronetics will pay Consultant at the"
+  },
+  {
+   "kind": "rate_basis",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "rate set forth on the signature page hereto (the “",
+   "v2_quote": "Monthly",
+   "v2_after": "monthly rate set forth on the signature page hereto (the “"
+  },
+  {
+   "kind": "non_compete",
+   "accept": [
+    "modified"
+   ],
+   "note": "non-compete now also covers Greenbrook's treatment modalities",
+   "v1_quote": "",
+   "v1_after": "regulatory approval to sell its products or services;",
+   "v2_quote": "or (B) the treatment of patients using treatment modalities offered by Greenbrook at any time during the Term;"
+  },
+  {
+   "kind": "list_marker",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "in",
+   "v1_after": "or be financially interested in, any person involved",
+   "v2_quote": "in: (A)",
+   "v2_after": "or be financially interested in, any person involved"
+  },
+  {
+   "kind": "converter_spacing",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "given :",
+   "v2_quote": "given:"
+  },
+  {
+   "kind": "notice_address",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "General Counsel",
+   "v1_after": "To Neuronetics: Neuronetics, Inc. Attention:",
+   "v2_quote": "Legal Department",
+   "v2_after": "To Neuronetics: Neuronetics, Inc. Attention:"
+  },
+  {
+   "kind": "notice_address",
+   "accept": [
+    "modified"
+   ],
+   "note": "notice e-mail removed",
+   "v1_quote": "contracts@neurostar.com",
+   "v2_quote": "",
+   "v2_after": "Malvern, PA 19355"
+  },
+  {
+   "kind": "signature_layout",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "note": "different signatory, signature and date",
+   "v1_quote": "Signature: Signing person’s name: Daniel L. Reuvers Signing person’s title: President and CEO",
+   "v2_quote": "Signature: /s/ Jenn Lazar Signing person’s name: Jenn Lazar Signing person’s title: AVP, Human Resources Date: 05/18/2026"
+  },
+  {
+   "kind": "rate_basis",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "President and CEO Consultant’s",
+   "v2_quote": "monthly",
+   "v2_after": "Date: 05/18/2026 Consultant’s"
+  },
+  {
+   "kind": "amount",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "$25,000.00",
+   "v2_quote": "$26,000.00"
+  },
+  {
+   "kind": "end_date",
+   "accept": [
+    "modified",
+    "unclear"
+   ],
+   "note": "fixed end (earlier of 15 May or the 10-Q filing) becomes open-ended",
+   "v1_quote": "earlier of: (A) May 15, 2026; and (B) the date on which Neuronetics files its Q126 Form 10-Q with the Securities and Exchange Commission",
+   "v2_quote": "date on which Neuronetics employs a full-time controller and a full-time principal financial and accounting officer, or any other date agreed upon in writing by the Parties"
+  },
+  {
+   "kind": "services_rewritten",
+   "accept": [
+    "unclear",
+    "modified"
+   ],
+   "note": "interim PAO for the Q1 10-Q becomes ongoing controller and PAO functions; in v1 the text sits above its form label, in v2 below it, so a word diff sees a removal and a separate addition",
+   "v1_quote": "Preparation for service beginning immediately upon signature",
+   "v1_to": "all workstreams incidental and related thereto",
+   "v2_quote": "All controller functions that Consultant performed while he was an employee of Neuronetics",
+   "v2_to": "interim principal financial and accounting officer"
+  },
+  {
+   "kind": "signature_layout",
+   "optional": true,
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Full legal name (if an entity; otherwise, N/A) : N/A Signature:",
+   "v1_to": "Signing person’s title (if an entity; otherwise, N/A) : N/A",
+   "v2_quote": "CONSULTANT: Signature: /s/ Francis X. Brown III",
+   "v2_to": "Date: 05/18/2026"
+  }
+ ]
+}

@@ -1,0 +1,409 @@
+{
+ "name": "tlgy_collaboration",
+ "real": true,
+ "source": "eval/contracts/edgar/SOURCES.md",
+ "v1": "eval/contracts/edgar/tlgy_collaboration.v1.txt",
+ "v2": "eval/contracts/edgar/tlgy_collaboration.v2.txt",
+ "labelled_by": "independent word diff grouped per paragraph; each group named and graded by hand (not Elle's output)",
+ "optional_patterns": {
+  "v1": [
+   "- \\d+ -"
+  ],
+  "v2": [
+   "- \\d+ -"
+  ]
+ },
+ "expected": [
+  {
+   "kind": "filing_header",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "EX-10.1 3 ea024961801ex10-1_tlgyacq.htm COLLABORATION AGREEMENT, DATED AS OF JULY 21,",
+   "v2_quote": "EX-10.5 6 ea025545901ex10-5_tlgyacq.htm AMENDED AND RESTATED COLLABORATION AGREEMENT, DATED AS OF SEPTEMBER 5,"
+  },
+  {
+   "kind": "filing_header",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "10.1",
+   "v1_after": "STABLECOINX ASSETS INC Exhibit",
+   "v2_quote": "10.5 CONFIDENTIAL Execution Version AMENDED AND RESTATED"
+  },
+  {
+   "kind": "preamble",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Collaboration Agreement (this “ Agreement ”) is entered into as of July 21, 2025 (the “ Effective Date ”), by and between Ethena Foundation, a Cayman Islands foundation company (the “ Foundation ”), Ethena OpCo Ltd (“ Ethena OpCo ”), StablecoinX Inc. (“ Pubco ”) and Stablecoin X",
+   "v2_quote": "Amended and Restated Collaboration Agreement (this “ Agreement ”) is entered into as of September 5, 2025, by and between Ethena Foundation, a Cayman Islands foundation company (the “ Foundation ”), Ethena OpCo Ltd (“ Ethena OpCo ”), StablecoinX Inc. (“ Pubco ”) and StablecoinX"
+  },
+  {
+   "kind": "recitals_rewritten",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "TLGY Acquisition Corporation (“ SPAC ”), Pubco and Opco have entered into a definitive business combination agreement, dated as of the date hereof (the “ Business Combination Agreement ” and the transactions contemplated by the Business Combination Agreement, the “ Transaction s”), by and among Pubco, Opco, SPAC, StableCoinX SPAC Merger Sub LLC (“ SPAC Merger Sub ”),",
+   "v2_quote": "the Parties previously entered into that certain Collaboration Agreement, dated as of July 21, 2025 (the “ Prior Collaboration Agreement ”); WHEREAS, the Parties desire to amend and restate the Prior Collaboration Agreement in its entirety to provide the parties with certain rights and privileges as set forth herein; WHEREAS, TLGY Acquisition Corporation (“ SPAC ”), Pubco and Opco entered into a definitive business combination agreement, dated July 21, 2025 (as amended, restated, supplemented, or otherwise modified from time to time, the “ Business Combination Agreement ” and the transactions contemplated by the Business Combination Agreement, the “ Transactions ”), with StableCoinX SPAC Merger Sub LLC (“ SPAC Merger Sub ”)"
+  },
+  {
+   "kind": "recitals_follow_on_pipe",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "or about the date of this Agreement, SPAC, Opco and Pubco entered into PIPE Agreements (as defined below) with certain third-party subscribers pursuant to which such third-party subscribers have agreed to purchase Opco Class A Common Stock for (i) cash, USDC and/or USDT (the “ Cash PIPE Subscribers ”) or (ii) for ENA (the",
+   "v2_quote": "July 21, 2025, SPAC, Opco and Pubco entered into subscription agreements (the “ Signing PIPE Agreements ”) with certain third-party subscribers pursuant to which such third-party subscribers have agreed to purchase shares of Opco Class A Common Stock for (i) cash, USDC and/or USDT (the “ Signing Cash PIPE Subscribers ”) or (ii) ENA (the “ Signing In Kind PIPE Subscribers ”), or a combination of (i) and (ii), in each case, which shares of Opco Class A Common Stock will be issued by Opco prior to the Company Merger; WHEREAS, Ethena OpCo and Opco, serving as administrative agent for the Signing Cash PIPE Subscribers, entered into a token purchase agreement, dated July 21, 2025 (the “Signing Token Purchase Agreement ”), pursuant to which Ethena OpCo has agreed to sell to Opco, solely in its capacity as administrative agent for the Signing Cash Subscribers, a number of discounted ENA tokens in an amount equal to the Signing Cash PIPE Proceeds (as defined below) less the Signing Permitted Expense Amount (as defined below) (the “ Signing Locked ENA Purchase ” and such ENA tokens, the “ Signing Locked ENA ”) with such Signing Locked ENA to be deposited in the Signing Custodial Account (as defined below); WHEREAS, Opco, in its capacity as administrative agent for the Signing Cash PIPE Subscribers established a custodial account (the “ Signing Custodial Account ”) at Anchorage Digital Bank N.A. (“ Anchorage ”), with Anchorage serving as custodian (the “ Signing Custodian ”), into which the funds deposited by the Signing Cash PIPE Subscribers were funded and the Signing Locked ENA are being held for the benefit of the Signing Cash PIPE Subscribers until the earlier of (i) closing of the Transactions and (ii) the termination of the Business Combination Agreement or the Signing PIPE Agreements, as applicable; WHEREAS, on or about the date of this Agreement, SPAC, Opco and Pubco entered into subscription agreements (and any subsequent subscription agreements that SPAC, Opco and Pubco may enter into between the date hereof and the Closing, the “ Follow-On PIPE Agreements ”, and together with the Signing PIPE Agreements, the “ PIPE Agreements ”) with certain third-party subscribers pursuant to which such third-party subscribers have agreed and may in the future agree to purchase shares of Opco Class A Common Stock for (i) cash, USDC and/or USDT (the “ Follow-On Cash PIPE Subscribers ”, and together with the Signing Cash PIPE Subscribers, the “ Cash PIPE Subscribers ”) or (ii) ENA (the “ Follow-On In Kind PIPE Subscribers ”, and together with the Signing In Kind PIPE Subscribers, the"
+  },
+  {
+   "kind": "recital_token_purchase",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Cash PIPE Subscribers, have entered into a token purchase agreement, dated as of the date hereof (the “Token Purchase Agreement ”), pursuant to which Ethena OpCo has agreed to sell a number of discounted ENA tokens in an amount equal to the Cash PIPE Proceeds (as defined below) less the Permitted Expense Amount (as defined below) (the “ Locked ENA Purchase ” and such ENA tokens, the “ Locked ENA ”) with such Locked ENA to be deposited in the",
+   "v2_quote": "Follow-On Cash PIPE Subscribers, have entered into a token purchase agreement, dated as of the date hereof (and any subsequent token purchase agreement that Ethena OpCo and Opco may enter into in connection with future Follow-On PIPE Agreements, the “Follow-On Token Purchase Agreement ”, and together with the Signing Token Purchase Agreement, the “ Token Purchase Agreements ”), pursuant to which Ethena OpCo has agreed and may in the future agree to sell a number of discounted ENA tokens to Opco, solely in its capacity as administrative agent for the applicable Follow-On Cash PIPE Subscribers, in an amount as calculated in accordance with the terms of the Follow-On Token Purchase Agreement (the “ Follow-On Locked ENA Purchase ” and such ENA tokens, the “ Follow-On Locked ENA ”, and together with the Signing Locked ENA, the “ Locked ENA ”) with such Follow-On Locked ENA to be deposited in the Follow-On"
+  },
+  {
+   "kind": "recital_custodial_accounts",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Cash PIPE Subscribers has established a custodial account (the “ Custodial Account ”) at Anchorage Digital Bank N.A. (“ Anchorage ”), with Anchorage serving as custodian (the “ Custodian ”), which will hold the funds deposited by the Cash PIPE Subscribers and the Locked ENA for the benefit of the Cash PIPE Subscribers until the earlier of (i) closing of the Transactions and (ii) the termination of the Business Combination,",
+   "v2_quote": "Follow-On Cash PIPE Subscribers, has established and may in the future establish separate custodial accounts (the “ Follow-On Custodial Account ”, and together with the Signing Custodial Account, the “ Custodial Accounts ”) at Anchorage, with Anchorage serving as custodian (the “ Follow-On Custodian ”, and together with the Signing Custodian, the “ Custodian ”), which will hold the funds deposited by the applicable Follow-On Cash PIPE Subscribers and the Follow-On Locked ENA for the benefit of the Follow-On Cash PIPE Subscribers until the earlier of (i) closing of the Transactions and (ii) the termination of the Business Combination Agreement or the Follow-On PIPE Agreements,"
+  },
+  {
+   "kind": "restatement_operative",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v2_quote": "that the Prior Collaboration Agreement is hereby amended, restated, superseded and replaced in its entirety by this Agreement and hereby agrees",
+   "v1_after": "which are hereby acknowledged, the Parties hereby agree",
+   "v2_after": "which are hereby acknowledged, the Parties hereby agree",
+   "note": "the A&R agreement supersedes the prior one"
+  },
+  {
+   "kind": "definition_removed",
+   "accept": [
+    "modified",
+    "removed",
+    "moved"
+   ],
+   "v1_quote": "Cash PIPE Proceeds ” means the cash, USDC and USDT proceeds received from the Cash PIPE Subscribers in accordance with the terms of those certain PIPE Agreements, dated as of the date hereof and entered into in connection with the private placement of equity securities of Opco and the Transactions. “",
+   "v2_quote": "",
+   "v2_after": "Law to close. “"
+  },
+  {
+   "kind": "date",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "as of the date hereof,",
+   "v2_quote": "July 21, 2025,",
+   "v2_after": "certain Contribution Agreement, dated"
+  },
+  {
+   "kind": "definitions_added",
+   "accept": [
+    "modified",
+    "added"
+   ],
+   "v1_quote": "",
+   "v1_after": "contract or otherwise. “",
+   "v2_quote": "Custodial Fees ” means each of the Signing Custodial Fees and Follow-On Custodial Fees, respectively. “ Effective Date ” means July 21, 2025. “"
+  },
+  {
+   "kind": "definitions_added",
+   "accept": [
+    "modified",
+    "added"
+   ],
+   "v1_quote": "“ ENA 7-Day TWAP ” means the 7-day time weighted average price of ENA on Binance and Bybit as of end of day Coordinated Universal Time on the date the PIPE Agreements were entered into.",
+   "v2_quote": "“ ENA Return Amounts” means each of the Signing ENA Return Amount and the Follow-On ENA Return Amount, respectively. “ Follow-On Cash PIPE Proceeds ” means the cash, USDC and USDT proceeds received from the Follow-On Cash PIPE Subscribers in accordance with the terms of those certain Follow-On PIPE Agreements, dated as of the date hereof (and any subsequent Follow-On PIPE Agreements entered into between the date hereof and the Closing) and entered into in connection with the private placement of equity securities of Opco and the Transactions. “ Follow-On ENA Return Amount ” means the number of unlocked ENA equal to (i) Follow-On Transferred Amount, divided by (ii) the Follow-On ENA 7-Day TWAP. “ Follow-On ENA 7-Day TWAP ” means the 7-day time weighted average price of ENA on Binance and Bybit as of end of day Coordinated Universal Time as of June 26, 2025, which is $0.52. “ Follow-On Permitted Expense Amount ” means, for the Follow-on PIPE Agreements entered into on the date hereof, up to $16.0 million, and for the Follow-on PIPE Agreements that may be entered into after the date hereof, such amount as agreed in such agreement, in each case, that may be used to pay transaction expenses by PubCo or OpCo, including the fees and expenses pursuant to the Follow-On Custodial Account (the"
+  },
+  {
+   "kind": "definition",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "ENA Return Amount ” means the number of unlocked ENA equal to (i) Transferred Amount, divided by (ii) the ENA 7-Day TWAP.",
+   "v2_quote": "Follow-On Custodial Fees ”). “ Follow-On PIPE Agreements ” has the meaning set forth in the recitals. “ Follow-On Transferred Amount ” has the meaning set forth in Section 6.2(b)(1) ."
+  },
+  {
+   "kind": "definition",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "“ Permitted Expense Amount ” means up to $2.5 million that may be used to pay transaction expenses by PubCo or OpCo, including the fees and expenses pursuant to the Custody Agreement (the “ Custodial Fees ”).",
+   "v2_quote": "“ Permitted Expense Amounts” means the Permitted Expense Amount as calculated in accordance with the terms of the relevant PIPE Agreements."
+  },
+  {
+   "kind": "definition",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "shall have the meaning ascribed to it in the Contribution Agreement.",
+   "v2_quote": "means the Signing PIPE Agreements and the Follow-On PIPE Agreements."
+  },
+  {
+   "kind": "definitions_added",
+   "accept": [
+    "modified",
+    "added",
+    "moved"
+   ],
+   "v1_quote": "",
+   "v1_after": "forth in Section 2.3(b)",
+   "v2_quote": ". “ Signing Cash PIPE Proceeds ” means the cash, USDC and USDT proceeds received from the Signing Cash PIPE Subscribers in accordance with the terms of those certain Signing PIPE Agreements, dated July 21, 2025, and entered into in connection with the private placement of equity securities of Opco and the Transactions. “ Signing ENA Return Amount ” means the number of unlocked ENA equal to (i) Signing Transferred Amount, divided by (ii) the Signing ENA 7-Day TWAP. “ Signing ENA 7-Day TWAP ” means the 7-day time weighted average price of ENA on Binance and Bybit as of end of day Coordinated Universal Time on July 21, 2025. “ Signing Permitted Expense Amount ” means up to $2.5 million that may be used to pay transaction expenses by PubCo or OpCo, including the fees and expenses in connection with the Signing Custodial Account (the “ Signing Custodial Fees ”). “ Signing PIPE Agreements ” has the meaning set forth in the recitals. “ Signing Transferred Amount ” has the meaning set forth in Section 6.2(a)(1)"
+  },
+  {
+   "kind": "definition_removed",
+   "accept": [
+    "modified",
+    "removed"
+   ],
+   "v1_quote": "“ Transferred Amount ” has the meaning set forth in Section 6.2(a) .",
+   "v2_quote": "",
+   "v2_after": ". - 5 -"
+  },
+  {
+   "kind": "notice_content",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Tokens.",
+   "v1_after": "to offer such New",
+   "v2_quote": "Tokens, including the anticipated closing date of the New Token Offering."
+  },
+  {
+   "kind": "defined_term",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Election",
+   "v1_after": "period specified in the",
+   "v2_quote": "Offer",
+   "v2_after": "period specified in the"
+  },
+  {
+   "kind": "scope",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "Business . Starting on the Commencement Date",
+   "v2_quote": "and",
+   "v2_after": "Business . Starting on the Commencement Date"
+  },
+  {
+   "kind": "scope",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "Activities . Starting on the Commencement Date",
+   "v2_quote": "and",
+   "v2_after": "Activities . Starting on the Commencement Date"
+  },
+  {
+   "kind": "punctuation",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "Authority",
+   "v1_after": "”). 5.2 Scope of",
+   "v2_quote": "Authority.",
+   "v2_after": "”). 5.2 Scope of"
+  },
+  {
+   "kind": "custodial_support",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "In accordance with the terms of the PIPE Agreements, the Cash PIPE Subscribers will fund the Cash PIPE Proceeds into the Custodial Account on or before the date hereof, which Cash PIPE Proceeds will be used to purchase the Locked ENA in accordance with the terms of the Token Purchase Agreement. Promptly after confirmation of receipt by the Custodian of the deposit of the Cash PIPE Proceeds in the Custodial Account, the Parties shall jointly cause the Custodian to transfer the Cash PIPE Proceeds, less the Permitted Expense Amount (the “ Transferred Amount ”), to accounts designated by Ethena Opco, as consideration for the Locked ENA Purchase; provided that prior to such transfer of the Transferred Amount, Ethena OpCo shall deliver",
+   "v2_quote": "Signing Custodial Account Support . (1) In accordance with the terms of the Signing PIPE Agreements, the Signing Cash PIPE Subscribers funded the Signing Cash PIPE Proceeds into the Signing Custodial Account on or before July 21, 2025, which Signing Cash PIPE Proceeds were used to purchase the Signing Locked ENA in accordance with the terms of the Signing Token Purchase Agreement. Promptly after confirmation of receipt by the Signing Custodian of the deposit of the Signing Cash PIPE Proceeds in the Signing Custodial Account, the Parties jointly caused the Signing Custodian to transfer certain of the Signing Cash PIPE Proceeds, less the Signing Permitted Expense Amount (the “ Signing Transferred Amount ”), to accounts designated by Ethena OpCo, as consideration for the Signing Locked ENA Purchase; provided that to the extent that any of the Signing Transferred Amount has not yet been transferred to such accounts designated by Ethena OpCo as of the date hereof, the Parties shall continue to cause the Signing Custodian to execute such transfers; provided further that prior to such transfer of the Signing Transferred Amount, Ethena OpCo delivered"
+  },
+  {
+   "kind": "custodial_support",
+   "accept": [
+    "modified",
+    "added"
+   ],
+   "v1_quote": "(b) Promptly after receipt of the Transferred Amount (and in no event later than two (2) calendar day thereafter), Ethena Opco will deposit the Locked ENA into the",
+   "v2_quote": "(2) Promptly after receipt of the Signing Transferred Amount (which was no later than two (2) calendar days thereafter), Ethena OpCo deposited the Locked ENA into the Signing Custodial Account. (b) Follow-On Custodial Account Support . (1) In accordance with the terms of the Follow-On PIPE Agreements, the Follow-On Cash PIPE Subscribers will fund the Follow-On Cash PIPE Proceeds into the Follow-On Custodial Account on or before the date of such Follow-On PIPE Agreements, which Follow-On Cash PIPE Proceeds will be used to purchase the Follow-On Locked ENA in accordance with the terms of the Follow-On Token Purchase Agreement. Promptly after confirmation of receipt by the Follow-On Custodian of the deposit of the Follow-On Cash PIPE Proceeds in the Follow-On Custodial Account, the Parties shall jointly cause the Follow-On Custodian to transfer the Follow-On Cash PIPE Proceeds, less the applicable Follow-On Permitted Expense Amount (the “ Follow-On Transferred Amount ”, and together with the Signing Transferred Amount, the “ Transferred Amounts ”), to accounts designated by Ethena OpCo, as consideration for the Follow-On Locked ENA Purchase. (2) Promptly after receipt of the Follow-On Transferred Amount (and in no event later than two (2) calendar days thereafter), Ethena OpCo will deposit the Follow-On Locked ENA into the Follow-On"
+  },
+  {
+   "kind": "covenant",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Commencement Date or (ii) the termination of the Business Combination Agreement in accordance with its terms, the Foundation and Ethena Opco covenant that all of the Transferred Amount shall be used solely to purchase Locked ENA Tokens.",
+   "v2_quote": "the Commencement Date or (ii) the termination of the Business Combination Agreement in accordance with its terms, the Foundation and Ethena OpCo covenant that all of the Transferred Amounts shall be used solely to purchase Locked ENA."
+  },
+  {
+   "kind": "release",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "the Custodial Account and transfer such Locked ENA to a digital asset wallet account designated in writing by Pubco and/or Opco and (ii) release the Permitted Expense Amount, net of any Custodial Fees, by wire transfer of immediately available funds to an account designated in writing by Pubco and/or Opco. Notwithstanding anything to the contrary in this Agreement, for the avoidance of doubt, following the Commencement Date, ownership of any remaining Transferred Amount",
+   "v2_quote": "each of the Custodial Accounts, respectively, and transfer such Locked ENA to a digital asset wallet account designated in writing by Pubco and/or Opco and (ii) release the Permitted Expense Amounts, respectively, net of any Custodial Fees, respectively, by wire transfer of immediately available funds to an account designated in writing by Pubco and/or Opco. Notwithstanding anything to the contrary in this Agreement, for the avoidance of doubt, following the Commencement Date, ownership of any remaining Transferred Amounts"
+  },
+  {
+   "kind": "typo",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "Government",
+   "v1_after": "any inquiry by any",
+   "v2_quote": "Governmental",
+   "v2_after": "any inquiry by any"
+  },
+  {
+   "kind": "punctuation",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "U.S",
+   "v1_after": "by applicable Law or any listing agreement with any",
+   "v2_quote": "U.S.",
+   "v2_after": "by applicable Law or any listing agreement with any"
+  },
+  {
+   "kind": "termination_unwind",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "unlock a portion of the Locked ENA held in the Custodial Account in an amount equal to the ENA Return Amount, and (ii) the Parties shall jointly instruct the Custodian to promptly (but in no event later than four (4) Business Days after such termination date) (A) transfer to the Cash PIPE Subscribers, their pro rata portion of (1) the ENA Return Amount to a digital wallet account specified by such Cash PIPE Subscriber, plus (2) the Permitted Expense Amount (net of any Custodial Fees), by wire transfer of immediately available funds to an account specified by such Cash PIPE Subscriber, (B) transfer any ENA deposited into the Custodial Account by or on behalf of the In Kind PIPE Subscribers back to such subscribers in accordance with the terms of the PIPE Agreements, and (C) transfer, to the extent that the ENA Return Amount has been satisfied under clause (A), any remaining Locked ENA delivered by or on behalf of the Foundation to the Custodial Account,",
+   "v2_quote": "(A) unlock a portion of the Locked ENA held in the Signing Custodial Account in an amount equal to the Signing ENA Return Amount, and (B) unlock a portion of the Follow-On Locked ENA held in each Follow-On Custodial Account in an amount equal to the applicable Follow-On ENA Return Amount, (ii) the Parties shall jointly instruct the Custodian to promptly (but in no event later than four (4) Business Days after such termination date) (A) transfer to the Signing Cash PIPE Subscribers, their pro rata portion of (1) the Signing ENA Return Amounts, to a digital wallet account specified by such Signing Cash PIPE Subscriber, plus (2) the Signing Permitted Expense Amount (net of any Signing Custodial Fees), by wire transfer of immediately available funds to an account specified by such Signing Cash PIPE Subscriber, (B) transfer to the Follow-On Cash PIPE Subscribers, as applicable, their pro rata portion of (1) the Follow-On ENA Return Amount, to a digital wallet account specified by such Follow-On Cash PIPE Subscriber, plus (2) the Follow-On Permitted Expense Amount (net of any Follow-On Custodial Fees), by wire transfer of immediately available funds to an account specified by such Follow-On Cash PIPE Subscriber, (C) transfer any ENA deposited into the Custodial Accounts by or on behalf of the In Kind PIPE Subscribers back to such subscribers in accordance with the terms of the applicable PIPE Agreements, and (D) transfer, to the extent that the ENA Return Amounts, respectively, have been satisfied under the immediately preceding clause (A) and (B), any remaining Locked ENA delivered by or on behalf of the Foundation to the Custodial Accounts,"
+  },
+  {
+   "kind": "token_purchase_ref",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "(a) Notwithstanding the terms and conditions of the Token Purchase Agreement, in the event that the Business Combination Agreement and/or the PIPE Agreements are terminated in accordance with their terms prior to the Commencement Date, all Locked ENA issued pursuant to the Token Purchase Agreement shall be released from the transfer restrictions pursuant to Sections 7.2 and 7.3 of the Token Purchase Agreement",
+   "v2_quote": "(a) Notwithstanding the terms and conditions of the Token Purchase Agreements, in the event that the Business Combination Agreement and/or the PIPE Agreements are terminated in accordance with their terms prior to the Commencement Date, all Locked ENA issued pursuant to the Token Purchase Agreements shall be released from the transfer restrictions pursuant to Sections 7.2 and 7.3 of the Token Purchase Agreements"
+  },
+  {
+   "kind": "expense_reimbursement_added",
+   "accept": [
+    "modified",
+    "added"
+   ],
+   "v1_quote": "",
+   "v1_after": "herein. - 13 -",
+   "v2_quote": "(b) Notwithstanding anything to the contrary herein, in the event that the Business Combination Agreement and/or the PIPE Agreements are terminated in accordance with their terms prior to the Commencement Date, Ethena OpCo shall pay to Opco (in no event later than four (4) Business Days after such termination date), (i) an expense reimbursement payment equal to the reasonable and documented out-of-pocket fees and expenses incurred by or on behalf of Opco or its Affiliates in connection with the transactions contemplated by this Agreement and the Transactions up to a maximum of $100,000 in the aggregate, (ii) an amount equal to any amounts due and payable as compensation to any advisory board members of Opco in their capacity as such, and (iii) an expense reimbursement payment equal to the reasonable, documented and invoiced expenses incurred by any such advisory board member in accordance with the terms of their advisory agreement with Opco, in each case, by wire transfer of immediately available funds to an account designated in writing by Opco (each of the payments referred to in the preceding clauses (i) through (iii), an “ Expense Reimbursement Payment ”). The Parties hereto acknowledge and agree that in no event shall Ethena OpCo be required to pay any one of the Expense Reimbursement Payments on more than one occasion."
+  },
+  {
+   "kind": "expense_reimbursement",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "except for accrued payment obligations",
+   "v2_quote": ", including the Expense Reimbursement Payment,",
+   "v2_after": "except for accrued payment obligations"
+  },
+  {
+   "kind": "converter_spacing",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "Address:4th",
+   "v2_quote": "Address: 4th"
+  },
+  {
+   "kind": "notice_email",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "KY1-1002, Cayman Islands Email:",
+   "v2_quote": "Piano@horizonsglobal.io; james@ethenafoundation.com and petri@hashdirectors.com",
+   "v2_after": "KY1-1002, Cayman Islands Email:"
+  },
+  {
+   "kind": "notice_email",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "British Virgin Islands. Email:",
+   "v2_quote": "Piano@horizonsglobal.io; james@ethenafoundation.com and petri@hashdirectors.com",
+   "v2_after": "British Virgin Islands. Email:"
+  },
+  {
+   "kind": "capitalisation",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "StableCoinX",
+   "v1_after": "to Pubco or Opco:",
+   "v2_quote": "StablecoinX",
+   "v2_after": "to Pubco or Opco:"
+  },
+  {
+   "kind": "converter_spacing",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "Address:4001",
+   "v2_quote": "Address: 4001"
+  },
+  {
+   "kind": "notice_email",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "",
+   "v1_after": "Attn: Young Cho Email:",
+   "v2_quote": "ycho@tlgycpc.com"
+  },
+  {
+   "kind": "converter_spacing",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "3. 2",
+   "v2_quote": "3.2",
+   "v2_after": "Agreement, the provisions of Section"
+  },
+  {
+   "kind": "page_number",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "15",
+   "v1_after": "[Signature Page Follows] -",
+   "v2_quote": "18"
+  },
+  {
+   "kind": "execution_clause",
+   "accept": [
+    "modified"
+   ],
+   "v1_quote": "Collaboration Agreement as of the Effective Date.",
+   "v2_quote": "Amended and Restated Collaboration Agreement as of the date set forth above."
+  },
+  {
+   "kind": "page_footer",
+   "accept": [
+    "modified"
+   ],
+   "optional": true,
+   "v1_quote": "",
+   "v1_after": "ASSETS Inc. By: /s/ Young Cho Name: Young Cho Title: Chief Executive Officer",
+   "v2_quote": "[ Signature Page to A&R Collaboration Agreement ]"
+  }
+ ]
+}

@@ -48,7 +48,7 @@ The model gets only the exact replaced words, with the sentences as context, and
 
 ## Pipeline
 
-`backend/app/`: `parsing.py` (TXT/MD; PDF via pdfium with per-character page boxes in `layout.py`, pypdf as fallback; DOCX via Docling if installed, else python-docx) → `segment.py` (clauses by heading/number, absolute offsets) → `align.py` (unique heading → number → leftovers by difflib, or by meaning with `semantic.py` when installed; moved = outside the longest common order) → `diff.py` (word-level hunks, sentence citations) → `explain.py` → `compare.py`.
+`backend/app/`: `parsing.py` (TXT/MD; PDF via pdfium with per-character page boxes in `layout.py`, pypdf as fallback; DOCX via Docling if installed, else python-docx) → `segment.py` (clauses by heading/number, absolute offsets) → `align.py` (unique heading → number → renumbered sub-clauses of a matched parent, paired by their opening words and kept in order → leftovers by difflib, or by meaning with `semantic.py` when installed; moved = outside the longest common order) → `diff.py` (word-level hunks, sentence citations) → `explain.py` → `compare.py`.
 
 ## Original PDF view
 
@@ -83,17 +83,17 @@ cd backend
 
 - `eval/contracts/cuad/`: 8 real contracts from CUAD (CC BY 4.0, public SEC exhibits). Sources are listed in `SOURCES.md`.
 - `eval.make_cases` writes a v2 of each contract with scripted edits: amounts, periods, dates, shall/may, negations, governing state, sentences added or removed, paragraphs rewritten, moved, and renamed-and-moved. Every edit is stored with exact character offsets in `eval/cases/cuad/`. It also writes a control copy of each contract with the same words re-wrapped, which should produce zero changes.
-- `eval/contracts/edgar/`: 3 real original vs amended-and-restated pairs from SEC EDGAR (sources in `SOURCES.md`). Their changes are labelled by hand in `eval/cases/edgar/` from an independent word diff, not from Elle's output. Labels quote the text (`v1_quote`, `v1_after`, `v1_to`, and the same for v2), and whitespace in a quote matches any whitespace. Cosmetic differences (filing headers, page footers, converter spacing, signature layout, typos) are `optional`: reporting them is neither a miss nor a false find.
+- `eval/contracts/edgar/`: 6 real original vs amended-and-restated pairs from SEC EDGAR (sources in `SOURCES.md`). Their changes are labelled by hand in `eval/cases/edgar/` from an independent word diff, not from Elle's output. Labels quote the text (`v1_quote`, `v1_after`, `v1_to`, and the same for v2), and whitespace in a quote matches any whitespace. Cosmetic differences (filing headers, page footers, converter spacing, signature layout, typos) are `optional`: reporting them is neither a miss nor a false find.
 - `eval.run_eval` reports change-detection recall, citation accuracy, type accuracy and false "found" rate, per case and per edit kind, with separate totals for the synthetic edits and the real EDGAR amendments. `--report` also writes `eval/REPORT.md` with every miss.
 
 Current scores (`eval/REPORT.md`):
 
 | | edits | recall | cited | right type | false finds |
 |---|---|---|---|---|---|
-| synthetic (CUAD + demo) | 86 | 100% | 95% | 95% | 0% |
-| real EDGAR amendments | 41 | 100% | 83% | 78% | 0% |
+| synthetic (CUAD + demo) | 88 | 100% | 95% | 95% | 0% |
+| real EDGAR amendments | 94 | 100% | 93% | 94% | 0% |
 
-Most real-pair misses are in Hoku's heavily rewritten preamble and its renumbered quantity rows (3.1.1 → 3.1). There Elle reports a wide "changed, unclear how" instead of a tight citation.
+Scripted edits include a sub-clause inserted at the head of a numbered run, so every later sibling shifts (7.2 → 7.3). The shifted numbers are optional labels; pairing an old sibling with the wrong new one would show up as a false find. Hoku's quantity rows (3.1.1–3.1.3 → 3.1–3.3) are the real-world case: short rows with no headings that also gained text. A clause that keeps its old wording and only gains text gets a word diff, however much it grew. Most remaining real-pair misses are in Hoku's heavily rewritten opening and its 2.1, which v2 splits into two sub-clauses; one-to-one pairing can't express a split. The newer pairs exposed two bugs, both fixed: zero-width spaces in filed HTML made identical words differ, and a wrapped line starting "Section 6 will not apply…" was read as a new clause heading. Neuronetics' services description sits above its form label in v1 and below it in v2, so it shows as a removal plus an addition rather than one rewrite. TLGY is labelled per paragraph, so its 100% is a gentler test than the hand-cut pairs.
 
 ## Not built yet (per CLAUDE.md build order)
 
