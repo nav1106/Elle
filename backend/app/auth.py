@@ -69,8 +69,10 @@ def delete_account(user_id: str) -> bool:
     service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     if not (SUPABASE_URL and service_key):
         return False
-    req = urllib.request.Request(f"{SUPABASE_URL}/auth/v1/admin/users/{user_id}", method="DELETE",
-                                 headers={"apikey": service_key, "Authorization": f"Bearer {service_key}"})
+    headers = {"apikey": service_key}
+    if not service_key.startswith("sb_secret_"):  # legacy service_role JWT; new secret keys aren't JWTs
+        headers["Authorization"] = f"Bearer {service_key}"
+    req = urllib.request.Request(f"{SUPABASE_URL}/auth/v1/admin/users/{user_id}", method="DELETE", headers=headers)
     with urllib.request.urlopen(req, timeout=15) as res:
         json.loads(res.read() or b"{}")
     return True
