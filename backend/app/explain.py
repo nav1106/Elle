@@ -75,40 +75,90 @@ def provider_name() -> str:
     return model if (model and os.getenv("ELLE_LLM_BASE_URL")) else "rules"
 
 
-def _supported(expl: str, evidence: str) -> bool:
-    """Cheap span-support check: every number and quoted phrase must occur in the evidence."""
-    ev = evidence.lower()
+_STOP = {"the", "and", "for", "that", "this", "with", "any", "such", "its", "per", "are", "was", "has", "have",
+         "from", "into", "will", "each", "other", "all", "under", "upon", "which", "their", "than"}
+
+
+_NUMBER_WORDS = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty".split())} | {"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
+                                                    "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100}
+
+
+def _squash(s: str) -> str:
+    """Lower-case, straight quotes, no whitespace: converter spacing like “ Agreement ” must not fail a quote."""
+    return re.sub(r"\s+", "", s.lower().replace("“", '"').replace("”", '"').replace("’", "'"))
+
+
+def _words(s: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9][a-z0-9.,%$'-]*", s.lower()) if (len(w) >= 3 or w.isdigit()) and w not in _STOP}
+
+
+def _supported(expl: str, evidence: str, before: str = "", after: str = "") -> bool:
+    """Span-support check: every number and quoted phrase must occur in the evidence, and the answer
+    must name at least one word of the edit itself, so it cannot describe a different change."""
+    ev = _squash(evidence + " " + " ".join(str(_NUMBER_WORDS[w]) for w in re.findall(r"[a-z]+", evidence.lower())
+                                          if w in _NUMBER_WORDS))
     for n in re.findall(r"\d[\d,.]*", expl):
-        if n.strip(".,") not in ev:
+        if _squash(n.strip(".,")) not in ev:
             return False
     for q in re.findall(r"[“\"]([^”\"]{3,})[”\"]", expl):
-        if q.lower() not in ev:
+        if _squash(q) not in ev:
+            return False
+    if before or after:
+        edit = {w.strip(".,") for w in _words(before) | _words(after)}
+        said = {w.strip(".,") for w in _words(expl)}
+        # numbers written as words in the contract ("thirty (30) days") still match on the digits
+        if edit and not edit & said:
             return False
     return True
 
 
-def llm_explanation(before_sent: str, after_sent: str, title: str) -> str | None:
+def llm_explanation(before: str, after: str, before_sent: str, after_sent: str, title: str) -> tuple[str | None, str, str]:
+    """Explain one edit. `before`/`after` are the exact changed words; the sentences are context only.
+    Returns (text, status, raw model output). status: accepted, unsupported (failed the span check),
+    unclear (the model declined), error (no answer, e.g. timeout), skipped (rules are better), off (no provider)."""
     if provider_name() == "rules":
-        return None
+        return None, "off", ""
+    def bare(s: str) -> bool:  # empty, or a lone number such as a page footer
+        return not re.search(r"[A-Za-z]", s) and len(s.split()) <= 1
+
+    if not before.strip() or not after.strip() or (bare(before) != bare(after) and len((before + " " + after).split()) > 4):
+        # pure additions/removals, or text swapped for a bare page number: the rules quote them
+        # exactly; a model tends to invent what they replaced
+        return None, "skipped", ""
     try:
         from openai import OpenAI
 
-        client = OpenAI(base_url=os.environ["ELLE_LLM_BASE_URL"], api_key=os.getenv("ELLE_LLM_API_KEY", "none"), timeout=20)
+        client = OpenAI(base_url=os.environ["ELLE_LLM_BASE_URL"], api_key=os.getenv("ELLE_LLM_API_KEY", "none"),
+                        timeout=float(os.getenv("ELLE_LLM_TIMEOUT", "20")), max_retries=0)
         msg = client.chat.completions.create(
             model=os.environ["ELLE_LLM_MODEL"],
             temperature=0,
             max_tokens=120,
             messages=[
                 {"role": "system", "content": (
-                    "You explain one change between two versions of a contract clause. "
-                    "Use only the text given. One sentence, plain English, no legal advice. "
-                    "If the change's effect is not clear from the text, reply exactly: UNCLEAR")},
-                {"role": "user", "content": f"Clause: {title}\nV1: {before_sent}\nV2: {after_sent}"},
+                    "You explain ONE edit between two versions of a contract. You are given the exact words "
+                    "that were replaced, and the full sentences only as context. In one plain-English sentence, "
+                    "say what the edit changes, naming the thing it applies to and the old and new wording or "
+                    "values. State only what the text says: do not describe consequences, intentions or "
+                    "implications, do not calculate differences between dates or amounts, and do not mention "
+                    "anything else in the sentences. No legal advice. If you cannot tell what the edit "
+                    "applies to, reply exactly: UNCLEAR")},
+                {"role": "user", "content": (
+                    f"Clause: {title}\n"
+                    f"Edit: \"{' '.join(before.split())}\" was replaced by \"{' '.join(after.split())}\"\n"
+                    f"Sentence before: {' '.join(before_sent.split())}\n"
+                    f"Sentence after: {' '.join(after_sent.split())}")},
             ],
         )
         out = (msg.choices[0].message.content or "").strip()
-    except Exception:
-        return None
-    if not out or out.upper().startswith("UNCLEAR"):
-        return None
-    return out if _supported(out, before_sent + " " + after_sent + " " + title) else None
+    except Exception as e:
+        return None, "error", type(e).__name__
+    if not out:
+        return None, "error", ""
+    if out.upper().startswith("UNCLEAR"):
+        return None, "unclear", out
+    if not _supported(out, before_sent + " " + after_sent + " " + title, before, after):
+        return None, "unsupported", out
+    return out, "accepted", out

@@ -42,7 +42,9 @@ $env:ELLE_LLM_API_KEY  = "ollama"
 $env:ELLE_LLM_MODEL    = "qwen2.5:7b"
 ```
 
-Groq, Gemini (OpenAI-compatible endpoint), OpenRouter and DeepSeek work the same way. Every model answer is checked against the cited spans (numbers and quotes must appear in them); a failed check falls back to rules. Results are cached per document pair in `backend/.cache/`. On an 8–16 GB machine without a GPU, prefer a 3B–7B quantised model or a free API tier, and never send real client documents to free tiers.
+Groq, Gemini (OpenAI-compatible endpoint), OpenRouter and DeepSeek work the same way. Every model answer is checked against the cited spans (numbers and quotes must appear in them); a failed check falls back to rules. Results are cached per document pair in `backend/.cache/`.
+
+The model gets only the exact replaced words, with the sentences as context, and is told to state only what changed: no consequences or date arithmetic. Pure additions and removals skip it, and so do edits that swap text for a bare page number; the rules quote those exactly. Tested with llama3 8B on Ollama (CPU, about 10 s a call), reading every answer shown: 91% correct, 6% imprecise, 2% wrong. The first prompt, which sent whole sentences, was 29% wrong. Details and every answer are in `backend/eval/LLM_REPORT.md`. Rules stay the default, and the model is opt-in. To rerun, set the variables above plus `$env:ELLE_LLM_TIMEOUT = "180"` and run `python -m eval.run_eval --report`. A model run writes `eval/LLM_REPORT.md` and leaves `REPORT.md` alone. On an 8–16 GB machine without a GPU, prefer a 3B–7B quantised model or a free API tier, and never send real client documents to free tiers.
 
 ## Pipeline
 

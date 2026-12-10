@@ -18,15 +18,18 @@ Definitions (offset cases):
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
-from collections import defaultdict
+import time
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from app.compare import compare_texts  # noqa: E402
+from app.explain import provider_name  # noqa: E402
 from app.parsing import normalize  # noqa: E402
 
 
@@ -94,12 +97,44 @@ def _resolve(case: dict, t1: str, t2: str) -> list[dict]:
     return out
 
 
+_NUM = re.compile(r"\d[\d,.]*\d|\d")
+
+
+def _nums(s: str) -> list[str]:
+    return [n.rstrip(".,") for n in _NUM.findall(s)]
+
+
+def _llm_row(case: str, exp: dict, c: dict, t1: str, t2: str) -> dict:
+    """One model explanation of a labelled edit, with a mechanical check where the edit is numeric:
+    the explanation must state a new value, and an old value it names must come before the new one."""
+    e = c["explanation"]
+    v1 = t1[exp["v1"][0]:exp["v1"][1]]
+    v2 = t2[exp["v2"][0]:exp["v2"][1]]
+    old = [n for n in _nums(v1) if n not in _nums(v2)]
+    new = [n for n in _nums(v2) if n not in _nums(v1)]
+    check = "n/a"
+    if e["llm"] == "accepted" and new:
+        text = e["text"]
+        pos_new = [text.find(n) for n in new if n in text]
+        pos_old = [text.find(n) for n in old if n in text]
+        if not pos_new:
+            check = "misses new value"
+        elif pos_old and min(pos_old) > min(pos_new):
+            check = "old/new swapped?"
+        else:
+            check = "ok"
+    return {"case": case, "kind": exp["kind"], "status": e["llm"], "check": check,
+            "v1": " ".join(v1.split())[:120], "v2": " ".join(v2.split())[:120],
+            "llm": e.get("raw", ""), "rules": e.get("rules", "")}
+
+
 def score_offsets(case: dict) -> dict:
     t1, t2 = read(case["v1"]), read(case["v2"])
     res = compare_texts(t1, t2)
     changes = [c for c in res["changes"] if not c.get("minor")]
     used: set[str] = set()
     rows = []
+    llm_rows: list[dict] = []
     for exp in _resolve(case, t1, t2):
         if exp.get("optional"):
             # cosmetic (formatting, filing headers): reporting it is neither a miss nor a false find
@@ -118,6 +153,10 @@ def score_offsets(case: dict) -> dict:
         used.update(c["id"] for c in hits)
         rows.append({"kind": exp["kind"], "detected": bool(hits), "cited": bool(hits) and cite,
                      "typed": bool(hits) and typed, "got": sorted({c["type"] for c in hits})})
+        for c in hits:
+            st = c["explanation"].get("llm", "off")
+            if st != "off":
+                llm_rows.append(_llm_row(case["name"], exp, c, t1, t2))
     # cosmetic noise that recurs (page footers): every match of these patterns is optional
     for side, text in (("v1", t1), ("v2", t2)):
         for pat in case.get("optional_patterns", {}).get(side, []):
@@ -130,7 +169,8 @@ def score_offsets(case: dict) -> dict:
         ctrl_changes = [c for c in ctrl["changes"] if not c.get("minor")]
     return {"name": case["name"], "rows": rows, "reported": len(changes), "false": false,
             "control_false": len(ctrl_changes), "clauses_v1": len(res["docs"]["v1"]["clauses"]),
-            "real": bool(case.get("real"))}
+            "real": bool(case.get("real")), "llm": llm_rows,
+            "llm_calls": [c["explanation"]["llm"] for c in changes if c["explanation"].get("llm", "off") != "off"]}
 
 
 def score_legacy(case: dict, name: str) -> dict:
@@ -153,7 +193,8 @@ def score_legacy(case: dict, name: str) -> dict:
         rows.append({"kind": exp["type"], "detected": bool(hit), "cited": bool(hit) and cited(hit),
                      "typed": bool(hit), "got": [hit["type"]] if hit else []})
     false = [c for c in changes if c["id"] not in used]
-    return {"name": name, "rows": rows, "reported": len(changes), "false": false, "control_false": 0,
+    return {"name": name, "rows": rows, "reported": len(changes), "false": false, "control_false": 0, "llm": [],
+            "llm_calls": [c["explanation"]["llm"] for c in changes if c["explanation"].get("llm", "off") != "off"],
             "clauses_v1": len(res["docs"]["v1"]["clauses"])}
 
 
@@ -162,6 +203,7 @@ def pct(a: int, b: int) -> str:
 
 
 def main() -> None:
+    t0 = time.time()
     results = []
     for p in sorted((ROOT / "eval" / "cases").glob("*.json")):
         results.append(score_legacy(json.loads(p.read_text("utf-8")), p.stem))
@@ -226,8 +268,49 @@ def main() -> None:
                   "## Summary", "", "```json", json.dumps(summary, indent=1), "```", "",
                   "## By case", "", *lines, "", "## By edit kind", "", *by_kind, "",
                   "## Misses", "", *(misses or ["None."]), ""]
-        (ROOT / "eval" / "REPORT.md").write_text("\n".join(report), "utf-8")
-        print("\nwrote eval/REPORT.md")
+        llm_on = provider_name() != "rules"
+        # the rules report stays the reference; a model run writes its own file
+        out = "LLM_REPORT.md" if llm_on else "REPORT.md"
+        if llm_on:
+            report = _llm_report(results, summary, time.time() - t0)
+        (ROOT / "eval" / out).write_text("\n".join(report), "utf-8")
+        print(f"\nwrote eval/{out}")
+
+
+def _esc(t: str) -> str:
+    return " ".join(str(t).split()).replace("|", "\\|")
+
+
+def _llm_report(results: list[dict], summary: dict, secs: float) -> list[str]:
+    calls = Counter(s for r in results for s in r["llm_calls"])
+    n = sum(calls.values())
+    rows = [x for r in results for x in r["llm"]]
+    checks = Counter(x["check"] for x in rows if x["check"] != "n/a")
+    out = ["# Elle eval: LLM explanations", "",
+           f"Model `{provider_name()}` via `{os.getenv('ELLE_LLM_BASE_URL')}`. Generated by "
+           "`python -m eval.run_eval --report` with the ELLE_LLM_* variables set.", "",
+           "The model only words the explanation, so detection, citation and type scores match the rules run:", "",
+           "```json", json.dumps(summary, indent=1), "```", "",
+           "## Model calls", "",
+           f"{n - calls['skipped']} calls on modified changes ({calls['skipped']} more skipped), {secs / 60:.0f} min for the whole run.", "",
+           "| status | calls | share | meaning |", "|---|---|---|---|"]
+    meaning = {"accepted": "shown to the user",
+               "unsupported": "named a number or quote not in the spans; rules used instead",
+               "unclear": "model declined; rules used instead",
+               "error": "no answer (timeout or server error); rules used instead",
+               "skipped": "pure addition or removal; rules quote it exactly, no call made"}
+    for k in ("accepted", "unsupported", "unclear", "error", "skipped"):
+        out.append(f"| {k} | {calls[k]} | {pct(calls[k], n)} | {meaning[k]} |")
+    out += ["", "## Numeric check on labelled edits", "",
+            "Where a labelled edit changes a number, an accepted explanation must state a new value, "
+            "and an old value it names must come first.", "",
+            "| result | n |", "|---|---|", *[f"| {k} | {v} |" for k, v in sorted(checks.items())], "",
+            "## Every model answer on a labelled edit", "",
+            "| case | edit | status | check | v1 | v2 | model said | rules say |", "|---|---|---|---|---|---|---|---|"]
+    for x in rows:
+        out.append(f"| {x['case']} | {x['kind']} | {x['status']} | {x['check']} | {_esc(x['v1'])} | {_esc(x['v2'])} | "
+                   f"{_esc(x['llm'])} | {_esc(x['rules'])} |")
+    return out + [""]
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ UNCLEAR_CONFIDENCE = 0.6   # below this, alignment is too weak to describe the c
 UNCLEAR_SIMILARITY = 0.35  # below this, the clause was rewritten beyond a reliable diff
 UNCLEAR_CHURN = 0.45       # above this share of rewritten text, a word diff would mislead
 CACHE_DIR = Path(__file__).resolve().parent.parent / ".cache"
-PIPELINE_VERSION = "0.2.3"  # bump when segmenting/alignment/diff logic changes, to invalidate the cache
+PIPELINE_VERSION = "0.2.8"  # bump when segmenting/alignment/diff logic changes, to invalidate the cache
 
 
 class NoClauses(Exception):
@@ -94,16 +94,17 @@ def compare_texts(t1: str, t2: str, name1: str = "v1", name2: str = "v2") -> dic
     def explain(ch: dict) -> dict:
         before = ch["v1"]["text"] if ch["v1"] else ""
         after = ch["v2"]["text"] if ch["v2"] else ""
-        text, source = None, "rules"
-        if ch["type"] == "modified":
-            text = llm_explanation(ch["v1"]["sentence"]["text"], ch["v2"]["sentence"]["text"], ch["meta"]["title"])
-            source = "llm" if text else "rules"
-        if not text:
-            text = rule_explanation(ch["type"], before, after,
-                                    ch["v1"]["sentence"]["text"] if ch["v1"] else "",
-                                    ch["v2"]["sentence"]["text"] if ch["v2"] else "", ch["meta"])
-        ch["explanation"] = {"text": text, "source": source}
-        ch["minor"] = text.startswith("Cross-reference updated")
+        rule = rule_explanation(ch["type"], before, after,
+                                ch["v1"]["sentence"]["text"] if ch["v1"] else "",
+                                ch["v2"]["sentence"]["text"] if ch["v2"] else "", ch["meta"])
+        # "minor" comes from the rules, so a model's wording never changes what counts as a change
+        ch["minor"] = rule.startswith("Cross-reference updated")
+        text, status, raw = None, "off", ""
+        if ch["type"] == "modified" and not ch["minor"]:
+            text, status, raw = llm_explanation(before, after, ch["v1"]["sentence"]["text"], ch["v2"]["sentence"]["text"], ch["meta"]["title"])
+        ch["explanation"] = {"text": text or rule, "source": "llm" if text else "rules", "llm": status}
+        if status != "off":
+            ch["explanation"].update(rules=rule, raw=raw)
         ch["meta"].pop("renumbered", None)
         return ch
 
