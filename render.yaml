@@ -1,0 +1,19 @@
+# Render Blueprint for Elle's API (free plan, no matching models).
+# Render: New -> Blueprint -> pick this repo. Redeploys on every push that touches backend/.
+services:
+  - type: web
+    name: elle-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.slim
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/app/**
+        - backend/requirements.txt
+        - backend/Dockerfile.slim
+    envVars:
+      - key: ELLE_CORS
+        sync: false   # your Vercel address, set after the web app is deployed

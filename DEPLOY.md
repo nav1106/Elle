@@ -1,57 +1,62 @@
 # Hosted demo
 
-Two free pieces: the API as a Docker Space on Hugging Face, the web app on Vercel.
-No database is needed: the hosted API keeps nothing (`ELLE_CACHE=off`).
+Two free pieces: the API on **Render** (free plan) and the web app on **Vercel**.
+No database: the hosted API keeps nothing (`ELLE_CACHE=off`).
 
-## 1. API on Hugging Face Spaces
+The free API uses `backend/Dockerfile.slim`: no matching models (Render free has 512 MB RAM).
+Renamed or moved clauses are paired by text similarity instead. On the eval set this changes
+nothing (same scores on all 187 labelled edits); the models only raise confidence on renamed clauses.
 
-Free "CPU basic" hardware (2 vCPU, 16 GB RAM) runs both matching models.
-The image bakes them in (~3.5 GB), so the first build takes 10-15 minutes.
+Deploy the API first: the web app needs its address when it is built.
 
-1. Create a Space at https://huggingface.co/new-space: SDK **Docker**, template **Blank**, hardware **CPU basic**, public.
-2. Create a token with write access (https://huggingface.co/settings/tokens) and log in once:
-   ```powershell
-   pip install -U huggingface_hub
-   hf auth login
-   ```
-3. Upload the backend from the repo root (replace `YOUR_NAME/elle-api`):
-   ```powershell
-   hf upload YOUR_NAME/elle-api backend . --repo-type space --exclude ".venv/*" "eval/*" ".cache/*" "**/__pycache__/*" "space/*"
-   ```
-   ```powershell
-   hf upload YOUR_NAME/elle-api backend/space/README.md README.md --repo-type space
-   ```
-4. In the Space's **Settings → Variables**, add `ELLE_CORS` = your Vercel URL (step 2), e.g. `https://elle-yourname.vercel.app`. Comma-separate several.
-5. Check `https://YOUR_NAME-elle-api.hf.space/api/health` returns `{"ok": true, ...}`.
+## 1. API on Render
 
-Free Spaces sleep after 48 hours without visits; the first request then takes a minute or two
-while it wakes, and the app shows its "can't reach" page until it is up.
+1. Sign up at https://render.com with GitHub.
+2. **New → Blueprint**, connect the `elle` repo. Render reads `render.yaml` and proposes the `elle-api` web service (free plan).
+3. It asks for `ELLE_CORS`: leave it empty for now (step 3 fills it in). Click **Apply / Deploy Blueprint**.
+4. Wait for **Live** (about 3-5 minutes). The address is shown at the top, e.g. `https://elle-api.onrender.com`.
+5. Check `https://elle-api.onrender.com/api/health` shows `{"ok":true,"explainer":"rules","aligner":"difflib"}`.
 
-Optional settings (Space variables): `ELLE_SEMANTIC=off` to skip the models on a smaller host,
-`ELLE_MAX_JOBS` (default 1 in the image) for comparisons run at once, `ELLE_MAX_BYTES` for upload size.
-Leave `ELLE_LLM_*` unset: the demo uses rule explanations, and uploads to a public demo must never
-be forwarded to a free LLM API.
+Without Blueprint: **New → Web Service**, the repo, Language **Docker**, Instance **Free**,
+then under Advanced: Dockerfile Path `./backend/Dockerfile.slim`, Docker Build Context `./backend`,
+Health Check Path `/api/health`.
+
+Free Render services sleep after 15 minutes without requests; the next request waits about a minute while it wakes.
 
 ## 2. Web app on Vercel
 
-1. Push the repo to GitHub, then import it at https://vercel.com/new.
+1. Sign up at https://vercel.com with GitHub, then https://vercel.com/new and import the `elle` repo.
 2. **Root Directory:** `web`. Framework: Next.js (detected).
-3. **Environment variable:** `NEXT_PUBLIC_ELLE_API` = `https://YOUR_NAME-elle-api.hf.space` (no trailing slash).
-   Set it before the first deploy: it is built into the page.
-4. Deploy, then put the Vercel URL into the Space's `ELLE_CORS` (step 1.4) and restart the Space.
+3. **Environment Variables:** `NEXT_PUBLIC_ELLE_API` = `https://elle-api.onrender.com` (your step 1.4 address, no trailing slash).
+   It is built into the page, so set it before deploying.
+4. **Deploy.** Copy the site address from **Project → Domains**, e.g. `https://elle-xyz.vercel.app`.
 
-With `NEXT_PUBLIC_ELLE_API` set, the browser calls the API directly (no proxy timeout on long
-contracts) and the upload form shows a "public demo, don't upload confidential contracts" note.
+## 3. Connect them
 
-## Other hosts
+On Render: the `elle-api` service → **Environment** → `ELLE_CORS` = your Vercel address (no trailing slash) → **Save, rebuild and deploy**.
+Comma-separate several addresses if needed.
 
-The same `backend/Dockerfile` runs on Render, Fly or an Oracle Always Free VM: it listens on `$PORT`
-(default 7860). Hosts with under 4 GB RAM need `ELLE_SEMANTIC=off`.
+Then open the Vercel site and click **Try the demo pair**.
 
-Test the image locally:
+## Updates
+
+Push to `main`: Vercel redeploys the web app; Render redeploys the API when `backend/` changed.
+If you change `NEXT_PUBLIC_ELLE_API`, redeploy on Vercel (Deployments → ⋯ → Redeploy).
+
+## Never on the hosted demo
+
+Leave `ELLE_LLM_*` unset: uploads to a public demo must not be forwarded to a free LLM API.
+
+## Full image (with the matching models)
+
+`backend/Dockerfile` bakes in both models (~5 GB image, ~4.5 GB RAM in use). It needs a host with
+8 GB+ RAM: a Hugging Face Space on a paid plan (Docker Spaces need PRO since July 2026), or an
+Oracle Cloud Always Free ARM VM. It listens on `$PORT` (default 7860).
+
+Test either image locally:
 ```powershell
-docker build -t elle-api backend
+docker build -f backend/Dockerfile.slim -t elle-api-slim backend
 ```
 ```powershell
-docker run --rm -p 7860:7860 -e ELLE_CORS=http://localhost:3000 elle-api
+docker run --rm -p 10000:10000 -e ELLE_CORS=http://localhost:3000 elle-api-slim
 ```

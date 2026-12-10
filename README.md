@@ -97,7 +97,7 @@ Scripted edits include a sub-clause inserted at the head of a numbered run, so e
 
 ## Hosted demo
 
-`backend/Dockerfile` packages the API with both matching models baked in (Hugging Face Spaces, Render, any Docker host). The hosted API keeps no uploads (`ELLE_CACHE=off`) and uses rule explanations only. Set `NEXT_PUBLIC_ELLE_API` on Vercel to point the web app at it. Steps: [DEPLOY.md](DEPLOY.md).
+API on Render's free plan (`backend/Dockerfile.slim`, `render.yaml`: no matching models, same eval scores), web app on Vercel with `NEXT_PUBLIC_ELLE_API` pointing at it. The hosted API keeps no uploads (`ELLE_CACHE=off`) and uses rule explanations only. `backend/Dockerfile` is the full image with both models, for a host with 8 GB+ RAM. Steps: [DEPLOY.md](DEPLOY.md).
 
 ## Not built yet (per CLAUDE.md build order)
 

@@ -1,0 +1,23 @@
+# Elle API, slim: no matching models, for free hosts with 512 MB RAM (Render free, Koyeb).
+# Renamed or moved clauses are paired by text similarity (difflib) instead of embeddings.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    ELLE_SEMANTIC=off \
+    ELLE_CACHE=off \
+    ELLE_MAX_JOBS=1 \
+    PORT=10000
+
+WORKDIR /srv
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
+
+COPY app ./app
+
+RUN useradd -m -u 1000 elle
+USER elle
+
+EXPOSE 10000
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
