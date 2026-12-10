@@ -118,6 +118,7 @@ export default function Home() {
       <footer className={styles.foot}>
         <Logo />
         <p>Built and tested on public contracts only. Don&rsquo;t upload client documents to a free model tier.</p>
+        <Link href="/privacy" className={styles.footLink}>Privacy</Link>
       </footer>
     </>
   );

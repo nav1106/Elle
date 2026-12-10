@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "@/components/Logo";
@@ -80,7 +81,8 @@ export default function SignIn() {
             {state === "error" && <p className={styles.error} role="alert"><strong>Couldn’t sign you in.</strong> {error}</p>}
           </>
         )}
-        <p className={styles.note}>Saved contracts stay in your account until you delete them. Don’t upload documents you aren’t allowed to share with a hosted service.</p>
+        <p className={styles.note}>Saved contracts stay in your account until you delete them. Don’t upload documents you aren’t allowed to share with a hosted service.{" "}
+          <Link href="/privacy" className={styles.link}>Privacy</Link></p>
       </div>
       <ScanElephant className={styles.signinEle} mode="still" />
     </div>

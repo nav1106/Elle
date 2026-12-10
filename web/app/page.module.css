@@ -108,6 +108,8 @@
 .closeRow { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
 
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding: 28px var(--gutter) 40px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 13px; }
+.footLink { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--moon); }
+.footLink:hover { color: var(--heather); }
 
 /* ——— responsive ——— */
 @media (max-width: 980px) {

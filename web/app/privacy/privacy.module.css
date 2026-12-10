@@ -1,0 +1,25 @@
+.page { min-height: 100dvh; }
+
+.nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 22px var(--gutter); border-bottom: 1px solid var(--rule);
+}
+.back { color: var(--ink-2); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--moon); }
+.back:hover { color: var(--heather); }
+
+.main { max-width: 68ch; margin: 0 auto; padding: clamp(40px, 8vw, 96px) var(--gutter) 96px; }
+
+.kicker { font-family: var(--f-pixel); font-size: 12px; letter-spacing: 0.08em; color: var(--decant); }
+.title {
+  margin-top: 14px; font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 500;
+  letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance;
+}
+.lede { margin-top: 18px; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.6; }
+
+.section { margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--rule); }
+.section h2 { font-size: 1.125rem; font-weight: 500; letter-spacing: -0.01em; }
+.section p, .section li { color: var(--ink-2); line-height: 1.65; }
+.section p { margin-top: 10px; }
+.section ul { margin-top: 10px; padding-left: 1.1em; display: grid; gap: 8px; }
+.section li::marker { color: var(--moon); }
+.section strong { color: var(--ink); font-weight: 500; }
