@@ -2,6 +2,16 @@
   "protocol": "nsdeploy-agent-mcp/v1",
   "network": "elle_contracts",
   "front_man": "elle_assistant",
-  "available": false,
-  "reason": "This is a static bundle; a public MCP facade requires an application host."
+  "available": true,
+  "url": "https://elle-rho.vercel.app/mcp",
+  "transport": "streamable-http",
+  "protocol_version": "2025-06-18",
+  "auth": "none",
+  "tools": [
+    "compare_texts",
+    "compare_demo",
+    "scan_text",
+    "verify_answer"
+  ],
+  "reason": "A public, read-only MCP server for Elle's comparison engine and firewall. It never reads accounts and saves nothing."
 }

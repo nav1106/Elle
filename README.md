@@ -139,7 +139,14 @@ An agent network runs in the visitor's browser, on the AI provider and key they 
 - **Site actions** (`web/public/site-actions.js`) wrap the page object `window.ElleApp` (`web/lib/agentPage.ts`), which the
   page's own buttons use too: `get_comparison`, `get_change`, `load_demo`, `compare_texts`, `show_change`, `filter_changes`,
   `scan_passages`, `verify_answer`, and `save_comparison` (irreversible: Elle's own confirmation dialog first).
+- **The visitor's library** (`list_library`, `search_library`, `open_saved_comparison`) works only on Elle's page, only
+  signed in, and only after the visitor turns on "Let the assistant read my saved documents" above the chat (off by
+  default, stored in `localStorage`). A privacy notice says that whatever the assistant reads goes to the visitor's AI
+  provider. Otherwise these actions refuse with `needs: "library_access"` or `needs: "sign_in"`.
 - **Other agent sites** can call `elle_contracts`; `web/public/bridge/bridge-actions.js` shares `compare_texts` and `load_demo`.
+- **MCP server:** `https://elle-rho.vercel.app/mcp` (`web/app/mcp/route.ts`): Streamable HTTP, stateless, CORS `*`,
+  no sign-in. Tools: `compare_texts`, `compare_demo`, `scan_text`, `verify_answer`. It never reads accounts and saves
+  nothing. Listed in `agent-mcp.json`. To add it to Claude Code: `claude mcp add --transport http elle https://elle-rho.vercel.app/mcp`.
 
 **Elle's firewall** (`web/public/agent/firewall.js`, plain code; the comparison is deterministic, so it is ground truth):
 

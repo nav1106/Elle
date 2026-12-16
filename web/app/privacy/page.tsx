@@ -63,7 +63,23 @@ export default function Privacy() {
             choose in its settings. Your messages, and the contract text the assistant reads to answer you,
             go from your browser to that provider, under its own privacy policy. Elle never sees your key and
             does not pay for or log these calls. Your key is saved in your browser until you delete it in the
-            assistant’s settings. Use the demo or public contracts only.
+            assistant’s settings. Don’t use it with confidential contracts unless you trust that provider
+            with them.
+          </p>
+          <p>
+            The assistant can’t read your saved documents unless you turn on <strong>Let the assistant read my
+            saved documents</strong> above its chat. That switch is off until you turn it on. While it’s on, the
+            assistant can list, search and open your library when you ask, and the text it reads goes to your AI
+            provider too. Turn it off at any time; the choice is stored in your browser.
+          </p>
+        </section>
+
+        <section className={styles.section} aria-labelledby="mcp">
+          <h2 id="mcp">Elle’s MCP server</h2>
+          <p>
+            Other AI tools can use Elle’s comparison and firewall through its MCP server at{" "}
+            <strong>/mcp</strong>. It has no sign-in and never reads anyone’s account. Text sent to it is
+            compared by Elle’s server and returned; it isn’t saved and isn’t sent to an AI model provider.
           </p>
         </section>
 

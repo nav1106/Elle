@@ -1,7 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { LIBRARY_ACCESS_KEY } from "@/lib/agentPage";
+import { AUTH_ON, useSession } from "@/lib/supabase";
 import styles from "./AssistantPanel.module.css";
+
+const ACK_KEY = "elle.assistant.privacy-ack";
+
+function stored(key: string) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function store(key: string, value: string | null) {
+  try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch { /* private mode: the choice lasts this visit */ }
+}
 
 type Flag = { rule: string; label: string; excerpt: string };
 type Finding = { level: "block" | "warn"; rule: string; sentence: string; change_ids: string[]; reason: string };
@@ -55,6 +66,25 @@ export default function AssistantPanel() {
   const [busy, setBusy] = useState<"" | "standard" | "poisoned">("");
   const log = useRef<unknown[]>([]);
   const names = useRef(new Map<string, string>()); // span id → agent name
+  const session = useSession();
+  const signedIn = AUTH_ON && !!session;
+  const [ack, setAck] = useState(true); // read after mount, so the server render matches
+  const [libraryOn, setLibraryOn] = useState(false);
+  useEffect(() => {
+    setAck(stored(ACK_KEY) === "1");
+    setLibraryOn(stored(LIBRARY_ACCESS_KEY) === "on");
+  }, []);
+
+  const setLibrary = (on: boolean) => {
+    store(LIBRARY_ACCESS_KEY, on ? "on" : null);
+    setLibraryOn(on);
+    const at = new Date().toISOString();
+    log.current.push({ type: "consent", at, library_access: on });
+    setRows((rs) => [...rs.slice(-299), {
+      key: `l${log.current.length}`, at: Date.parse(at), who: "you", tone: "ask",
+      what: on ? "let the assistant read your saved documents" : "turned off library access",
+    }]);
+  };
 
   // boot the runtime once; it fills the data-ns-slot elements below
   useEffect(() => {
@@ -220,7 +250,30 @@ export default function AssistantPanel() {
 
       {/* The runtime owns everything inside #agent-app. It stays mounted; tabs only hide it. */}
       <div id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden={tab !== "chat"} className={styles.chatPanel}>
-        <p className={styles.note}>Your messages and the contract text the assistant reads go to the AI provider you choose. Use the demo or public contracts only. You confirm anything that can't be undone.</p>
+        {!ack ? (
+          <section className={styles.privacy} aria-labelledby="privacy-heading">
+            <p id="privacy-heading" className={styles.privacyTitle}>Before you use the assistant</p>
+            <p>Everything the assistant reads goes to the AI provider you choose in its settings: your messages, and the contract text on the left. Don’t use it with confidential contracts unless you trust that provider with them. Elle’s comparison itself never uses an AI provider.</p>
+            {signedIn ? (
+              <label className={styles.switch}>
+                <input type="checkbox" checked={libraryOn} onChange={(e) => setLibrary(e.target.checked)} />
+                <span>
+                  <strong>Let the assistant read my saved documents</strong>
+                  Off until you turn it on. When on, it can list, search and open your library, and that text goes to your AI provider too. You can turn it off at any time.
+                </span>
+              </label>
+            ) : (
+              <p className={styles.privacySmall}>If you sign in, you can also let it read your saved documents. That stays off until you turn it on.</p>
+            )}
+            <button className={styles.demo} onClick={() => { store(ACK_KEY, "1"); setAck(true); }}>I understand</button>
+          </section>
+        ) : (
+          <p className={styles.note}>
+            What the assistant reads goes to the AI provider you choose. Use it with confidential contracts only if you trust that provider.
+            {signedIn && <> Library access: <strong>{libraryOn ? "on" : "off"}</strong>.</>}{" "}
+            <button className={styles.inlineLink} onClick={() => setAck(false)}>{signedIn ? "Change" : "Details"}</button>
+          </p>
+        )}
         <p id="assistant-status" className={styles.status} role="status">Connecting the assistant… If this stays, it could not load. The comparison still works.</p>
         <div id="agent-app" className={styles.app}>
           <div data-ns-slot="header" />

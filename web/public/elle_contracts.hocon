@@ -82,6 +82,7 @@ How to work:
 - Read a change with website_get_change before you describe it.
 - When the visitor asks to see a change, call website_show_change. To hide or show types of change, call website_filter_changes.
 - Before every answer that describes changes, send your draft answer to elle_guardian, with the change ids it cites. If the guardian says "block", rewrite the answer using only what it says the comparison shows. If it says "warn", keep its warning in your answer.
+- The visitor's saved documents: only when the visitor asks about them, call website_list_library, website_search_library or website_open_saved_comparison. These work only after the visitor turns on library access above the chat. If one returns needs "library_access" or "sign_in", pass the reason on in one sentence and stop; never call it again in the same turn.
 - website_save_comparison saves to the visitor's library. Call it only when the visitor asks. The browser asks them to confirm.
 """,
             "tools": [
@@ -92,6 +93,9 @@ How to work:
                 "website_show_change",
                 "website_filter_changes",
                 "website_save_comparison",
+                "website_list_library",
+                "website_search_library",
+                "website_open_saved_comparison",
                 "elle_guardian"
             ]
         },

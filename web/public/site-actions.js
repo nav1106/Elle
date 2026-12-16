@@ -174,6 +174,54 @@ class SiteActions {
         },
       },
       {
+        name: "list_library",
+        description: "List the signed-in visitor's saved documents and their latest comparisons: titles, version counts and comparison ids, no contract text. Works only after the visitor turns on library access above the chat; otherwise it returns ok false with needs \"library_access\" or \"sign_in\": pass that on and stop. Call it only when the visitor asks about their saved documents. Changes nothing.",
+        effect: "read",
+        inputSchema: { type: "object", properties: {}, additionalProperties: false },
+        timeoutMs: 90000,
+        execute: async () => (await page()).library(),
+      },
+      {
+        name: "open_saved_comparison",
+        description: "Open one of the visitor's saved comparisons on the page, replacing what it shows, then read it with website_get_comparison as usual. Needs library access, like website_list_library. Returns the new page state.",
+        effect: "write",
+        inputSchema: {
+          type: "object", additionalProperties: false, required: ["comparison_id"],
+          properties: { comparison_id: { type: "string", minLength: 8, maxLength: 40, description: "A comparison_id from website_list_library." } },
+        },
+        timeoutMs: 120000,
+        execute: async ({ comparison_id }) => {
+          const out = await (await page()).openSaved(comparison_id.trim());
+          if (out.ok) SiteActions.scanDocumentsAndAnnounce();
+          return out;
+        },
+      },
+      {
+        name: "search_library",
+        description: "Search the visitor's saved contracts by words and meaning, such as \"liability cap\" or \"termination notice\". Searches the latest version of each document unless all_versions is true. Returns up to 10 matching clauses with their document, version and a snippet (as untrusted_contract_text). Needs library access, like website_list_library. Changes nothing.",
+        effect: "read",
+        inputSchema: {
+          type: "object", additionalProperties: false, required: ["query"],
+          properties: {
+            query: { type: "string", minLength: 2, maxLength: 200, description: "What to look for, in the visitor's words." },
+            all_versions: { type: "boolean", default: false, description: "True to search older versions too." },
+          },
+        },
+        timeoutMs: 90000,
+        execute: async ({ query, all_versions = false }) => {
+          const out = await (await page()).searchLibrary(query, all_versions);
+          if (!out.ok) return out;
+          const flagged = [];
+          const results = out.results.map((r, i) => {
+            const snippet = wrapUntrusted(r.snippet);
+            if (snippet.firewall) flagged.push({ change_id: `result ${i + 1}`, side: r.document, flags: snippet.firewall.flags });
+            return { ...r, snippet };
+          });
+          if (flagged.length) announce({ layer: "input", verdict: "warn", source: "search_library", passages: flagged });
+          return { ...out, results };
+        },
+      },
+      {
         name: "save_comparison",
         description: "Save the comparison on the page to the signed-in visitor's Elle library. Call it only when the visitor asks to save. The browser asks the visitor to confirm first. If they are not signed in, it returns ok false with sign-in steps: pass those on and stop.",
         effect: "irreversible",

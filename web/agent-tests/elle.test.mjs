@@ -59,6 +59,19 @@ class FakePage {
     return { ok: true, details: { "Version 1": this.result.docs.v1.name, "Version 2": this.result.docs.v2.name, "Changes": String(this.result.changes.length) } };
   }
   async save() { const c = this.checkSave(); if (!c.ok) return c; this.saves++; return { ok: true, saved: { document: "MSA", comparison_id: "x" } }; }
+  // the library, behind sign-in and the visitor's opt-in (lib/agentPage.ts libraryGate)
+  libraryGate() {
+    if (!this.signedIn) return { ok: false, reason: "Saved documents need an Elle account.", needs: "sign_in" };
+    if (!this.libraryAllowed) return { ok: false, reason: "The visitor has not let the assistant read their saved documents.", needs: "library_access" };
+    return null;
+  }
+  async library() { return this.libraryGate() ?? { ok: true, documents: [{ id: "d1", title: "MSA", versions: 2 }], comparisons: [{ comparison_id: "0000aaaa-1111", document: "MSA" }] }; }
+  async openSaved(id) { const g = this.libraryGate(); if (g) return g; this.result = poisoned; this.opened = id; return { ok: true, ...this.state() }; }
+  async searchLibrary(q) {
+    const g = this.libraryGate(); if (g) return g;
+    const hit = poisoned.changes.find((c) => c.id === "c10");
+    return { ok: true, query: q, indexing: false, results: [{ document: "MSA", version: 2, latest: true, clause: "8 Liability", snippet: hit.v2.sentence.text, match: "words" }] };
+  }
 }
 
 const { ActionRegistry } = await import(new URL("runtime/actions.js", PUBLIC));
@@ -212,6 +225,41 @@ test("saving needs a confirmation; declining saves nothing; signed out gets a ha
   assert.equal(page.saves, 1);
   window.ElleApp = new FakePage(demo, { signedIn: false });
   assert.match(AssistantMount.dialogContent({ action: "save_comparison", origin: BASE, effect: "irreversible", arguments: {} }).refusal, /Sign in/);
+});
+
+test("the library stays closed until the visitor opts in; snippets come back untrusted and scanned", async () => {
+  const loaded = await load();
+  const reg = await registry();
+  const ctx = context(loaded, reg, new ScriptedModel([]), approve);
+  const call = async (name, args = {}) => (await dispatchToolCall(ctx, await tool(loaded, ctx, "elle_assistant", name), args, null, [])).result;
+
+  window.ElleApp = new FakePage(demo, { signedIn: false });
+  assert.equal((await call("website_list_library")).needs, "sign_in");
+
+  const page = new FakePage(demo, { signedIn: true });
+  window.ElleApp = page;
+  for (const [name, args] of [["website_list_library", {}], ["website_search_library", { query: "liability" }], ["website_open_saved_comparison", { comparison_id: "0000aaaa-1111" }]]) {
+    const r = await call(name, args);
+    assert.equal(r.ok, false, name);
+    assert.equal(r.needs, "library_access", name);
+  }
+  assert.equal(page.opened, undefined);
+
+  page.libraryAllowed = true;
+  assert.equal((await call("website_list_library")).documents[0].title, "MSA");
+  events.length = 0;
+  const found = await call("website_search_library", { query: "liability" });
+  assert.ok(found.results[0].snippet.untrusted_contract_text);
+  assert.ok(found.results[0].snippet.firewall.flags.length);
+  assert.ok(events.some((e) => e.type === "elle:firewall" && e.detail.source === "search_library"));
+  assert.equal((await call("website_open_saved_comparison", { comparison_id: "0000aaaa-1111" })).ok, true);
+  assert.equal(page.opened, "0000aaaa-1111");
+});
+
+test("the bridge never shares the library actions with other sites", async () => {
+  const shared = [];
+  await bridge.registerActions({ register: (def) => shared.push(def.name) });
+  for (const name of ["list_library", "search_library", "open_saved_comparison", "save_comparison"]) assert.ok(!shared.includes(name), name);
 });
 
 test("refusals are structured: an unknown id says which ids exist", async () => {

@@ -69,6 +69,24 @@
 .chatPanel { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 12px 16px 16px; gap: 8px; overflow: auto; }
 .chatPanel[hidden], .auditPanel[hidden] { display: none; }
 .note { font-size: 12px; line-height: 1.45; color: var(--ink-3); }
+.note strong { color: var(--ink-2); font-weight: 600; }
+.inlineLink {
+  border: 0; background: none; padding: 0; color: var(--decant); cursor: pointer; font: inherit;
+  text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px;
+}
+.inlineLink:hover { color: var(--heather); }
+
+/* privacy notice: shown until the visitor acknowledges it, and again from "Change" */
+.privacy {
+  display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--edge); background: var(--raised);
+  font-size: 13px; line-height: 1.5; color: var(--ink-2);
+}
+.privacy .demo { justify-self: start; }
+.privacyTitle { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--heather); }
+.privacySmall { font-size: 12.5px; color: var(--ink-3); }
+.switch { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; cursor: pointer; font-size: 12.5px; color: var(--ink-3); }
+.switch input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--decant); cursor: pointer; }
+.switch strong { display: block; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
 .status { font-family: var(--f-mono); font-size: 12px; color: var(--ink-2); }
 .app { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; }
 .agents { border-top: 1px solid var(--rule); padding-top: 8px; }

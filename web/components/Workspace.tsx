@@ -191,11 +191,12 @@ export default function Workspace({ agent = false }: { agent?: boolean } = {}) {
       setHidden: (types) => { const n = new Set(types); setHide(n); live.current.hide = n; },
       setShowMinor: (on) => { setShowMinor(on); live.current.showMinor = on; },
       show: (r) => { setState({ s: "done", r }); live.current.state = { s: "done", r }; },
+      openSaved: (id) => runSaved(id),
     });
     window.ElleApp = page;
     window.dispatchEvent(new CustomEvent("elle:page-ready"));
     return () => { if (window.ElleApp === page) delete window.ElleApp; };
-  }, [agent, run]);
+  }, [agent, run, runSaved]);
   // tell the assistant panel when the comparison on the page changes
   useEffect(() => {
     if (agent) window.dispatchEvent(new CustomEvent("elle:comparison", { detail: { status: state.s } }));

@@ -5,7 +5,7 @@
  * whatever the agent does shows on the page at once. Every method returns plain JSON. A
  * refusal returns {ok: false, reason} and changes nothing; only unexpected failures throw.
  */
-import { ApiError, compareDemo, compareFiles, compareTextsAnon, type Change, type ChangeType, type CompareResult } from "./api";
+import { ApiError, compareDemo, compareFiles, compareTextsAnon, library, type Change, type ChangeType, type CompareResult } from "./api";
 
 export type RunOutcome = { ok: true; r: CompareResult } | { ok: false; err: ApiError };
 
@@ -27,7 +27,23 @@ export type AgentPageDeps = {
   setShowMinor: (on: boolean) => void;
   /** show a comparison that is already computed, such as the saved copy */
   show: (r: CompareResult) => void;
+  /** open a comparison from the visitor's library, with its original PDFs */
+  openSaved: (id: string) => Promise<RunOutcome>;
 };
+
+/**
+ * The visitor's choice to let the assistant read their saved documents. Off until they turn
+ * it on above the chat, because whatever the assistant reads goes to their AI provider.
+ */
+export const LIBRARY_ACCESS_KEY = "elle.assistant.library";
+
+export function libraryAccessAllowed() {
+  try {
+    return localStorage.getItem(LIBRARY_ACCESS_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
 
 export const CHANGE_TYPES: ChangeType[] = ["modified", "added", "removed", "moved", "unclear"];
 const MAX_TEXT = 200_000;
@@ -173,6 +189,79 @@ export function createAgentPage(deps: AgentPageDeps) {
     documents() {
       const r = deps.read().result;
       return r ? { v1: { name: r.docs.v1.name, text: r.docs.v1.text }, v2: { name: r.docs.v2.name, text: r.docs.v2.text } } : null;
+    },
+
+    /** Why the assistant may not read the library now, or null when it may. */
+    libraryGate() {
+      if (!deps.read().signedIn) {
+        return fail("Saved documents need an Elle account. Sign in on this site, then ask again.", { needs: "sign_in", sign_in_url: "/signin?next=/assistant" });
+      }
+      if (!libraryAccessAllowed()) {
+        return fail(
+          "The visitor has not let the assistant read their saved documents. Tell them they can turn on “Let the assistant read my saved documents” above the chat, and that whatever it reads then goes to their AI provider. Do not ask again in this turn.",
+          { needs: "library_access" },
+        );
+      }
+      return null;
+    },
+
+    /** The visitor's documents and their latest comparisons: titles and ids only, no contract text. */
+    async library() {
+      const gate = page.libraryGate();
+      if (gate) return gate;
+      try {
+        const [docs, comps] = await Promise.all([library.documents(), library.comparisons()]);
+        return {
+          ok: true,
+          documents: docs.slice(0, 50).map((d) => ({ id: d.id, title: d.title, versions: d.versions, updated_at: d.updated_at })),
+          comparisons: comps.slice(0, 30).map((c) => ({
+            comparison_id: c.id,
+            document: c.document.title,
+            from_version: c.v1?.number ?? null,
+            to_version: c.v2?.number ?? null,
+            stats: c.stats,
+            created_at: c.created_at,
+          })),
+        };
+      } catch (e) {
+        return errorOf(e instanceof ApiError ? e : new ApiError(500));
+      }
+    },
+
+    /** Put a saved comparison on the page, replacing what it shows. */
+    async openSaved(id: string) {
+      const gate = page.libraryGate();
+      if (gate) return gate;
+      if (!/^[0-9a-f-]{8,40}$/i.test(id)) return fail("That is not a comparison id. Use a comparison_id from website_list_library.", { field: "comparison_id" });
+      const out = await deps.openSaved(id);
+      return out.ok ? { ok: true, ...page.state() } : errorOf(out.err);
+    },
+
+    /** Search the visitor's saved contracts by words and meaning. Snippets are contract text, so untrusted. */
+    async searchLibrary(q: string, all = false) {
+      const gate = page.libraryGate();
+      if (gate) return gate;
+      const query = (q ?? "").trim();
+      if (query.length < 2 || query.length > 200) return fail("Search for 2 to 200 characters.", { field: "query" });
+      try {
+        const r = await library.search(query, all);
+        return {
+          ok: true,
+          query: r.query,
+          indexing: r.indexing,
+          results: r.results.slice(0, 10).map((h) => ({
+            document: h.document.title,
+            document_id: h.document.id,
+            version: h.version.number,
+            latest: h.version.latest,
+            clause: `${h.clause.key} ${h.clause.title}`.trim(),
+            snippet: h.snippet.text,
+            match: h.match,
+          })),
+        };
+      } catch (e) {
+        return errorOf(e instanceof ApiError ? e : new ApiError(500));
+      }
     },
 
     /** The read-only check save() runs first; the confirmation dialog shows its details. */
