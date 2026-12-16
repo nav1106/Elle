@@ -12,6 +12,7 @@ import ScanElephant from "./ScanElephant";
 import Link from "next/link";
 import AccountLink from "./AccountLink";
 import { ApiError, compareDemo, compareFiles, handoff, library, MAX_MB, type Change, type ChangeType, type CompareResult } from "@/lib/api";
+import { createAgentPage, type RunOutcome } from "@/lib/agentPage";
 import { AUTH_ON, useSession } from "@/lib/supabase";
 import styles from "./Workspace.module.css";
 
@@ -38,9 +39,11 @@ function where(c: Change) {
   return k.key === "preamble" ? "Preamble" : `§${k.key}`;
 }
 
-export default function Workspace() {
+/** agent: register the page object the in-browser assistant drives (window.ElleApp). */
+export default function Workspace({ agent = false }: { agent?: boolean } = {}) {
   const params = useSearchParams();
   const router = useRouter();
+  const home = agent ? "/assistant" : "/compare";
   const [state, setState] = useState<State>({ s: "idle" });
   const [active, setActive] = useState<string | null>(null);
   const [hide, setHide] = useState<Set<ChangeType>>(new Set());
@@ -55,7 +58,7 @@ export default function Workspace() {
   const started = useRef(false);
   const picked = useRef(false); // true when the user chose a change (vs. the initial selection)
 
-  const run = useCallback(async (job: () => Promise<CompareResult>, label: string) => {
+  const run = useCallback(async (job: () => Promise<CompareResult>, label: string): Promise<RunOutcome> => {
     last.current = job;
     setState({ s: "loading", label });
     setActive(null);
@@ -69,9 +72,11 @@ export default function Workspace() {
       const wanted = new URLSearchParams(window.location.search).get("change");
       const first = r.changes.find((c) => c.id === wanted) ?? r.changes.find((c) => !c.minor);
       setActive(first?.id ?? null);
+      return { ok: true, r };
     } catch (e) {
       const err = e instanceof ApiError ? e : new ApiError(500);
       setState({ s: "error", code: err.code, title: err.title, detail: err.detail });
+      return { ok: false, err };
     }
   }, []);
 
@@ -109,9 +114,9 @@ export default function Workspace() {
     else if (params.get("from") === "hero") {
       const f = handoff.take();
       if (f) runFiles(f);
-      else router.replace("/compare");
+      else router.replace(home);
     }
-  }, [params, runDemo, runFiles, runSaved, router]);
+  }, [params, runDemo, runFiles, runSaved, router, home]);
 
   const result = state.s === "done" ? state.r : null;
   const visible = useMemo(
@@ -162,13 +167,44 @@ export default function Workspace() {
     return () => window.removeEventListener("keydown", onKey);
   }, [result, visible, active]);
 
-  const reset = () => { setState({ s: "idle" }); router.replace("/compare"); };
+  const reset = () => { setState({ s: "idle" }); router.replace(home); };
   const session = useSession();
+
+  // the assistant's page object: same state, same setters as the buttons below
+  const live = useRef({ state, active, hide, showMinor, session });
+  live.current = { state, active, hide, showMinor, session };
+  useEffect(() => {
+    if (!agent) return;
+    const page = createAgentPage({
+      read: () => {
+        const { state: st, active: a, hide: h, showMinor: m, session: ses } = live.current;
+        return {
+          status: st.s,
+          label: st.s === "loading" ? st.label : undefined,
+          error: st.s === "error" ? { code: st.code, title: st.title, detail: st.detail } : undefined,
+          result: st.s === "done" ? st.r : null,
+          active: a, hidden: [...h], showMinor: m, signedIn: AUTH_ON && !!ses,
+        };
+      },
+      run: (job, label) => { files.current = { v1: null, v2: null }; return run(job, label); },
+      setActive: (id) => { picked.current = true; setActive(id); live.current.active = id; },
+      setHidden: (types) => { const n = new Set(types); setHide(n); live.current.hide = n; },
+      setShowMinor: (on) => { setShowMinor(on); live.current.showMinor = on; },
+      show: (r) => { setState({ s: "done", r }); live.current.state = { s: "done", r }; },
+    });
+    window.ElleApp = page;
+    window.dispatchEvent(new CustomEvent("elle:page-ready"));
+    return () => { if (window.ElleApp === page) delete window.ElleApp; };
+  }, [agent, run]);
+  // tell the assistant panel when the comparison on the page changes
+  useEffect(() => {
+    if (agent) window.dispatchEvent(new CustomEvent("elle:comparison", { detail: { status: state.s } }));
+  }, [agent, state]);
   // after a signed-in comparison, put its id in the address so a reload or a shared tab reopens it
   useEffect(() => {
     const id = result?.saved?.comparison_id;
-    if (id && params.get("c") !== id) router.replace(`/compare?c=${id}`, { scroll: false });
-  }, [result, params, router]);
+    if (id && params.get("c") !== id) router.replace(`${home}?c=${id}`, { scroll: false });
+  }, [result, params, router, home]);
 
   return (
     <div className={styles.shell}>
@@ -248,7 +284,7 @@ export default function Workspace() {
             )}
           </div>
 
-          <main className={styles.grid}>
+          <main className={styles.grid} data-agent={agent || undefined} data-pane={mobilePane}>
             <aside className={styles.listWrap} aria-label="Changes">
               {visible.length === 0 ? (
                 <div className={styles.none}>

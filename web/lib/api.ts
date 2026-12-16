@@ -93,6 +93,14 @@ export function compareFiles(input: { v1?: File | null; v2?: File | null; v1Text
   });
 }
 
+/** Compare pasted texts without signing in, so nothing is saved: used by the assistant. */
+export function compareTextsAnon(v1: { text: string; name: string }, v2: { text: string; name: string }) {
+  const fd = new FormData();
+  fd.append("v1", new File([v1.text], v1.name, { type: "text/plain" }));
+  fd.append("v2", new File([v2.text], v2.name, { type: "text/plain" }));
+  return fetch(`${API}/api/compare`, { method: "POST", body: fd }).then((r) => handle(r), () => { throw new ApiError(503); });
+}
+
 export function compareDemo() {
   return fetch(`${API}/api/demo`).then((r) => handle(r), () => { throw new ApiError(503); });
 }

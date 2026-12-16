@@ -1,0 +1,61 @@
+/* The agent runtime's chat, settings and agents panels, in Elle's palette.
+   White text sits on --ns-primary and --ns-accent: both are over 4.5:1 with white. */
+#agent-app {
+  --ns-font: var(--f-ui);
+  --ns-bg: #1b1622;
+  --ns-fg: var(--heather);
+  --ns-primary: #4a3f4b;
+  --ns-accent: #6e5a69;
+  --ns-border: rgba(128, 108, 121, 0.42);
+  --ns-panelbg: #201a27;
+  --ns-msgbg: #2c2532;
+  --ns-muted: #a38f9b;
+  font-size: 14px;
+}
+#agent-app > [data-ns-slot="header"], #agent-app > [data-ns-slot="settings"], #agent-app > details { flex: none; }
+#agent-app .ns-header { gap: 6px 10px; align-items: center; }
+#agent-app .ns-title { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { flex: 1; min-height: 360px; display: flex; flex-direction: column; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] > * { flex: 1; min-height: 0; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-devtoggle:not(.on):hover, #agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-consent { background: #2e2618; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+#agent-app input, #agent-app textarea, #agent-app select { background: #16131f; color: var(--heather); border-color: var(--ns-border); }
+/* firewall verdicts the output check writes into a reply */
+#agent-app .ns-msg.bot blockquote { margin: 8px 0; padding: 8px 10px; border-left: 2px solid #e88080; background: rgba(232, 128, 128, 0.08); }
+#agent-app .ns-msg.bot em:last-child { color: var(--ink-3); font-style: normal; font-size: 12px; }
+
+/* site.js's confirmation dialog */
+body > dialog.assistant-review {
+  max-width: 560px; width: 88%; max-height: 85vh; overflow: auto; padding: 24px;
+  border: 1px solid var(--edge); border-radius: 0; background: var(--surface); color: var(--ink);
+  font: 15px/1.55 var(--f-ui);
+}
+body > dialog.assistant-review::backdrop { background: rgba(22, 19, 31, 0.72); }
+.assistant-review h2 { margin: 0 0 10px; font: 400 20px var(--f-pixel); letter-spacing: 0.03em; text-transform: uppercase; color: var(--heather); }
+.assistant-review p { color: var(--ink-2); }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 6px 16px; margin: 16px 0; font-size: 14px; }
+.assistant-review dt { color: var(--ink-3); font-family: var(--f-mono); font-size: 12px; padding-top: 2px; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0 18px; font-size: 13px; color: var(--ink-3); }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 var(--f-mono); background: var(--bg); padding: 10px; }
+.assistant-review-buttons { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.assistant-review button { height: 40px; padding: 0 18px; font: 13px var(--f-mono); letter-spacing: 0.02em; cursor: pointer; border-radius: 0; }
+.assistant-review .assistant-confirm { background: var(--heather); color: var(--black); border: 1px solid var(--heather); }
+.assistant-review .assistant-decline { background: transparent; color: var(--ink); border: 1px solid var(--edge); }
+
+@media (max-width: 760px) {
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}

@@ -30,6 +30,7 @@ Open http://localhost:3000. The web app proxies `/api/*` to `http://127.0.0.1:80
 | `/` | Landing: scanline elephant hero, working upload slots, demo pair |
 | `/compare` | Workspace: change list + side-by-side cited documents (`J`/`K` to step) |
 | `/compare?demo=1` | Runs the synthetic services-agreement pair |
+| `/assistant` | The comparison plus an in-browser agent network, Elle's firewall and an audit trail (see below) |
 | `/oops/<code>` | Preview any error scene: 400, 404, 413, 415, 422, 429, 500, 503 |
 
 ## Explanations (optional LLM)
@@ -125,6 +126,39 @@ The **Clauses** tab on a document follows every clause from V1 to the latest ver
 - **Meaning**: `BAAI/bge-small-en-v1.5` (MIT, 67 MB, 384 dims) via fastembed, run **inside the API**: contract text never goes to an outside service. Vectors are stored in pgvector (enabled automatically on start; on SQLite they are kept as JSON). A clause must be close in meaning (cosine ≥ 0.64 and near the best match) to count, so unrelated queries return nothing rather than the least-bad clause.
 
 Clauses are indexed when a version is saved and embedded in the background; the page says so while that is still running. `POST /api/search {"q": "...", "all": false}` (POST so contract wording stays out of URLs and logs). `ELLE_SEARCH_EMBED=off` switches meaning off (words only). The API's memory peak with the model loaded is about 375 MB, inside Render's free 512 MB. Code: `backend/app/search.py`.
+
+## Open agentic website (`/assistant`)
+
+Elle is an open agentic website under the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web).
+An agent network runs in the visitor's browser, on the AI provider and key they choose; Elle pays for no model calls.
+
+- **Public files** (in `web/public/`, served with `Access-Control-Allow-Origin: *`): `agent-manifest.json`,
+  `elle_contracts.network.json` (built from `elle_contracts.hocon`), `links.json`, `agent-mcp.json`, `.well-known/`.
+- **Runtime:** `web/public/runtime/`, copied unchanged from the challenge's `agentify-website` skill (Apache 2.0, nsdeploy).
+- **Agents:** `elle_assistant` (front) and `elle_guardian` (the firewall agent, visible in the network file).
+- **Site actions** (`web/public/site-actions.js`) wrap the page object `window.ElleApp` (`web/lib/agentPage.ts`), which the
+  page's own buttons use too: `get_comparison`, `get_change`, `load_demo`, `compare_texts`, `show_change`, `filter_changes`,
+  `scan_passages`, `verify_answer`, and `save_comparison` (irreversible: Elle's own confirmation dialog first).
+- **Other agent sites** can call `elle_contracts`; `web/public/bridge/bridge-actions.js` shares `compare_texts` and `load_demo`.
+
+**Elle's firewall** (`web/public/agent/firewall.js`, plain code; the comparison is deterministic, so it is ground truth):
+
+| Layer | Where | Does |
+|---|---|---|
+| 1. Input | every action that returns contract text | removes hidden characters; flags text aimed at AI (override, steering, concealment, role claims, exfiltration). Warns, never blocks. |
+| 2. Permissions | runtime + manifest | peers get reads only; saving needs a confirmation; closed peer policy |
+| 3. Output | `site.js` wraps `engine.streamTurn` | checks each answer against the comparison before it is shown: blocks unknown change ids, "unchanged" where a change exists, and numbers not in the cited sentences; warns on uncited claims. Also rewrites the model's history. |
+| AI review | `elle_guardian` | runs the code checks as tools and reviews flagged passages for subtler wording |
+
+`Try a poisoned contract` loads the demo pair with an instruction to AI agents hidden in v2's liability clause.
+
+Check it (from `web/`; `SKILL_DIR` is `skills/agentify-website` in the challenge repo):
+
+```
+node SKILL_DIR/scripts/build_network.mjs public/elle_contracts.hocon --manifest public/agent-manifest.json --check
+node --test "agent-tests/*.test.mjs"
+node <challenge repo>/conformance/check_site.mjs https://elle-rho.vercel.app/assistant
+```
 
 ## Not built yet (per CLAUDE.md build order)
 

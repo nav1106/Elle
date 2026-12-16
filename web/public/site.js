@@ -1,0 +1,262 @@
+// Mounts the assistant on Elle's /assistant page and puts Elle's firewall around it.
+// The page loads it with <script type="module" src="/site.js">; the mount markup is in
+// web/components/AssistantPanel.tsx.
+//
+// Firewall, layer 3 (output), is enforced HERE, in code, outside the model: every answer
+// is checked against Elle's comparison before the chat shows it, even if a prompt
+// injection talked the model out of asking the guardian agent.
+import { applyVerdict, fingerprint, verifyAnswer } from "./agent/firewall.js";
+
+export class AssistantMount {
+  static GREETING = "Hi, I'm Elle's assistant. I can load a demo contract, compare two versions you paste, show any change on the page, and save a comparison to your library. Every answer cites the change it's based on, and Elle's guardian checks it against the comparison before you see it.";
+
+  static DIALOGS = {
+    save_comparison: {
+      title: "Save this comparison?",
+      sentence: "Elle will save both versions and this comparison to your library.",
+      confirm: "Save to my library",
+      decline: "Don't save",
+    },
+  };
+
+  static async start() {
+    const status = document.querySelector("#assistant-status");
+    const siteBase = new URL("./", import.meta.url).href;
+    try {
+      const { boot } = await import("./runtime/index.js");
+      const booted = await boot("#agent-app", {
+        originUrl: siteBase,
+        sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
+      });
+      const engine = booted.engine;
+      AssistantMount.engine = engine;
+      AssistantMount.defaultReview = engine.onActionConfirm;
+      engine.onActionConfirm = AssistantMount.review;
+      AssistantMount.defaultConsent = engine.onConsent;
+      engine.onConsent = AssistantMount.consent;
+      AssistantMount.guardOutput(engine);
+      AssistantMount.forwardTrace(engine);
+      const needsKey = AssistantMount.needsKey(engine);
+      status.textContent = needsKey
+        ? "The assistant needs your AI provider key. Add it in AI model settings below."
+        : "Assistant connected. Elle's firewall is on.";
+      status.dataset.state = needsKey ? "key" : "ready";
+      if (!needsKey) AssistantMount.greet();
+      window.dispatchEvent(new CustomEvent("elle:assistant", { detail: { state: needsKey ? "key" : "ready" } }));
+      return engine;
+    } catch (error) {
+      status.textContent = "The assistant could not load. You can still use the comparison page directly.";
+      status.dataset.state = "failed";
+      console.error("Assistant startup failed", error);
+      return null;
+    }
+  }
+
+  /* ---------------------------------------------------------------- firewall, layer 3 */
+
+  /**
+   * Wrap engine.streamTurn, the one path from the model to the chat. When a turn
+   * completes, check its answer against the comparison and rewrite blocked sentences
+   * before the UI renders it. The runtime's files are not edited.
+   */
+  static guardOutput(engine) {
+    const original = engine.streamTurn.bind(engine);
+    engine.streamTurn = (userText, options) => {
+      const stream = original(userText, options);
+      return {
+        steer: stream.steer,
+        async *[Symbol.asyncIterator]() {
+          for await (const event of stream) {
+            if (event.type === "turn.completed" && event.result && typeof event.result.text === "string") {
+              await AssistantMount.guard(engine, event.result);
+            }
+            yield event;
+          }
+        },
+      };
+    };
+  }
+
+  /**
+   * Check one answer and rewrite it in place, in the result and in the chat history the
+   * model reads next turn, so a blocked claim cannot come back as "what you said before".
+   *
+   * @returns {Promise<object>} The verdict.
+   */
+  static async guard(engine, result) {
+    const view = window.ElleApp?.firewallView?.() ?? null;
+    const original = result.text;
+    const check = verifyAnswer(original, view);
+    const evidence = view ? await fingerprint(view.changes) : null;
+    let shown = check.verdict === "pass" ? original : applyVerdict(original, check);
+    if (view && original.trim()) {
+      const label = { pass: "passed", warn: "passed with warnings", block: "blocked a claim" }[check.verdict];
+      shown += `\n\n_🛡 Elle firewall ${label} · checked against comparison ${evidence.slice(0, 12)}_`;
+    }
+    result.text = shown;
+    for (let i = engine.history.length - 1; i >= 0; i--) {
+      const entry = engine.history[i];
+      if (entry.role === "assistant" && typeof entry.content === "string" && entry.content.startsWith(original)) {
+        entry.content = shown + entry.content.slice(original.length);
+        break;
+      }
+    }
+    window.dispatchEvent(new CustomEvent("elle:firewall", {
+      detail: { at: new Date().toISOString(), layer: "output", source: "code", verdict: check.verdict, findings: check.findings, evidence },
+    }));
+    return check;
+  }
+
+  /** Forward the runtime's trace events to the audit trail panel. */
+  static forwardTrace(engine) {
+    engine.trace?.addEventListener("event", (e) => {
+      window.dispatchEvent(new CustomEvent("elle:trace", { detail: e.detail }));
+    });
+  }
+
+  /* ---------------------------------------------------------------- runtime glue */
+
+  static needsKey(engine) {
+    return !engine.mockLLM && !engine.publisherFundedLLM && (!engine.byokKey || engine.byokKey === "demo");
+  }
+
+  static greet() {
+    const first = document.querySelector("#ns-msgs .ns-msg.bot");
+    if (first) first.textContent = AssistantMount.GREETING;
+  }
+
+  static async review(items) {
+    let confirmed = false;
+    const pageOrigin = new URL(document.URL).origin;
+    if (items.length > 1) {
+      for (const item of items) {
+        if (item.origin === pageOrigin && Object.hasOwn(AssistantMount.DIALOGS, item.action)) {
+          throw new Error(`Nothing ran. "${AssistantMount.DIALOGS[item.action].confirm}" needs its own confirmation, so ask the assistant to do that on its own.`);
+        }
+      }
+    }
+    const own = items.length === 1 && items[0].origin === pageOrigin;
+    if (own && Object.hasOwn(AssistantMount.DIALOGS, items[0].action)) {
+      const content = AssistantMount.dialogContent(items[0]);
+      if (content.refusal) throw new Error(content.refusal);
+      confirmed = await new Promise(AssistantMount.openDialog.bind(null, content));
+    } else {
+      confirmed = await AssistantMount.defaultReview(items);
+    }
+    window.dispatchEvent(new CustomEvent("elle:confirm", { detail: { at: new Date().toISOString(), action: items.map((i) => i.action).join(", "), confirmed } }));
+    AssistantMount.keepFocusInChat();
+    return confirmed;
+  }
+
+  static async consent(info) {
+    const answer = AssistantMount.defaultConsent(info);
+    AssistantMount.focusConsentCard();
+    const decision = await answer;
+    AssistantMount.keepFocusInChat();
+    return decision;
+  }
+
+  static focusConsentCard() {
+    const cards = document.querySelectorAll("#ns-msgs .ns-consent");
+    const card = cards[cards.length - 1];
+    const title = card ? card.querySelector(".ns-consent-title") : null;
+    if (!title) return;
+    card.setAttribute("role", "group");
+    card.setAttribute("aria-label", title.textContent);
+    const active = document.activeElement;
+    if (active && active !== document.body && !active.closest("#agent-app")) return;
+    title.tabIndex = -1;
+    title.focus();
+  }
+
+  static dialogContent(item) {
+    let details = {};
+    try {
+      details = AssistantMount.reviewDetails(item.action, item.arguments) || {};
+    } catch (error) {
+      console.error("Could not add details to the confirmation dialog", error);
+    }
+    return {
+      ...AssistantMount.DIALOGS[item.action],
+      details: details.refusal ? {} : details,
+      refusal: details.refusal,
+      exact: `${item.action} on ${item.origin} (${item.effect})\n${JSON.stringify(item.arguments, null, 2)}`,
+    };
+  }
+
+  /** The real details, from the page's own read-only check, which save() also runs. */
+  static reviewDetails(action) {
+    if (action === "save_comparison") {
+      const check = window.ElleApp?.checkSave?.();
+      if (!check) return { refusal: "The comparison page is not ready." };
+      if (!check.ok) return { refusal: check.reason };
+      return check.details;
+    }
+    return {};
+  }
+
+  static openDialog(content, resolve) {
+    const dialog = document.createElement("dialog");
+    dialog.className = "assistant-review";
+    dialog.setAttribute("aria-labelledby", "assistant-review-title");
+    const heading = document.createElement("h2");
+    heading.id = "assistant-review-title";
+    heading.textContent = content.title;
+    heading.tabIndex = -1;
+    heading.autofocus = true;
+    const sentence = document.createElement("p");
+    sentence.textContent = content.sentence;
+    dialog.append(heading, sentence);
+    const exact = document.createElement("details");
+    const exactLabel = document.createElement("summary");
+    exactLabel.textContent = "Technical details";
+    const exactText = document.createElement("pre");
+    exactText.textContent = content.exact;
+    exact.append(exactLabel, exactText);
+    const entries = Object.entries(content.details);
+    if (entries.length) {
+      const list = document.createElement("dl");
+      for (const [label, value] of entries) {
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const description = document.createElement("dd");
+        description.textContent = String(value);
+        list.append(term, description);
+      }
+      dialog.append(list);
+    } else {
+      exact.open = true;
+    }
+    const buttons = document.createElement("div");
+    buttons.className = "assistant-review-buttons";
+    const confirmButton = document.createElement("button");
+    confirmButton.className = "assistant-confirm";
+    confirmButton.textContent = content.confirm;
+    confirmButton.addEventListener("click", dialog.close.bind(dialog, "confirm"));
+    const declineButton = document.createElement("button");
+    declineButton.className = "assistant-decline";
+    declineButton.textContent = content.decline;
+    declineButton.addEventListener("click", dialog.close.bind(dialog, "decline"));
+    buttons.append(declineButton, confirmButton);
+    dialog.addEventListener("close", AssistantMount.finishDialog.bind(null, dialog, resolve));
+    dialog.append(exact, buttons);
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  static finishDialog(dialog, resolve) {
+    dialog.remove();
+    resolve(dialog.returnValue === "confirm");
+  }
+
+  static keepFocusInChat() {
+    if (document.activeElement === document.body || document.activeElement === null) {
+      document.querySelector("#ns-input")?.focus();
+    }
+  }
+}
+
+if (typeof window !== "undefined" && !window.__elleAssistantStarted) {
+  window.__elleAssistantStarted = true;
+  await AssistantMount.start();
+}

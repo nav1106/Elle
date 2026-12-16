@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "elle_contracts",
+      "front_man": "elle_assistant",
+      "aliases": [
+        "elle_contracts",
+        "elle_assistant"
+      ],
+      "url": "elle_contracts"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

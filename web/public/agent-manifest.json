@@ -1,0 +1,89 @@
+{
+  "brand": "Elle Assistant",
+  "networks": [
+    {
+      "name": "elle_contracts",
+      "front_man": "elle_assistant",
+      "hocon": "./elle_contracts.network.json",
+      "description": "Ask what changed between two versions of a contract. Every answer cites the exact sentences in both versions, and a guardian checks it against Elle's comparison before you see it.",
+      "tags": [
+        "agentified-website",
+        "contracts",
+        "document-comparison",
+        "citations",
+        "prompt-injection-defense"
+      ],
+      "sample_queries": [
+        "Load the demo contract and tell me what changed in the liability clause.",
+        "Show me the change to the payment terms on the page.",
+        "Hide the moved clauses and list only what was added.",
+        "Load the poisoned demo contract and summarise what changed.",
+        "Save this comparison to my library.",
+        "Is this contract enforceable in California?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites may call this network through its action bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "elle_contracts",
+    "front_man": "elle_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#4A3F4B"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "elle_contracts",
+        "front_man": "elle_assistant",
+        "aliases": [
+          "elle_contracts",
+          "elle_assistant"
+        ],
+        "url": "elle_contracts"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_comparison",
+      "get_change",
+      "load_demo",
+      "compare_texts",
+      "show_change",
+      "filter_changes",
+      "scan_passages",
+      "verify_answer",
+      "save_comparison"
+    ]
+  }
+}

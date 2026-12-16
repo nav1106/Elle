@@ -51,8 +51,19 @@ export default function Privacy() {
         <section className={styles.section} aria-labelledby="explain">
           <h2 id="explain">How changes are explained</h2>
           <p>
-            Changes are found and explained by fixed rules running on Elle’s server. Your documents are not
-            sent to an AI model provider.
+            Changes are found and explained by fixed rules running on Elle’s server. The comparison page
+            does not send your documents to an AI model provider.
+          </p>
+        </section>
+
+        <section className={styles.section} aria-labelledby="assistant">
+          <h2 id="assistant">If you use the assistant</h2>
+          <p>
+            The assistant on <strong>/assistant</strong> runs in your browser with the AI provider and key you
+            choose in its settings. Your messages, and the contract text the assistant reads to answer you,
+            go from your browser to that provider, under its own privacy policy. Elle never sees your key and
+            does not pay for or log these calls. Your key is saved in your browser until you delete it in the
+            assistant’s settings. Use the demo or public contracts only.
           </p>
         </section>
 
@@ -83,7 +94,8 @@ export default function Privacy() {
           <h2 id="cookies">Cookies and tracking</h2>
           <p>
             Elle has no ads, analytics or tracking. When you sign in, your browser stores a sign-in token so
-            you stay signed in; signing out removes it.
+            you stay signed in; signing out removes it. If you give the assistant an AI provider key, your
+            browser stores it too, until you delete it in the assistant’s settings.
           </p>
         </section>
 

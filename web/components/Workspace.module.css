@@ -168,6 +168,22 @@
   .listWrap { max-height: 38vh; }
   .pane { scroll-margin-top: 8px; height: 82vh; }
 }
+/* /assistant: the comparison shares the screen with the agent panel (container "work"),
+   so below ~1000px it shows the list and one version at a time, with V1/V2 tabs. */
+@media (min-width: 901px) {
+@container work (max-width: 1080px) {
+  .grid[data-agent] { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .grid[data-agent] .listWrap { grid-row: 1 / span 2; }
+  .grid[data-agent] .paneTabs { display: flex; grid-column: 2; padding: 8px 12px 0; gap: 0; }
+  .grid[data-agent] .paneTabs button { flex: 1; height: 32px; background: none; border: 1px solid var(--rule); font-family: var(--f-pixel); font-size: 12px; cursor: pointer; }
+  .grid[data-agent] .paneTabs button[aria-selected="true"] { background: var(--heather); color: var(--black); border-color: var(--heather); }
+  .grid[data-agent][data-pane="v1"] [data-side="v2"], .grid[data-agent][data-pane="v2"] [data-side="v1"] { display: none !important; }
+  .grid[data-agent] [data-side] { grid-column: 2; grid-row: 2; min-height: 0; }
+}
+}
+@container work (max-width: 1080px) {
+  .pair, .engine { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .list li, .loadSteps li, .mark[data-on="true"], .caret[data-on="true"] { animation: none; }
 }
