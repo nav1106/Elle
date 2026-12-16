@@ -166,6 +166,7 @@ function DocumentView() {
                   <span className={styles.rowMeta}><span>{when(c.created_at)}</span></span>
                 </div>
                 <div className={styles.rowActions}>
+                  <Link href={`/assistant?c=${c.id}`} className={styles.link} aria-label={`Ask the agent about V${c.v1?.number} to V${c.v2?.number}`}>Ask the agent</Link>
                   <DeleteButton confirm="Delete this comparison?" onConfirm={async () => { await library.deleteComparison(c.id); await load(); }} />
                 </div>
               </li>

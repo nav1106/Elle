@@ -224,6 +224,7 @@
   .bar { grid-template-columns: auto auto; }
   .nav { grid-column: 1 / -1; grid-row: 2; }
   .who { display: none; }
+  .barRight { flex-wrap: wrap; justify-content: flex-end; gap: 10px 14px; }
   .empty, .signin { grid-template-columns: 1fr; }
   .emptyEle { display: none; }
   .signinEle { min-height: 240px; border-left: 0; border-top: 1px solid var(--rule); order: -1; height: 32vh; }

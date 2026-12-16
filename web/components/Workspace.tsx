@@ -228,6 +228,9 @@ export default function Workspace({ agent = false }: { agent?: boolean } = {}) {
           ) : null}
           <AccountLink className={styles.account} />
           {result && <span className={styles.engine}>Explanations: {result.engine.explainer === "rules" ? "rules (no model set)" : result.engine.explainer}</span>}
+          {!agent && result?.saved && (
+            <Link href={`/assistant?c=${result.saved.comparison_id}`} className={styles.newBtn} title="Open this comparison with the assistant">Ask the agent</Link>
+          )}
           {state.s !== "idle" && <button className={styles.newBtn} onClick={reset}>New comparison</button>}
         </div>
       </header>

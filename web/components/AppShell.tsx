@@ -39,6 +39,7 @@ export default function AppShell({ children, guard = true }: { children: React.R
         <div className={styles.barRight}>
           {signedIn && <span className={styles.who} title={session.user.email ?? ""}>{session.user.email}</span>}
           {signedIn && <button type="button" className={styles.link} onClick={() => signOut(router)}>Sign out</button>}
+          <Link href="/assistant" className={styles.outline}>Ask the agent</Link>
           <Link href="/compare" className={styles.outline}>Compare</Link>
         </div>
       </header>
