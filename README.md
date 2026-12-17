@@ -249,3 +249,12 @@ node <challenge repo>/conformance/check_site.mjs https://elle-rho.vercel.app/ass
 ## Not built yet (per CLAUDE.md build order)
 
 OCR for scanned PDFs; more than two documents per comparison, more document types, a second domain.
+
+## Licence
+
+The code is under the MIT licence (`LICENSE`). Other parts keep their own licences:
+
+- Contracts in `backend/eval/contracts/cuad/` and the cases built from them: CUAD, CC BY 4.0 (sources in `SOURCES.md`).
+- Contracts from SEC EDGAR: public filings.
+- `web/public/runtime/` and `partner/runtime/`: the browser runtime from the Open Agentic Web Challenge's `agentify-website` skill (cognizant-ai-labs/agentic-web), Apache License 2.0.
+- `partner/fonts/`: Source Serif 4, SIL Open Font License 1.1 (`partner/fonts/OFL.txt`).
