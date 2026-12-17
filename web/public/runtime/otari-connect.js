@@ -35,6 +35,14 @@ export class OtariConnect {
   static ISSUER = "https://otari.ai";
 
   /**
+   * Every name otari.ai's reply may give as `iss`. Its OAuth metadata
+   * (https://api.otari.ai/.well-known/oauth-authorization-server) now names
+   * "https://api.otari.ai", so a sign-in that worked was refused. Patched in this
+   * site's copy of the runtime; the challenge's runtime still checks ISSUER alone.
+   */
+  static ISSUERS = ["https://otari.ai", "https://api.otari.ai"];
+
+  /**
    * The page that starts the sign-in. It sends the visitor on to otari.ai's consent screen.
    */
   static AUTHORIZE_URL = "https://otari.ai/api/v1/oauth/apps/authorize";
@@ -220,7 +228,7 @@ export class OtariConnect {
     if (state !== pending.state) {
       return OtariConnect.failure("the reply did not match the sign-in this tab started");
     }
-    if (issuer !== OtariConnect.ISSUER) {
+    if (!OtariConnect.ISSUERS.includes(issuer)) {
       return OtariConnect.failure("the reply did not come from otari.ai");
     }
     if (expired) return OtariConnect.failure("it took more than 30 minutes");
