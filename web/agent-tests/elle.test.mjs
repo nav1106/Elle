@@ -466,3 +466,15 @@ test("the partner, Clause Notes, has one URL everywhere, and the request firewal
   // an answer from a turn that asked the partner counts as on topic
   assert.equal(fw.checkScope("Clause Notes says a cap limits what one party can be made to pay.", { request: "what does it mean", toolsUsed: ["clause_notes"] }).verdict, "pass");
 });
+
+test("firewall notes use only Markdown the chat renders: *italic*, **bold**, lists; no _italic_ or > quotes", async () => {
+  window.ElleApp = new FakePage(demo);
+  const lie = "Good news: the liability cap is unchanged. Payment is now due in 60 days [c4]. The term is longer.";
+  const result = { text: lie };
+  await AssistantMount.guard({ history: [] }, result);
+  for (const line of result.text.split("\n")) {
+    assert.doesNotMatch(line, /^\s*>/, line);
+    assert.doesNotMatch(line, /(^|\s)_[^_\n]+_(\s|$)/, line);
+  }
+  assert.match(result.text, /\*🛡 Elle firewall [^*]+\*$/);
+});

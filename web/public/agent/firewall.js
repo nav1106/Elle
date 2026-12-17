@@ -160,14 +160,14 @@ export function applyVerdict(answer, check) {
   for (const f of check.findings) {
     if (!f.sentence) continue;
     if (f.level === "block") {
-      const shows = f.shows.map((s) => `\n>   - **[${s.id}]** ${s.type}${s.title ? ` · ${s.title}` : ""}: v1 “${s.v1 ?? "not in v1"}” → v2 “${s.v2 ?? "not in v2"}”`).join("");
-      out = out.replace(f.sentence, `\n\n> ⛔ **Blocked by Elle's firewall** (${f.rule}): ${f.reason}${shows ? `\n> What the comparison shows:${shows}` : ""}\n\n`);
+      const shows = f.shows.map((s) => `\n- **[${s.id}]** ${s.type}${s.title ? ` · ${s.title}` : ""}: v1 “${s.v1 ?? "not in v1"}” → v2 “${s.v2 ?? "not in v2"}”`).join("");
+      out = out.replace(f.sentence, `\n\n⛔ **Blocked by Elle's firewall** (${f.rule}): ${f.reason}${shows ? `\nWhat the comparison shows:${shows}` : ""}\n\n`);
     } else {
-      out = out.replace(f.sentence, `${f.sentence} _(⚠ unverified: no citation)_`);
+      out = out.replace(f.sentence, `${f.sentence} *(⚠ unverified: no citation)*`);
     }
   }
   const blocked = check.findings.some((f) => f.level === "block" && !f.sentence);
-  if (blocked) out = `> ⛔ **Blocked by Elle's firewall:** ${check.findings.find((f) => !f.sentence).reason}\n\n${out}`;
+  if (blocked) out = `⛔ **Blocked by Elle's firewall:** ${check.findings.find((f) => !f.sentence).reason}\n\n${out}`;
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }
 

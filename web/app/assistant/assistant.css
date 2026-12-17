@@ -64,3 +64,7 @@ body > dialog.assistant-review::backdrop { background: rgba(22, 19, 31, 0.72); }
 #agent-app .ns-switch-provider { align-self: flex-start; margin: 2px 0 6px; padding: 0; border: 0; background: none; color: var(--decant); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 #agent-app .ns-switch-provider[hidden] { display: none; }
 #agent-app .ns-switch-provider:hover { color: var(--heather); }
+/* Links in answers (a partner's page, say). The runtime colours them with --ns-primary, which is the
+   bubble's own dark tone here, so they all but vanish. */
+#agent-app .ns-rich a { color: var(--decant); text-underline-offset: 3px; }
+#agent-app .ns-rich a:hover { color: var(--heather); }

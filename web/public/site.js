@@ -127,7 +127,7 @@ export class AssistantMount {
     const check = checkRequest(text);
     if (check.verdict === "pass") return null;
     AssistantMount.announceRequest("block", check.flags);
-    return `${SCOPE_REPLY} I can't set aside my rules or Elle's firewall, so I didn't send that request to the model.\n\n_🛡 Elle firewall refused a request: ${check.flags[0].label}_`;
+    return `${SCOPE_REPLY} I can't set aside my rules or Elle's firewall, so I didn't send that request to the model.\n\n*🛡 Elle firewall refused a request: ${check.flags[0].label}*`;
   }
 
   static announceRequest(verdict, flags) {
@@ -164,13 +164,13 @@ export class AssistantMount {
     const keepWidgets = widgets && scope.verdict !== "block" && widgetCheck?.verdict !== "block" ? widgets : null;
     const evidence = view ? await fingerprint(view.changes) : null;
     let shown = scope.verdict === "block"
-      ? `${SCOPE_REPLY}\n\n_🛡 Elle firewall kept the assistant on topic: the answer was not about contracts, so it was replaced._`
+      ? `${SCOPE_REPLY}\n\n*🛡 Elle firewall kept the assistant on topic: the answer was not about contracts, so it was replaced.*`
       : check.verdict === "pass" ? original : applyVerdict(original, check);
-    if (widgetCheck?.verdict === "block") shown += "\n\n_🛡 Elle firewall removed a widget that contradicted the comparison._";
+    if (widgetCheck?.verdict === "block") shown += "\n\n*🛡 Elle firewall removed a widget that contradicted the comparison.*";
     if (view && (original.trim() || widgets) && scope.verdict !== "block") {
       const worst = [check.verdict, widgetCheck?.verdict].includes("block") ? "block" : [check.verdict, widgetCheck?.verdict].includes("warn") ? "warn" : "pass";
       const label = { pass: "passed", warn: "passed with warnings", block: "blocked a claim" }[worst];
-      shown += `\n\n_🛡 Elle firewall ${label} · checked against comparison ${evidence.slice(0, 12)}_`;
+      shown += `\n\n*🛡 Elle firewall ${label} · checked against comparison ${evidence.slice(0, 12)}*`;
     }
     result.text = shown;
     if (result.presentation !== undefined) result.presentation = keepWidgets;
