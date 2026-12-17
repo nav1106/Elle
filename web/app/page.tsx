@@ -120,8 +120,11 @@ export default function Home() {
           <footer className={styles.foot}>
             <Logo />
             <p>Built and tested on public contracts only. Don&rsquo;t upload client documents to a free model tier.</p>
-            <Link href="/security" className={styles.footLink}>Firewall results</Link>
-            <Link href="/privacy" className={styles.footLink}>Privacy</Link>
+            <nav className={styles.footLinks} aria-label="About Elle">
+              <Link href="/accuracy" className={styles.footLink}>Accuracy</Link>
+              <Link href="/security" className={styles.footLink}>Firewall results</Link>
+              <Link href="/privacy" className={styles.footLink}>Privacy</Link>
+            </nav>
           </footer>
         </div>
       </SlideStack>

@@ -19,6 +19,7 @@
         "Hide the moved clauses and list only what was added.",
         "Load the poisoned demo contract and summarise what changed.",
         "Save this comparison to my library.",
+   "What does the change to the liability cap mean for me? Ask Clause Notes.",
         "Is this contract enforceable in California?"
       ]
     }
@@ -28,11 +29,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+  "https://clause-notes.vercel.app"
+ ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only. Other agent sites may call this network through its action bridge."
+    "note": "Calls the partner site in allowed_peers (Clause Notes) only after the visitor agrees on a consent card. Other agent sites may call this network through its action bridge."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

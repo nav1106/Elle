@@ -43,6 +43,15 @@
 .verdict[data-tone="bad"]::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tone); }
 
 .aside { color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+.sub { display: block; margin-top: 4px; color: var(--ink-3); font-size: 13px; font-weight: 400; line-height: 1.5; }
+.after { margin-top: 18px; }
+.more { margin-top: 16px; }
+.more summary {
+  cursor: pointer; width: fit-content; font-family: var(--f-mono); font-size: 12.5px; color: var(--ink-2);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--moon);
+}
+.more summary:hover { color: var(--heather); }
+.more[open] summary { margin-bottom: 12px; }
 .small { margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
 
 /* tables */

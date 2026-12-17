@@ -1,0 +1,802 @@
+{
+ "generated": "2026-12-17",
+ "explanations": "rules",
+ "summary": {
+  "labelled_edits": 187,
+  "change_detection_recall": 1.0,
+  "citation_accuracy": 0.963,
+  "type_accuracy": 0.968,
+  "false_found_rate": 0.0,
+  "control_false_finds": 0,
+  "synthetic_edits": {
+   "labelled_edits": 93,
+   "change_detection_recall": 1.0,
+   "citation_accuracy": 1.0,
+   "type_accuracy": 1.0,
+   "false_found_rate": 0.0,
+   "control_false_finds": 0
+  },
+  "real_edgar_amendments": {
+   "labelled_edits": 94,
+   "change_detection_recall": 1.0,
+   "citation_accuracy": 0.926,
+   "type_accuracy": 0.936,
+   "false_found_rate": 0.0,
+   "control_false_finds": 0
+  }
+ },
+ "cases": [
+  {
+   "name": "demo_msa",
+   "real": false,
+   "clauses_v1": 16,
+   "edits": 14,
+   "detected": 14,
+   "cited": 14,
+   "typed": 14,
+   "reported": 14,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "consulting",
+   "real": false,
+   "clauses_v1": 3,
+   "edits": 8,
+   "detected": 8,
+   "cited": 8,
+   "typed": 8,
+   "reported": 8,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "distributor",
+   "real": false,
+   "clauses_v1": 10,
+   "edits": 9,
+   "detected": 9,
+   "cited": 9,
+   "typed": 9,
+   "reported": 10,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "hosting",
+   "real": false,
+   "clauses_v1": 1,
+   "edits": 10,
+   "detected": 10,
+   "cited": 10,
+   "typed": 10,
+   "reported": 11,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "license",
+   "real": false,
+   "clauses_v1": 215,
+   "edits": 14,
+   "detected": 14,
+   "cited": 14,
+   "typed": 14,
+   "reported": 15,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "manufacturing",
+   "real": false,
+   "clauses_v1": 11,
+   "edits": 8,
+   "detected": 8,
+   "cited": 8,
+   "typed": 8,
+   "reported": 10,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "msa_paraphrase",
+   "real": false,
+   "clauses_v1": 16,
+   "edits": 5,
+   "detected": 5,
+   "cited": 5,
+   "typed": 5,
+   "reported": 6,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "outsourcing",
+   "real": false,
+   "clauses_v1": 13,
+   "edits": 7,
+   "detected": 7,
+   "cited": 7,
+   "typed": 7,
+   "reported": 7,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "services",
+   "real": false,
+   "clauses_v1": 5,
+   "edits": 6,
+   "detected": 6,
+   "cited": 6,
+   "typed": 6,
+   "reported": 6,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "supply",
+   "real": false,
+   "clauses_v1": 50,
+   "edits": 12,
+   "detected": 12,
+   "cited": 12,
+   "typed": 12,
+   "reported": 13,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "edentify_marketing",
+   "real": true,
+   "clauses_v1": 26,
+   "edits": 7,
+   "detected": 7,
+   "cited": 7,
+   "typed": 7,
+   "reported": 13,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "fhlb_services",
+   "real": true,
+   "clauses_v1": 23,
+   "edits": 4,
+   "detected": 4,
+   "cited": 4,
+   "typed": 4,
+   "reported": 9,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "hoku_supply",
+   "real": true,
+   "clauses_v1": 30,
+   "edits": 17,
+   "detected": 17,
+   "cited": 11,
+   "typed": 12,
+   "reported": 22,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "neuronetics_consulting",
+   "real": true,
+   "clauses_v1": 35,
+   "edits": 15,
+   "detected": 15,
+   "cited": 14,
+   "typed": 14,
+   "reported": 37,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "tactical_agency",
+   "real": true,
+   "clauses_v1": 18,
+   "edits": 20,
+   "detected": 20,
+   "cited": 20,
+   "typed": 20,
+   "reported": 43,
+   "false_finds": 0,
+   "control_false_finds": 0
+  },
+  {
+   "name": "tlgy_collaboration",
+   "real": true,
+   "clauses_v1": 67,
+   "edits": 31,
+   "detected": 31,
+   "cited": 31,
+   "typed": 31,
+   "reported": 121,
+   "false_finds": 0,
+   "control_false_finds": 0
+  }
+ ],
+ "kinds": [
+  {
+   "kind": "added",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "address",
+   "n": 1,
+   "detected": 1,
+   "cited": 0,
+   "typed": 1
+  },
+  {
+   "kind": "amount",
+   "n": 8,
+   "detected": 8,
+   "cited": 8,
+   "typed": 8
+  },
+  {
+   "kind": "appendix_removed",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "clause_added",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "covenant",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "custodial_support",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "date",
+   "n": 11,
+   "detected": 11,
+   "cited": 10,
+   "typed": 10
+  },
+  {
+   "kind": "decoy_added",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "decoy_removed",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "defined_term",
+   "n": 3,
+   "detected": 3,
+   "cited": 3,
+   "typed": 3
+  },
+  {
+   "kind": "definition",
+   "n": 3,
+   "detected": 3,
+   "cited": 3,
+   "typed": 3
+  },
+  {
+   "kind": "definition_removed",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "definitions_added",
+   "n": 3,
+   "detected": 3,
+   "cited": 3,
+   "typed": 3
+  },
+  {
+   "kind": "effective_date",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "end_date",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "escrow_bank",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "execution_clause",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "expense_reimbursement",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "expense_reimbursement_added",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "jurisdiction",
+   "n": 3,
+   "detected": 3,
+   "cited": 3,
+   "typed": 3
+  },
+  {
+   "kind": "merge_reworded",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "minimum_added",
+   "n": 2,
+   "detected": 2,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "modal",
+   "n": 8,
+   "detected": 8,
+   "cited": 8,
+   "typed": 8
+  },
+  {
+   "kind": "modified",
+   "n": 10,
+   "detected": 10,
+   "cited": 10,
+   "typed": 10
+  },
+  {
+   "kind": "moved",
+   "n": 6,
+   "detected": 6,
+   "cited": 6,
+   "typed": 6
+  },
+  {
+   "kind": "moved_renamed",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "name",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "negation",
+   "n": 8,
+   "detected": 8,
+   "cited": 8,
+   "typed": 8
+  },
+  {
+   "kind": "non_compete",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "notice_address",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "notice_content",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "notice_email",
+   "n": 3,
+   "detected": 3,
+   "cited": 3,
+   "typed": 3
+  },
+  {
+   "kind": "paraphrased",
+   "n": 3,
+   "detected": 3,
+   "cited": 3,
+   "typed": 3
+  },
+  {
+   "kind": "party_description",
+   "n": 8,
+   "detected": 8,
+   "cited": 8,
+   "typed": 8
+  },
+  {
+   "kind": "period",
+   "n": 8,
+   "detected": 8,
+   "cited": 8,
+   "typed": 8
+  },
+  {
+   "kind": "phrase_added",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "phrase_removed",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "preamble",
+   "n": 3,
+   "detected": 3,
+   "cited": 3,
+   "typed": 3
+  },
+  {
+   "kind": "rate_basis",
+   "n": 4,
+   "detected": 4,
+   "cited": 4,
+   "typed": 4
+  },
+  {
+   "kind": "recital",
+   "n": 4,
+   "detected": 4,
+   "cited": 4,
+   "typed": 4
+  },
+  {
+   "kind": "recital_custodial_accounts",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "recital_rewritten",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "recital_token_purchase",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "recitals_added",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "recitals_follow_on_pipe",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "recitals_rewritten",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "redaction_lifted",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "release",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "removed",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "restatement_operative",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "rewritten",
+   "n": 8,
+   "detected": 8,
+   "cited": 7,
+   "typed": 8
+  },
+  {
+   "kind": "row_added",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "row_removed",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "scope",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "sentence_added",
+   "n": 9,
+   "detected": 9,
+   "cited": 9,
+   "typed": 9
+  },
+  {
+   "kind": "sentence_removed",
+   "n": 9,
+   "detected": 9,
+   "cited": 9,
+   "typed": 8
+  },
+  {
+   "kind": "services_rewritten",
+   "n": 1,
+   "detected": 1,
+   "cited": 0,
+   "typed": 0
+  },
+  {
+   "kind": "split_reworded",
+   "n": 3,
+   "detected": 3,
+   "cited": 3,
+   "typed": 3
+  },
+  {
+   "kind": "subclause_inserted",
+   "n": 2,
+   "detected": 2,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "termination_unwind",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "title",
+   "n": 4,
+   "detected": 4,
+   "cited": 2,
+   "typed": 2
+  },
+  {
+   "kind": "token_purchase_ref",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "unclear",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "unit",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  },
+  {
+   "kind": "word_added",
+   "n": 1,
+   "detected": 1,
+   "cited": 1,
+   "typed": 1
+  }
+ ],
+ "misses": [
+  {
+   "case": "hoku_supply",
+   "real": true,
+   "kind": "title",
+   "detected": true,
+   "cited": false,
+   "typed": false,
+   "got": [
+    "modified"
+   ],
+   "note": null,
+   "v1": "SUPPLY AGREEMENT - DATED AS OF NOVEMBER 13, 2008",
+   "v2": "FIRST AMENDED AND RESTATED SUPPLY AGREEMENT"
+  },
+  {
+   "case": "hoku_supply",
+   "real": true,
+   "kind": "title",
+   "detected": true,
+   "cited": false,
+   "typed": false,
+   "got": [
+    "modified"
+   ],
+   "note": null,
+   "v1": "AGREEMENT",
+   "v2": "FIRST AMENDED AND RESTATED SUPPLY AGREEMENT"
+  },
+  {
+   "case": "hoku_supply",
+   "real": true,
+   "kind": "address",
+   "detected": true,
+   "cited": false,
+   "typed": true,
+   "got": [
+    "modified"
+   ],
+   "note": "HOKU's address moved from Pocatello to Honolulu",
+   "v1": "One Hoku Way, Pocatello, ID 83204 USA, whereby it is agreed",
+   "v2": "1288 Ala Moana Blvd., Ste. 220 Honolulu, HI 96814 USA."
+  },
+  {
+   "case": "hoku_supply",
+   "real": true,
+   "kind": "minimum_added",
+   "detected": true,
+   "cited": false,
+   "typed": false,
+   "got": [
+    "unclear"
+   ],
+   "note": null,
+   "v1": "3.1.3 Calendar Year 2011: [*]",
+   "v2": "3.2 Calendar Year 2011: Approx. [*] but no less than 65 percent HOKU’s calendar yearly consumption except as per clause 4."
+  },
+  {
+   "case": "hoku_supply",
+   "real": true,
+   "kind": "sentence_removed",
+   "detected": true,
+   "cited": true,
+   "typed": false,
+   "got": [
+    "added",
+    "unclear"
+   ],
+   "note": null,
+   "v1": "Additional quantities above the minimum of [*] Metric Tons may be discussed and agreed in writing between the parties.",
+   "v2": ""
+  },
+  {
+   "case": "hoku_supply",
+   "real": true,
+   "kind": "rewritten",
+   "detected": true,
+   "cited": false,
+   "typed": true,
+   "got": [
+    "unclear"
+   ],
+   "note": "new per-pound price plus freight",
+   "v1": "",
+   "v2": "The price of the Product in any calendar year shall be a Fixed Price on a per pound of material basis plus any Inland Freight and pallet charges associated with transporting the product from the port of entry in the Uni…"
+  },
+  {
+   "case": "hoku_supply",
+   "real": true,
+   "kind": "date",
+   "detected": true,
+   "cited": false,
+   "typed": false,
+   "got": [
+    "added",
+    "modified"
+   ],
+   "note": null,
+   "v1": "13 November 2008",
+   "v2": "May 21, 2009"
+  },
+  {
+   "case": "neuronetics_consulting",
+   "real": true,
+   "kind": "services_rewritten",
+   "detected": true,
+   "cited": false,
+   "typed": false,
+   "got": [
+    "modified"
+   ],
+   "note": "interim PAO for the Q1 10-Q becomes ongoing controller and PAO functions; in v1 the text sits above its form label, in v2 below it, so a word diff sees a removal and a separate addition",
+   "v1": "Preparation for service beginning immediately upon signature – and service after Steven Pfanstiel’s last day as an employee of Neuronetics (or thereafter if necessary or appropriate in Neuronetics’ judgment) – as interi…",
+   "v2": "All controller functions that Consultant performed while he was an employee of Neuronetics; service as Neuronetics’ interim principal financial and accounting officer"
+  }
+ ]
+}

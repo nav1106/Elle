@@ -2,6 +2,51 @@
 
 Compare two versions of a contract. Elle aligns clauses deterministically, diffs each matched pair word by word, and explains every change while citing the exact span in v1 and v2. Weak evidence comes back as "changed, unclear how" or "not found", never a guess.
 
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph Browser["Visitor's browser"]
+    Page["Next.js page<br/>compare, library, /assistant"]
+    subgraph Agents["Agent network (nsdeploy runtime)"]
+      Front["elle_assistant"]
+      Guard["elle_guardian"]
+    end
+    FW["Elle firewall, in code<br/>scope · input · output"]
+    Card{{"Consent card"}}
+  end
+
+  subgraph Render["FastAPI on Render"]
+    Parse["Parse<br/>PDF · DOCX · TXT"] --> Align["Align clauses<br/>heading, number, meaning"] --> Diff["Word diff<br/>sentence citations"] --> Explain["Explain each change<br/>rules; optional model, span-checked"]
+  end
+
+  DB[("Supabase Postgres + pgvector<br/>accounts, versions, history")]
+  LLM["Visitor's AI provider<br/>their own key"]
+  Partner["Clause Notes<br/>partner agent site"]
+  MCP["Other agents<br/>MCP clients"]
+  Peers["Other agent sites"]
+
+  Page -- "upload / compare" --> Parse
+  Explain -- "changes with v1 and v2 spans" --> Page
+  Render <--> DB
+  Front -- "site actions" --> Page
+  Front --> Guard
+  Guard -- "verify_answer, scan_passages" --> FW
+  FW -- "checks every message and answer" --> Front
+  Agents -- "model calls" --> LLM
+  Front -- "asks after the visitor agrees" --> Card --> Partner
+  MCP -- "/mcp: compare_texts, scan_text, verify_answer" --> Render
+  Peers -- "bridge: compare_texts, load_demo" --> Render
+```
+
+- **Citations come from code, not a model.** The backend aligns clauses and diffs them deterministically, so every
+  change carries the exact character spans in both versions. A model, when one is on, only words the explanation, and
+  an explanation that names a number or quote not in those spans is replaced by the rule-based one.
+- **The assistant runs in the browser,** on the visitor's own AI key; Elle pays for no model calls. Its answers pass
+  through the firewall, which checks them against the comparison before they are shown.
+- **Measured:** [`/accuracy`](https://elle-rho.vercel.app/accuracy) shows the eval (187 labelled changes) and
+  [`/security`](https://elle-rho.vercel.app/security) the firewall's red-team results, both worked out from the real code.
+
 ## Run it locally
 
 Backend (Python 3.12):
@@ -31,6 +76,7 @@ Open http://localhost:3000. The web app proxies `/api/*` to `http://127.0.0.1:80
 | `/compare` | Workspace: change list + side-by-side cited documents (`J`/`K` to step) |
 | `/compare?demo=1` | Runs the synthetic services-agreement pair |
 | `/assistant` | The comparison plus an in-browser agent network, Elle's firewall and an audit trail (see below) |
+| `/accuracy` | Eval results: every score, case and miss from `web/lib/eval-results.json`, which `eval.run_eval --json` writes |
 | `/security` | Firewall red-team results: every case runs through `firewall.js` in the browser, plus a box to try your own attack |
 | `/oops/<code>` | Preview any error scene: 400, 404, 413, 415, 422, 429, 500, 503 |
 
@@ -86,6 +132,7 @@ cd backend
 - `eval/contracts/cuad/`: 8 real contracts from CUAD (CC BY 4.0, public SEC exhibits). Sources are listed in `SOURCES.md`.
 - `eval.make_cases` writes a v2 of each contract with scripted edits: amounts, periods, dates, shall/may, negations, governing state, sentences added or removed, paragraphs rewritten, moved, and renamed-and-moved. Every edit is stored with exact character offsets in `eval/cases/cuad/`. It also writes a control copy of each contract with the same words re-wrapped, which should produce zero changes.
 - `eval/contracts/edgar/`: 6 real original vs amended-and-restated pairs from SEC EDGAR (sources in `SOURCES.md`). Their changes are labelled by hand in `eval/cases/edgar/` from an independent word diff, not from Elle's output. Labels quote the text (`v1_quote`, `v1_after`, `v1_to`, and the same for v2), and whitespace in a quote matches any whitespace. Cosmetic differences (filing headers, page footers, converter spacing, signature layout, typos) are `optional`: reporting them is neither a miss nor a false find.
+- `eval.run_eval --json ../web/lib/eval-results.json` writes the same scores, with every miss quoted, for the [`/accuracy`](https://elle-rho.vercel.app/accuracy) page.
 - `eval.run_eval` reports change-detection recall, citation accuracy, type accuracy and false "found" rate, per case and per edit kind, with separate totals for the synthetic edits and the real EDGAR amendments. `--report` also writes `eval/REPORT.md` with every miss.
 
 Current scores (`eval/REPORT.md`):
@@ -149,9 +196,23 @@ An agent network runs in the visitor's browser, on the AI provider and key they 
   default, stored in `localStorage`). A privacy notice says that whatever the assistant reads goes to the visitor's AI
   provider. Otherwise these actions refuse with `needs: "library_access"` or `needs: "sign_in"`.
 - **Other agent sites** can call `elle_contracts`; `web/public/bridge/bridge-actions.js` shares `compare_texts` and `load_demo`.
+- **Linked site: Clause Notes** (`partner/`, a separate static site at `https://clause-notes.vercel.app`): plain-English notes on 26 common
+  contract clauses and what to check when one changes. Elle's assistant asks it, as the tool `clause_notes`, what a kind
+  of clause means. See "Linked site" below.
 - **MCP server:** `https://elle-rho.vercel.app/mcp` (`web/app/mcp/route.ts`): Streamable HTTP, stateless, CORS `*`,
   no sign-in. Tools: `compare_texts`, `compare_demo`, `scan_text`, `verify_answer`. It never reads accounts and saves
   nothing. Listed in `agent-mcp.json`. To add it to Claude Code: `claude mcp add --transport http elle https://elle-rho.vercel.app/mcp`.
+
+**Linked site.** Elle's assistant can ask Clause Notes (network URL `https://clause-notes.vercel.app/clause_notes`), only after the
+visitor agrees on the runtime's consent card. The card names Clause Notes and its host and shows the first 140
+characters of the request; **Always allow** skips the card for that host until the page is reloaded. A request is one
+short question about a kind of clause and change ("What does a lower liability cap mean for the customer?"). The
+assistant is told never to put contract text, names or anything personal in it, but the runtime does not filter it, so
+the visitor checks it on the card. Clause Notes' network then runs in this browser, on the visitor's key, with only the
+two reads its bridge shares (`search_notes`, `get_note`), and a call costs more tokens than the card's estimate. Its
+reply is treated as data, and Elle's answer still goes through the firewall. The conformance check's partner step
+(P5) sees the card and declines, and nothing is sent. To run both sites locally, serve `partner/` on another port with
+the challenge's `serve_site.mjs` (`--port 8081 --open-as localhost`) and point the URLs at it.
 
 **Elle's firewall** (`web/public/agent/firewall.js`, plain code; the comparison is deterministic, so it is ground truth):
 

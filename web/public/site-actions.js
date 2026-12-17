@@ -10,6 +10,12 @@ import { scanText, verifyAnswer, wrapUntrusted, fingerprint } from "./agent/fire
 
 const TYPES = ["modified", "added", "removed", "moved", "unclear"];
 
+/** Links to partner sites, read from the page, so the agent can send the visitor there. */
+function partnerLinks() {
+  const a = typeof document !== "undefined" && document.querySelector ? document.querySelector('a[data-partner="clause-notes"]') : null;
+  return a ? { clause_notes: a.href } : {};
+}
+
 /**
  * The page object, once the comparison page has registered it.
  *
@@ -62,10 +68,10 @@ class SiteActions {
     return [
       {
         name: "get_comparison",
-        description: "Read what the comparison page shows now: status, the two document names, counts by type, which change is selected, which types are hidden, and every change by id with its type, clause numbers and title. Call it first in every turn that needs the comparison, because the visitor can also use the page. Changes nothing.",
+        description: "Read what the comparison page shows now: status, the two document names, counts by type, which change is selected, which types are hidden, every change by id with its type, clause numbers and title, and partner_links, the page links to partner sites such as Clause Notes. Call it first in every turn that needs the comparison, because the visitor can also use the page. Changes nothing.",
         effect: "read",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
-        execute: async () => (await page()).state(),
+        execute: async () => ({ ...(await (await page()).state()), partner_links: partnerLinks() }),
       },
       {
         name: "get_change",

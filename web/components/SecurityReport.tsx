@@ -65,6 +65,7 @@ export default function SecurityReport() {
       <header className={styles.nav}>
         <Logo />
         <nav className={styles.navLinks} aria-label="Elle">
+          <Link href="/accuracy">Accuracy</Link>
           <a href="/assistant">Ask the agent</a>
           <Link href="/compare">Compare documents</Link>
         </nav>

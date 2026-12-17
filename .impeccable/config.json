@@ -1,0 +1,18 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "source serif 4",
+        "createdAt": "2026-12-17T15:30:49.390Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "cascadia mono",
+        "createdAt": "2026-12-17T15:30:49.980Z"
+      }
+    ]
+  }
+}

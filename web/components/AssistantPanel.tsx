@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LIBRARY_ACCESS_KEY } from "@/lib/agentPage";
 import { useAssistantTerms, withdrawTerms } from "@/lib/assistantTerms";
 import { AgreeForm, TermsList } from "./AssistantTerms";
+import { CLAUSE_NOTES_URL } from "@/lib/partners";
 import styles from "./AssistantPanel.module.css";
 
 const ACK_KEY = "elle.assistant.privacy-ack";
@@ -257,7 +258,7 @@ export default function AssistantPanel() {
             Close <span aria-hidden="true">×</span>
           </button>
         </div>
-        <p className={styles.lede}>An agent network that runs in your browser, on your own AI key. It drives the comparison on the left, and a guardian checks every answer against it.</p>
+        <p className={styles.lede}>An agent network that runs in your browser, on your own AI key. It drives the comparison on the left, and a guardian checks every answer against it. To explain what a kind of clause means, it can ask <a className={styles.inlineLink} data-partner="clause-notes" href={CLAUSE_NOTES_URL}>Clause Notes</a>, a partner site, after you agree.</p>
         <div className={styles.demos}>
           <button className={styles.demo} onClick={() => loadDemo("standard")} disabled={!ready || !!busy}>
             {busy === "standard" ? "Loading…" : "Load the demo"}

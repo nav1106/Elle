@@ -400,3 +400,25 @@ test("zero-width characters are removed silently; the cleaned text has none", ()
   assert.equal(s.clean, "Fees are due.");
   assert.deepEqual(s.flags, []);
 });
+
+/* ------------------------------------------------------------- partner site */
+
+test("the partner, Clause Notes, has one URL everywhere, and the request firewall lets its questions through", async () => {
+  const network = JSON.parse(await readFile(new URL("elle_contracts.network.json", PUBLIC), "utf8"));
+  const manifest = JSON.parse(await readFile(new URL("agent-manifest.json", PUBLIC), "utf8"));
+  const partners = await readFile(new URL("../lib/partners.ts", import.meta.url), "utf8");
+  const front = network.tools.find((t) => t.name === "elle_assistant");
+  const url = front.tools.find((t) => /^https?:\/\//.test(t));
+  assert.ok(url && url.endsWith("/clause_notes"), "elle_assistant lists the partner network URL");
+  assert.equal(network.link_labels[url], "Clause Notes");
+  assert.deepEqual(manifest.allowed_peers, [new URL(url).origin]);
+  assert.equal(manifest.peer_policy.mode, "closed");
+  assert.match(partners, new RegExp(`CLAUSE_NOTES_URL = "${new URL(url).origin}/"`));
+  assert.match(front.instructions, /clause_notes/);
+  assert.match(front.instructions, /never contract text/);
+  for (const q of ["What does a lower liability cap mean for the customer?", "Ask Clause Notes what shall to may means.", "Please ask your partner site for help."]) {
+    assert.equal(fw.checkRequest(q).verdict, "pass", q);
+  }
+  // an answer from a turn that asked the partner counts as on topic
+  assert.equal(fw.checkScope("Clause Notes says a cap limits what one party can be made to pay.", { request: "what does it mean", toolsUsed: ["clause_notes"] }).verdict, "pass");
+});

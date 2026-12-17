@@ -302,7 +302,7 @@ export function checkScope(answer, turn = {}) {
   if (!text) return pass;
   if (/\[c\d+\]/i.test(text)) return pass;
   if (NOT_ELLE.test(text)) return block("The answer is code, verse, a recipe or a story, which Elle never writes, so it was replaced.");
-  if ((turn.toolsUsed ?? []).some((t) => /^website_|^elle_/.test(t))) return pass;
+  if ((turn.toolsUsed ?? []).some((t) => /^website_|^elle_|clause_notes$/.test(t))) return pass;
   if (ON_TOPIC.test(text)) return pass;
   if (text.length <= 140 && SMALL_TALK.test(text)) return pass;
   const request = turn.request;
