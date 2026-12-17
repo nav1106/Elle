@@ -1,0 +1,108 @@
+/* Clause Notes. A reading page: paper, plum ink, one serif. Elle's palette, turned to the light. */
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("fonts/source-serif-4-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f7f0f3;      /* Mountain Heather, lightened */
+  --paper-2: #efe3ea;    /* panels */
+  --ink: #16131f;        /* Back in Black */
+  --ink-2: #4a3f4b;      /* Funkie Friday: 9.4:1 on paper */
+  --ink-3: #66566a;      /* 6.3:1 on paper */
+  --plum: #6b4a63;       /* links and marks */
+  --rule: #dccbd5;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gutter: clamp(18px, 4vw, 48px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); scroll-padding-top: 24px; }
+body { margin: 0; font: 17px/1.6 var(--serif); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--plum); color: var(--paper); }
+a { color: var(--plum); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
+code { font: 0.86em ui-monospace, "Cascadia Mono", monospace; background: var(--paper-2); padding: 1px 5px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -48px; padding: 8px 12px; background: var(--ink); color: var(--paper); font: 14px var(--sans); z-index: 10; }
+.skip:focus { top: 12px; }
+
+.top {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap;
+  padding: 20px var(--gutter); border-bottom: 1px solid var(--rule);
+}
+.mark { font: 600 22px/1 var(--serif); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.mark em { font-style: italic; font-weight: 400; color: var(--plum); }
+.byline { margin: 0; font: 14px/1.5 var(--sans); color: var(--ink-3); max-width: 60ch; }
+
+.layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); gap: 0 56px;
+  max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter);
+}
+main { min-width: 0; padding-bottom: 96px; }
+
+.intro { padding: clamp(36px, 7vw, 80px) 0 28px; max-width: 64ch; }
+h1 { margin: 0; font-size: clamp(2.1rem, 4.6vw, 3.25rem); font-weight: 500; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+.intro > p { color: var(--ink-2); margin: 18px 0 0; }
+.caution { font: 14px/1.5 var(--sans); color: var(--ink-3) !important; }
+
+.search { margin-top: 28px; display: grid; gap: 6px; }
+.search label { font: 600 13px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.search input {
+  font: 18px var(--serif); color: var(--ink); background: #fff; border: 1px solid var(--rule); padding: 12px 14px;
+  caret-color: var(--plum); transition: border-color 0.2s var(--ease-out);
+}
+.search input::placeholder { color: #8a7a86; }
+.search input:focus { border-color: var(--plum); outline: none; box-shadow: 0 0 0 3px rgba(107, 74, 99, 0.18); }
+#results ul { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--rule); background: #fff; }
+#results li { padding: 10px 14px; border-top: 1px solid var(--rule); display: grid; gap: 2px; }
+#results li:first-child { border-top: 0; }
+#results a { font-weight: 600; }
+#results span, .empty { font: 14px/1.5 var(--sans); color: var(--ink-3); }
+.empty { margin: 10px 0 0; }
+
+.index { margin: 8px 0 40px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.index h2 { margin: 0 0 10px; font: 600 13px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.index ol { margin: 0; padding: 0; list-style: none; columns: 3 15em; column-gap: 28px; font-size: 15.5px; }
+.index li { break-inside: avoid; padding: 2px 0; }
+.index a { text-decoration: none; }
+.index a:hover { text-decoration: underline; }
+
+.note { max-width: 68ch; padding: 30px 0 28px; border-top: 1px solid var(--rule); }
+.note h3 { margin: 0; font-size: 1.6rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.note h3 a { color: inherit; text-decoration: none; }
+.note h3 a:hover { color: var(--plum); }
+.note .summary { margin: 8px 0 0; font-size: 1.12rem; color: var(--ink); }
+.note > p { color: var(--ink-2); margin: 12px 0 0; }
+.note h4 { margin: 20px 0 6px; font: 600 13px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+.note ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; color: var(--ink-2); }
+.note li::marker { color: var(--plum); }
+.note .meta { margin-top: 16px; font: 13px/1.5 var(--sans); color: var(--ink-3); }
+/* the note the visitor or the assistant opened */
+.note[data-open] { background: linear-gradient(var(--paper-2), var(--paper-2)) no-repeat; background-size: 100% 100%; margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .note[data-open] { animation: settle 1.2s var(--ease-out); }
+  @keyframes settle { from { background-color: rgba(107, 74, 99, 0.18); } }
+}
+
+/* the assistant column */
+.assistant { margin-top: 0 !important; padding: clamp(36px, 7vw, 80px) 0 48px; }
+.assistant > h2 { margin: 0; font-size: 1.4rem; font-weight: 500; letter-spacing: -0.02em; }
+.assistant > p { margin: 8px 0 0; color: var(--ink-2); font-size: 15.5px; }
+.assistant .assistant-note, #assistant-status { font: 13.5px/1.5 var(--sans); color: var(--ink-3); }
+@media (min-width: 1180px) {
+  .assistant { position: sticky; top: 0; align-self: start; max-height: 100dvh; overflow: auto; }
+}
+
+.foot { border-top: 1px solid var(--rule); padding: 24px var(--gutter) 40px; font: 14px/1.6 var(--sans); color: var(--ink-3); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; }
+.foot p { margin: 0; max-width: 80ch; }
+
+@media (max-width: 1179px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .assistant { border-top: 1px solid var(--rule); padding-top: 32px; }
+}

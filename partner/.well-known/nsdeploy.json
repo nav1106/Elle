@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "clause_notes",
+      "front_man": "clause_notes_assistant",
+      "aliases": [
+        "clause_notes",
+        "clause_notes_assistant"
+      ],
+      "url": "clause_notes"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

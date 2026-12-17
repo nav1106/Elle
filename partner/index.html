@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clause Notes — what contract clauses do, and what to check when they change</title>
+    <meta name="description" content="Plain-English notes on 26 common contract clauses: what each one does, what to check when it changes between two versions, and what to ask. A companion to Elle.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#notes">Skip to the notes</a>
+    <header class="top">
+      <a class="mark" href="./">Clause <em>Notes</em></a>
+      <p class="byline">A companion to <a data-elle href="https://elle-rho.vercel.app/">Elle</a>, which compares two versions of a contract and cites every change.</p>
+    </header>
+
+    <div class="layout">
+      <main>
+        <section class="intro" aria-labelledby="title">
+          <h1 id="title">What a clause does, and what to check when it changes.</h1>
+          <p>Plain-English notes on 26 clauses that often change between two versions of a commercial contract. Each one says what the clause is for, which way a change tends to cut, and what to ask the other side.</p>
+          <p class="caution">General information, not legal advice. For a real decision, ask a lawyer who can read the whole contract.</p>
+          <form id="search" role="search" class="search">
+            <label for="q">Find a clause</label>
+            <input id="q" name="q" type="search" autocomplete="off" placeholder="liability cap, auto-renewal, shall or may…">
+          </form>
+          <div id="results" aria-live="polite"></div>
+        </section>
+
+        <nav class="index" aria-labelledby="index-title">
+          <h2 id="index-title">All notes</h2>
+          <ol id="index"></ol>
+        </nav>
+
+        <section aria-labelledby="notes-title">
+          <h2 id="notes-title" class="sr-only">Notes</h2>
+          <div id="notes"></div>
+        </section>
+      </main>
+
+      <aside id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Clause Notes</h2>
+        <p>Ask what a clause means, or what a change to it might mean for you. The assistant answers from these notes and links the one it used.</p>
+        <p class="assistant-note">Your messages go to the AI provider you choose in the settings below. Don’t paste confidential contract text.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still read every note.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="foot">
+      <p>Clause names follow the <a href="https://github.com/TheAtticusProject/cuad">CUAD</a> contract dataset where they match. Other agent sites can ask this site’s assistant: its network is at <code>clause_notes</code> next to this page.</p>
+      <p><a href="https://github.com/nav1106/elle/tree/main/partner">Source</a></p>
+    </footer>
+  </body>
+</html>
