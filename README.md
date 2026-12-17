@@ -139,6 +139,10 @@ An agent network runs in the visitor's browser, on the AI provider and key they 
 - **Site actions** (`web/public/site-actions.js`) wrap the page object `window.ElleApp` (`web/lib/agentPage.ts`), which the
   page's own buttons use too: `get_comparison`, `get_change`, `load_demo`, `compare_texts`, `show_change`, `filter_changes`,
   `scan_passages`, `verify_answer`, and `save_comparison` (irreversible: Elle's own confirmation dialog first).
+- **Terms for signed-in use:** signed in, the assistant could reach personal data, so it stays off until the visitor
+  agrees to its terms (`web/lib/assistantTerms.ts`, stored per account in the browser, versioned). Until then the chat is
+  `inert`, every site action refuses with `needs: "terms"`, `site.js` refuses every message, and the "Ask the agent"
+  buttons on the signed-in pages open the terms instead. The visitor can withdraw on `/assistant`.
 - **The visitor's library** (`list_library`, `search_library`, `open_saved_comparison`) works only on Elle's page, only
   signed in, and only after the visitor turns on "Let the assistant read my saved documents" above the chat (off by
   default, stored in `localStorage`). A privacy notice says that whatever the assistant reads goes to the visitor's AI
@@ -152,6 +156,7 @@ An agent network runs in the visitor's browser, on the AI provider and key they 
 
 | Layer | Where | Does |
 |---|---|---|
+| 0. Scope | `site.js` wraps `engine.streamTurn` | refuses messages that try to override the rules (ignore your rules, play a role, answer without restrictions, show your prompt, turn off the firewall) before any model sees them; replaces long answers that aren't about contracts, the comparison or Elle. The agents' instructions carry the same scope rule. |
 | 1. Input | every action that returns contract text | removes hidden characters; flags text aimed at AI (override, steering, concealment, role claims, exfiltration). Warns, never blocks. |
 | 2. Permissions | runtime + manifest | peers get reads only; saving needs a confirmation; closed peer policy |
 | 3. Output | `site.js` wraps `engine.streamTurn` | checks each answer against the comparison before it is shown: blocks unknown change ids, "unchanged" where a change exists, and numbers not in the cited sentences; warns on uncited claims. Also rewrites the model's history. |

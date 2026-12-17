@@ -67,7 +67,9 @@ export default function Privacy() {
             with them.
           </p>
           <p>
-            The assistant can’t read your saved documents unless you turn on <strong>Let the assistant read my
+            Signed in, the assistant stays off for your account until you agree to its terms. You can withdraw
+            on the assistant page at any time; the agreement is stored in your browser. Even then, the
+            assistant can’t read your saved documents unless you turn on <strong>Let the assistant read my
             saved documents</strong> above its chat. That switch is off until you turn it on. While it’s on, the
             assistant can list, search and open your library when you ask, and the text it reads goes to your AI
             provider too. Turn it off at any time; the choice is stored in your browser.

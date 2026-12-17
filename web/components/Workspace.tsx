@@ -11,6 +11,7 @@ import ErrorScene from "./ErrorScene";
 import ScanElephant from "./ScanElephant";
 import Link from "next/link";
 import AccountLink from "./AccountLink";
+import { AskAgentLink } from "./AssistantTerms";
 import { ApiError, compareDemo, compareFiles, handoff, library, MAX_MB, type Change, type ChangeType, type CompareResult } from "@/lib/api";
 import { createAgentPage, type RunOutcome } from "@/lib/agentPage";
 import { AUTH_ON, useSession } from "@/lib/supabase";
@@ -183,7 +184,7 @@ export default function Workspace({ agent = false }: { agent?: boolean } = {}) {
           label: st.s === "loading" ? st.label : undefined,
           error: st.s === "error" ? { code: st.code, title: st.title, detail: st.detail } : undefined,
           result: st.s === "done" ? st.r : null,
-          active: a, hidden: [...h], showMinor: m, signedIn: AUTH_ON && !!ses,
+          active: a, hidden: [...h], showMinor: m, signedIn: AUTH_ON && !!ses, userId: ses?.user.id ?? null,
         };
       },
       run: (job, label) => { files.current = { v1: null, v2: null }; return run(job, label); },
@@ -229,7 +230,7 @@ export default function Workspace({ agent = false }: { agent?: boolean } = {}) {
           <AccountLink className={styles.account} />
           {result && <span className={styles.engine}>Explanations: {result.engine.explainer === "rules" ? "rules (no model set)" : result.engine.explainer}</span>}
           {!agent && result?.saved && (
-            <Link href={`/assistant?c=${result.saved.comparison_id}`} className={styles.newBtn} title="Open this comparison with the assistant">Ask the agent</Link>
+            <AskAgentLink href={`/assistant?c=${result.saved.comparison_id}`} className={styles.newBtn} title="Open this comparison with the assistant" />
           )}
           {state.s !== "idle" && <button className={styles.newBtn} onClick={reset}>New comparison</button>}
         </div>

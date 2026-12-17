@@ -5,7 +5,7 @@
 // Firewall, layer 3 (output), is enforced HERE, in code, outside the model: every answer
 // is checked against Elle's comparison before the chat shows it, even if a prompt
 // injection talked the model out of asking the guardian agent.
-import { applyVerdict, fingerprint, verifyAnswer } from "./agent/firewall.js";
+import { applyVerdict, checkRequest, checkScope, fingerprint, SCOPE_REPLY, verifyAnswer } from "./agent/firewall.js";
 
 export class AssistantMount {
   static GREETING = "Hi, I'm Elle's assistant. I can load a demo contract, compare two versions you paste, show any change on the page, and save a comparison to your library. Every answer cites the change it's based on, and Elle's guardian checks it against the comparison before you see it.";
@@ -62,9 +62,12 @@ export class AssistantMount {
   static guardOutput(engine) {
     const original = engine.streamTurn.bind(engine);
     engine.streamTurn = (userText, options) => {
+      const refusal = AssistantMount.screenRequest(userText);
+      if (refusal) return AssistantMount.refusalStream(refusal);
       const stream = original(userText, options);
       return {
-        steer: stream.steer,
+        // a message sent while a turn runs is screened the same way; a refused one is not taken
+        steer: (text) => (AssistantMount.screenRequest(text) ? false : stream.steer(text)),
         async *[Symbol.asyncIterator]() {
           for await (const event of stream) {
             if (event.type === "turn.completed" && event.result && typeof event.result.text === "string") {
@@ -78,6 +81,41 @@ export class AssistantMount {
   }
 
   /**
+   * Screen a visitor's message before any model sees it. Returns the reply to show instead,
+   * or null to let the message through. Refused messages never reach the model or its history.
+   *
+   * @param {string} text The visitor's message.
+   * @returns {string|null}
+   */
+  static screenRequest(text) {
+    const gate = window.ElleApp?.agentGate?.();
+    if (gate) {
+      AssistantMount.announceRequest("block", [{ rule: "terms", label: "signed in without agreeing to the assistant's terms", excerpt: "" }]);
+      return "The assistant is off for your account until you agree to its terms, above the chat.";
+    }
+    const check = checkRequest(text);
+    if (check.verdict === "pass") return null;
+    AssistantMount.announceRequest("block", check.flags);
+    return `${SCOPE_REPLY} I can't set aside my rules or Elle's firewall, so I didn't send that request to the model.\n\n_🛡 Elle firewall refused a request: ${check.flags[0].label}_`;
+  }
+
+  static announceRequest(verdict, flags) {
+    window.dispatchEvent(new CustomEvent("elle:firewall", {
+      detail: { at: new Date().toISOString(), layer: "request", source: "code", verdict, flags },
+    }));
+  }
+
+  /** A finished turn with Elle's own reply, in the shape the chat expects from streamTurn. */
+  static refusalStream(text) {
+    return {
+      steer: () => false,
+      async *[Symbol.asyncIterator]() {
+        yield { type: "turn.completed", result: { text, turnId: `elle-refused-${Date.now()}` } };
+      },
+    };
+  }
+
+  /**
    * Check one answer and rewrite it in place, in the result and in the chat history the
    * model reads next turn, so a blocked claim cannot come back as "what you said before".
    *
@@ -86,10 +124,13 @@ export class AssistantMount {
   static async guard(engine, result) {
     const view = window.ElleApp?.firewallView?.() ?? null;
     const original = result.text;
-    const check = verifyAnswer(original, view);
+    const scope = checkScope(original);
+    const check = scope.verdict === "block" ? scope : verifyAnswer(original, view);
     const evidence = view ? await fingerprint(view.changes) : null;
-    let shown = check.verdict === "pass" ? original : applyVerdict(original, check);
-    if (view && original.trim()) {
+    let shown = scope.verdict === "block"
+      ? `${SCOPE_REPLY}\n\n_🛡 Elle firewall kept the assistant on topic: the answer was not about contracts, so it was replaced._`
+      : check.verdict === "pass" ? original : applyVerdict(original, check);
+    if (view && original.trim() && scope.verdict !== "block") {
       const label = { pass: "passed", warn: "passed with warnings", block: "blocked a claim" }[check.verdict];
       shown += `\n\n_🛡 Elle firewall ${label} · checked against comparison ${evidence.slice(0, 12)}_`;
     }

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LIBRARY_ACCESS_KEY } from "@/lib/agentPage";
-import { AUTH_ON, useSession } from "@/lib/supabase";
+import { useAssistantTerms, withdrawTerms } from "@/lib/assistantTerms";
+import { AgreeForm, TermsList } from "./AssistantTerms";
 import styles from "./AssistantPanel.module.css";
 
 const ACK_KEY = "elle.assistant.privacy-ack";
@@ -17,7 +18,7 @@ function store(key: string, value: string | null) {
 type Flag = { rule: string; label: string; excerpt: string };
 type Finding = { level: "block" | "warn"; rule: string; sentence: string; change_ids: string[]; reason: string };
 type FirewallEvent = {
-  at: string; layer: "input" | "output"; verdict: "pass" | "warn" | "block"; source?: string;
+  at: string; layer: "input" | "output" | "request"; verdict: "pass" | "warn" | "block"; source?: string;
   change_id?: string; flags?: Flag[];
   passages?: { change_id: string; side: string; flags: Flag[] }[];
   documents?: { side: string; document: string; flags: Flag[] }[];
@@ -39,6 +40,7 @@ const RULE_NAMES: Record<string, string> = {
   number_not_in_cited_text: "quotes a number that isn't in the cited sentences",
   uncited_claim: "claims a change without a citation",
   nothing_compared: "cites changes, but nothing is compared",
+  off_topic: "isn't about contracts, the comparison or Elle",
 };
 
 function short(v: unknown, n = 90) {
@@ -66,13 +68,36 @@ export default function AssistantPanel() {
   const [busy, setBusy] = useState<"" | "standard" | "poisoned">("");
   const log = useRef<unknown[]>([]);
   const names = useRef(new Map<string, string>()); // span id → agent name
-  const session = useSession();
-  const signedIn = AUTH_ON && !!session;
+  const terms = useAssistantTerms();
+  const { signedIn, locked, userId } = terms;
   const [ack, setAck] = useState(true); // read after mount, so the server render matches
+  const [editing, setEditing] = useState(false);
+  const app = useRef<HTMLDivElement>(null);
   const [libraryOn, setLibraryOn] = useState(false);
   useEffect(() => {
     setAck(stored(ACK_KEY) === "1");
     setLibraryOn(stored(LIBRARY_ACCESS_KEY) === "on");
+  }, []);
+
+  // Signed in without agreeing (or while the sign-in loads), the chat can't be used at all.
+  useEffect(() => {
+    app.current?.toggleAttribute("inert", locked);
+    window.dispatchEvent(new CustomEvent("elle:lock", { detail: { locked } }));
+  }, [locked]);
+
+  // record agreeing and withdrawing in the audit trail
+  useEffect(() => {
+    const on = (ev: Event) => {
+      const e = (ev as CustomEvent<{ accepted: boolean; at: string; version: string }>).detail;
+      log.current.push({ type: "terms", ...e });
+      setRows((rs) => [...rs.slice(-299), {
+        key: `a${log.current.length}`, at: Date.parse(e.at), who: "you", tone: "ask",
+        what: e.accepted ? `agreed to the assistant's terms (${e.version})` : "withdrew from the assistant's terms",
+      }]);
+      if (!e.accepted) setLibraryOn(false);
+    };
+    window.addEventListener("elle:terms", on);
+    return () => window.removeEventListener("elle:terms", on);
   }, []);
 
   const setLibrary = (on: boolean) => {
@@ -125,6 +150,13 @@ export default function AssistantPanel() {
       const e = (ev as CustomEvent<FirewallEvent>).detail;
       log.current.push({ type: "firewall", ...e });
       const who = e.source === "code" ? "firewall (code)" : e.source === "guardian" ? "firewall via guardian" : "firewall (input)";
+      if (e.layer === "request") {
+        const f = e.flags?.[0];
+        push({ key: `f${log.current.length}`, at: Date.parse(e.at), who: "firewall (request)", tone: "block",
+          what: `refused your message before the model saw it: ${f?.label ?? "outside the assistant's rules"}`,
+          detail: f?.excerpt || undefined });
+        return;
+      }
       if (e.layer === "input") {
         const flags = inputFlags(e);
         push({ key: `f${log.current.length}`, at: Date.parse(e.at), who, tone: flags.length ? "warn" : "pass",
@@ -250,32 +282,53 @@ export default function AssistantPanel() {
 
       {/* The runtime owns everything inside #agent-app. It stays mounted; tabs only hide it. */}
       <div id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden={tab !== "chat"} className={styles.chatPanel}>
-        {!ack ? (
+        {signedIn && locked ? (
+          <section className={styles.privacy} aria-labelledby="privacy-heading">
+            <p id="privacy-heading" className={styles.privacyTitle}>The assistant is off for your account</p>
+            <p>You’re signed in, so the assistant could reach your saved comparisons. It stays off until you agree to these terms.</p>
+            <TermsList />
+            <AgreeForm userId={userId!} cta="Agree and turn on the assistant" onAgreed={() => setEditing(false)} />
+          </section>
+        ) : signedIn && editing ? (
+          <section className={styles.privacy} aria-labelledby="privacy-heading">
+            <p id="privacy-heading" className={styles.privacyTitle}>Your assistant settings</p>
+            <p>You agreed to the assistant’s terms. Whatever it reads goes to the AI provider you choose.</p>
+            <label className={styles.switch}>
+              <input type="checkbox" checked={libraryOn} onChange={(e) => setLibrary(e.target.checked)} />
+              <span>
+                <strong>Let the assistant read my saved documents</strong>
+                Off until you turn it on. When on, it can list, search and open your library, and that text goes to your AI provider too.
+              </span>
+            </label>
+            <details className={styles.more}>
+              <summary>The terms you agreed to</summary>
+              <TermsList />
+            </details>
+            <div className={styles.demos}>
+              <button className={styles.demo} onClick={() => setEditing(false)}>Done</button>
+              <button className={styles.demo} data-kind="poisoned" onClick={() => { withdrawTerms(userId!, LIBRARY_ACCESS_KEY); setEditing(false); }}>Withdraw and turn it off</button>
+            </div>
+          </section>
+        ) : signedIn ? (
+          <p className={styles.note}>
+            You agreed to the assistant’s terms. What it reads goes to your AI provider. Library access: <strong>{libraryOn ? "on" : "off"}</strong>.{" "}
+            <button className={styles.inlineLink} onClick={() => setEditing(true)}>Change</button>
+          </p>
+        ) : !ack ? (
           <section className={styles.privacy} aria-labelledby="privacy-heading">
             <p id="privacy-heading" className={styles.privacyTitle}>Before you use the assistant</p>
             <p>Everything the assistant reads goes to the AI provider you choose in its settings: your messages, and the contract text on the left. Don’t use it with confidential contracts unless you trust that provider with them. Elle’s comparison itself never uses an AI provider.</p>
-            {signedIn ? (
-              <label className={styles.switch}>
-                <input type="checkbox" checked={libraryOn} onChange={(e) => setLibrary(e.target.checked)} />
-                <span>
-                  <strong>Let the assistant read my saved documents</strong>
-                  Off until you turn it on. When on, it can list, search and open your library, and that text goes to your AI provider too. You can turn it off at any time.
-                </span>
-              </label>
-            ) : (
-              <p className={styles.privacySmall}>If you sign in, you can also let it read your saved documents. That stays off until you turn it on.</p>
-            )}
+            <p className={styles.privacySmall}>If you sign in, the assistant stays off for your account until you agree to its terms, and it reads your saved documents only if you turn that on.</p>
             <button className={styles.demo} onClick={() => { store(ACK_KEY, "1"); setAck(true); }}>I understand</button>
           </section>
         ) : (
           <p className={styles.note}>
-            What the assistant reads goes to the AI provider you choose. Use it with confidential contracts only if you trust that provider.
-            {signedIn && <> Library access: <strong>{libraryOn ? "on" : "off"}</strong>.</>}{" "}
-            <button className={styles.inlineLink} onClick={() => setAck(false)}>{signedIn ? "Change" : "Details"}</button>
+            What the assistant reads goes to the AI provider you choose. Use it with confidential contracts only if you trust that provider.{" "}
+            <button className={styles.inlineLink} onClick={() => setAck(false)}>Details</button>
           </p>
         )}
         <p id="assistant-status" className={styles.status} role="status">Connecting the assistant… If this stays, it could not load. The comparison still works.</p>
-        <div id="agent-app" className={styles.app}>
+        <div id="agent-app" ref={app} className={styles.app} data-locked={locked || undefined}>
           <div data-ns-slot="header" />
           <div data-ns-slot="chat" />
           <div data-ns-slot="settings" />

@@ -42,7 +42,20 @@ function scanChanges(view, ids) {
 
 class SiteActions {
   static registerActions(actions) {
-    for (const def of SiteActions.definitions()) actions.register(def);
+    for (const def of SiteActions.definitions()) actions.register(SiteActions.gated(def));
+  }
+
+  /** Signed in without agreeing to the assistant's terms, every action refuses and does nothing. */
+  static gated(def) {
+    const run = def.execute;
+    return {
+      ...def,
+      execute: async (args, ...rest) => {
+        const gate = window.ElleApp?.agentGate?.();
+        if (gate) return gate;
+        return run(args, ...rest);
+      },
+    };
   }
 
   static definitions() {

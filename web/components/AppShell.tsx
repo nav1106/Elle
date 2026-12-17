@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Logo from "./Logo";
+import { AskAgentLink } from "./AssistantTerms";
 import { AUTH_ON, signOutEverywhere, useSession } from "@/lib/supabase";
 import styles from "./Library.module.css";
 
@@ -39,7 +40,7 @@ export default function AppShell({ children, guard = true }: { children: React.R
         <div className={styles.barRight}>
           {signedIn && <span className={styles.who} title={session.user.email ?? ""}>{session.user.email}</span>}
           {signedIn && <button type="button" className={styles.link} onClick={() => signOut(router)}>Sign out</button>}
-          <Link href="/assistant" className={styles.outline}>Ask the agent</Link>
+          <AskAgentLink href="/assistant" className={styles.outline} />
           <Link href="/compare" className={styles.outline}>Compare</Link>
         </div>
       </header>

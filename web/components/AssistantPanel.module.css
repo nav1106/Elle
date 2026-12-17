@@ -88,7 +88,9 @@
 .switch input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--decant); cursor: pointer; }
 .switch strong { display: block; font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
 .status { font-family: var(--f-mono); font-size: 12px; color: var(--ink-2); }
-.app { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; }
+.app { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; transition: opacity 0.2s var(--ease-out); }
+.app[data-locked] { opacity: 0.35; filter: grayscale(0.6); user-select: none; }
+.privacy ul { margin: 0; }
 .agents { border-top: 1px solid var(--rule); padding-top: 8px; }
 .agents summary { cursor: pointer; font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.04em; }
 .agents summary:hover { color: var(--ink); }

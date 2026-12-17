@@ -5,6 +5,7 @@
  * whatever the agent does shows on the page at once. Every method returns plain JSON. A
  * refusal returns {ok: false, reason} and changes nothing; only unexpected failures throw.
  */
+import { termsAccepted } from "./assistantTerms";
 import { ApiError, compareDemo, compareFiles, compareTextsAnon, library, type Change, type ChangeType, type CompareResult } from "./api";
 
 export type RunOutcome = { ok: true; r: CompareResult } | { ok: false; err: ApiError };
@@ -20,6 +21,8 @@ export type AgentPageDeps = {
     hidden: ChangeType[];
     showMinor: boolean;
     signedIn: boolean;
+    /** the signed-in visitor's id, for their terms agreement */
+    userId: string | null;
   };
   run: (job: () => Promise<CompareResult>, label: string) => Promise<RunOutcome>;
   setActive: (id: string) => void;
@@ -191,8 +194,25 @@ export function createAgentPage(deps: AgentPageDeps) {
       return r ? { v1: { name: r.docs.v1.name, text: r.docs.v1.text }, v2: { name: r.docs.v2.name, text: r.docs.v2.text } } : null;
     },
 
+    /**
+     * Why the assistant may not act at all now, or null when it may. Signed in, it can reach
+     * personal data, so it stays off until the visitor agrees to the assistant's terms.
+     */
+    agentGate() {
+      const s = deps.read();
+      if (s.signedIn && !termsAccepted(s.userId)) {
+        return fail(
+          "The visitor is signed in and has not agreed to the assistant's terms, so the assistant is off for their account. Tell them to read and accept the terms above the chat. Do nothing else.",
+          { needs: "terms" },
+        );
+      }
+      return null;
+    },
+
     /** Why the assistant may not read the library now, or null when it may. */
     libraryGate() {
+      const terms = page.agentGate();
+      if (terms) return terms;
       if (!deps.read().signedIn) {
         return fail("Saved documents need an Elle account. Sign in on this site, then ask again.", { needs: "sign_in", sign_in_url: "/signin?next=/assistant" });
       }

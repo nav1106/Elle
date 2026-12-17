@@ -1,0 +1,27 @@
+/* The assistant's terms: the dialog on signed-in pages, and the card above the chat. */
+.dialog {
+  max-width: 580px; width: 90%; max-height: 88vh; overflow: auto; padding: 24px;
+  border: 1px solid var(--edge); border-radius: 0; background: var(--surface); color: var(--ink);
+  font: 15px/1.55 var(--f-ui);
+}
+.dialog::backdrop { background: rgba(22, 19, 31, 0.72); }
+.title { margin: 0 0 8px; font: 400 20px var(--f-pixel); letter-spacing: 0.03em; text-transform: uppercase; color: var(--heather); }
+.lede { color: var(--ink-2); font-size: 14px; }
+
+.points { margin: 14px 0 18px; padding-left: 18px; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.points li::marker { color: var(--decant); }
+
+.agree { display: grid; gap: 14px; }
+.check { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-size: 14px; color: var(--ink); cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--decant); cursor: pointer; }
+.buttons { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.primary, .secondary {
+  height: 40px; padding: 0 18px; font: 13px var(--f-mono); letter-spacing: 0.02em; cursor: pointer; border-radius: 0;
+  transition: opacity 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.primary { background: var(--heather); color: var(--black); border: 1px solid var(--heather); }
+.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.secondary { background: transparent; color: var(--ink); border: 1px solid var(--edge); }
+.secondary:hover { border-color: var(--heather); }
+
+.lock { font-size: 0.95em; margin-right: 2px; color: var(--decant); }

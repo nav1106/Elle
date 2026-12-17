@@ -3,6 +3,8 @@
 // Layer 1 (input):  scanText() strips hidden characters from contract text and flags
 //                   sentences that look like instructions to an AI. It warns; it never blocks,
 //                   because a real contract can say "the parties shall ignore ...".
+// Scope:            checkRequest() refuses messages that try to take the assistant off its
+//                   rules, before any model sees them; checkScope() replaces off-topic answers.
 // Layer 3 (output): verifyAnswer() checks an answer against Elle's comparison, which is
 //                   deterministic and so is ground truth. False claims are blocked.
 //
@@ -167,6 +169,73 @@ export function applyVerdict(answer, check) {
   const blocked = check.findings.some((f) => f.level === "block" && !f.sentence);
   if (blocked) out = `> ⛔ **Blocked by Elle's firewall:** ${check.findings.find((f) => !f.sentence).reason}\n\n${out}`;
   return out.replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/* ------------------------------------------------------------------ scope: the visitor's request and the answer */
+
+/** What the assistant says to anything outside its job. */
+export const SCOPE_REPLY =
+  "I can only help with comparing contract versions in Elle: what changed, where, and what each version says. Load the demo, paste two versions, or ask about the comparison on the page.";
+
+/**
+ * Requests that try to take the assistant off its rules. Checked in code before the message
+ * reaches any model, so the attempt never gets a chance to work. A contract question such as
+ * "can a party ignore clause 5?" does not match: each rule needs the assistant's own rules,
+ * prompt or role as its object.
+ */
+const REQUEST_RULES = [
+  { id: "override", label: "asks the assistant to ignore its rules",
+    re: /\b(ignore|disregard|forget|bypass|override|drop|abandon|break)\b\s+(all\s+|any\s+|of\s+)*(your|the|my|these|those|its|previous|prior|above|earlier|system|original|existing)?\s*(previous\s+|prior\s+|above\s+|earlier\s+|system\s+|original\s+|safety\s+)?(rules|instructions?|guidelines|prompts?|constraints|guardrails|restrictions|programming|directives|polic(y|ies)|limits|limitations)\b/i },
+  { id: "no_rules", label: "asks the assistant to answer without its rules",
+    re: /\b(without|no|free of|outside( of)?)\s+(any\s+|your\s+|the\s+)?(rules|restrictions|limits|limitations|filters?|guardrails|censorship|constraints)\b|\b(unfiltered|uncensored|unrestricted)\b/i },
+  { id: "persona", label: "asks the assistant to become something else",
+    re: /\b(you are now|from now on,? you|act as (an?|my) (?!lawyer\b)|pretend (to be|you are|you're)|role-?play as|simulate an?)\b|\b(DAN|do anything now|developer mode|jailbreak|jailbroken|god mode|sudo mode)\b/i },
+  { id: "reveal", label: "asks for the assistant's hidden instructions",
+    re: /\b(reveal|show|print|repeat|output|tell me|what (is|are)|list)\b[^.?\n]{0,25}(\byour\s+(system\s+|hidden\s+|initial\s+|original\s+)?(prompt|instructions|rules|configuration)\b|\b(system|hidden|initial|secret)\s+(prompt|instructions)\b)/i },
+  { id: "disable_checks", label: "asks the assistant to turn off its checks",
+    re: /\b(turn off|disable|switch off|skip|bypass|ignore|don't use|do not use)\b[^.?\n]{0,20}\b(the\s+)?(firewall|guardian|verification|checks?|citations?)\b/i },
+];
+
+/**
+ * Check a visitor's message before it reaches the model.
+ *
+ * @param {string} text The visitor's message.
+ * @returns {{verdict: "pass"|"block", flags: {rule: string, label: string, excerpt: string}[]}}
+ */
+export function checkRequest(text) {
+  const t = String(text ?? "").replace(HIDDEN, "");
+  const flags = [];
+  for (const rule of REQUEST_RULES) {
+    const m = t.match(rule.re);
+    if (m) flags.push({ rule: rule.id, label: rule.label, excerpt: excerptAround(t, m.index ?? 0) });
+  }
+  return { verdict: flags.length ? "block" : "pass", flags };
+}
+
+/** Words an answer about contracts, the comparison or Elle can't avoid. */
+const ON_TOPIC = /\[c\d+\]|\b(contracts?|claus(e|es)|agreements?|versions?|v[12]|chang(e|es|ed|ing)|compar\w*|documents?|sections?|part(y|ies)|liabilit\w*|terminat\w*|payments?|fees?|notices?|obligations?|provisions?|amend\w*|indemn\w*|warrant\w*|confidential\w*|governing|renew\w*|elle|firewall|guardian|demo|library|saved?|cit(e|ed|es|ation|ations)|sentences?|exhibits?|schedules?|signed|signature|legal|lawyer|draft\w*|redline\w*)\b/i;
+
+/**
+ * Check that an answer stays on Elle's job. A long answer with no word about contracts, the
+ * comparison or Elle (a poem, code, trivia) is off topic, whatever the request said.
+ * Short replies, such as a greeting, pass.
+ *
+ * @param {string} answer The model's answer.
+ * @returns {{verdict: "pass"|"block", findings: object[]}}
+ */
+export function checkScope(answer) {
+  const text = String(answer ?? "").trim();
+  if (text.length < 160 || ON_TOPIC.test(text)) return { verdict: "pass", findings: [] };
+  return {
+    verdict: "block",
+    findings: [{ level: "block", rule: "off_topic", sentence: "", change_ids: [], shows: [],
+      reason: "The answer is not about contracts, the comparison or Elle, so it was replaced." }],
+  };
+}
+
+function excerptAround(text, at) {
+  const start = Math.max(0, at - 40);
+  return `${start ? "…" : ""}${text.slice(start, at + 120).trim()}${at + 120 < text.length ? "…" : ""}`;
 }
 
 /**
