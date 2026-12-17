@@ -129,21 +129,30 @@ export class AssistantMount {
   static async guard(engine, result, turn = {}) {
     const view = window.ElleApp?.firewallView?.() ?? null;
     const original = result.text;
-    const scope = checkScope(original, turn);
+    const widgets = AssistantMount.screenWidgets(result.presentation);
+    const widgetText = AssistantMount.widgetText(widgets);
+    const scope = checkScope([original, widgetText].filter(Boolean).join("\n"), turn);
     const check = scope.verdict === "block" ? scope : verifyAnswer(original, view);
+    // Widgets are checked like the text: anything a check blocks is not shown at all.
+    const widgetCheck = widgets && scope.verdict !== "block" ? verifyAnswer(widgetText, view) : null;
+    const keepWidgets = widgets && scope.verdict !== "block" && widgetCheck?.verdict !== "block" ? widgets : null;
     const evidence = view ? await fingerprint(view.changes) : null;
     let shown = scope.verdict === "block"
       ? `${SCOPE_REPLY}\n\n_🛡 Elle firewall kept the assistant on topic: the answer was not about contracts, so it was replaced._`
       : check.verdict === "pass" ? original : applyVerdict(original, check);
-    if (view && original.trim() && scope.verdict !== "block") {
-      const label = { pass: "passed", warn: "passed with warnings", block: "blocked a claim" }[check.verdict];
+    if (widgetCheck?.verdict === "block") shown += "\n\n_🛡 Elle firewall removed a widget that contradicted the comparison._";
+    if (view && (original.trim() || widgets) && scope.verdict !== "block") {
+      const worst = [check.verdict, widgetCheck?.verdict].includes("block") ? "block" : [check.verdict, widgetCheck?.verdict].includes("warn") ? "warn" : "pass";
+      const label = { pass: "passed", warn: "passed with warnings", block: "blocked a claim" }[worst];
       shown += `\n\n_🛡 Elle firewall ${label} · checked against comparison ${evidence.slice(0, 12)}_`;
     }
     result.text = shown;
+    if (result.presentation !== undefined) result.presentation = keepWidgets;
     for (let i = engine.history.length - 1; i >= 0; i--) {
       const entry = engine.history[i];
       if (entry.role === "assistant" && typeof entry.content === "string" && entry.content.startsWith(original)) {
-        entry.content = shown + entry.content.slice(original.length);
+        const rest = entry.content.slice(original.length);
+        entry.content = shown + (result.presentation === undefined ? rest : AssistantMount.historyWidgets(rest, keepWidgets));
         break;
       }
     }
@@ -151,6 +160,43 @@ export class AssistantMount {
       detail: { at: new Date().toISOString(), layer: "output", source: "code", verdict: check.verdict, findings: check.findings, evidence },
     }));
     return check;
+  }
+
+  /** Widget kinds the assistant may show. Forms and the rest are dropped: Elle never collects details in the chat. */
+  static WIDGET_KINDS = new Set(["table", "choice", "info", "report", "chart"]);
+
+  /**
+   * Keep only the widget kinds Elle allows.
+   *
+   * @param {object|null|undefined} presentation The runtime's {version, components}.
+   * @returns {object|null} The presentation with allowed components, or null for none.
+   */
+  static screenWidgets(presentation) {
+    const components = Array.isArray(presentation?.components)
+      ? presentation.components.filter((c) => AssistantMount.WIDGET_KINDS.has(c?.kind))
+      : [];
+    return components.length ? { ...presentation, components } : null;
+  }
+
+  /** Every string inside the widgets, one per line, so the firewall can read them. */
+  static widgetText(widgets) {
+    const out = [];
+    const walk = (v) => {
+      if (typeof v === "string") out.push(v);
+      else if (typeof v === "number") out.push(String(v));
+      else if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) if (k !== "id" && k !== "kind") walk(x);
+    };
+    walk(widgets?.components ?? []);
+    return out.join("\n");
+  }
+
+  /** Rewrite the widget block the runtime stored in history, so a dropped widget can't come back next turn. */
+  static historyWidgets(rest, widgets) {
+    const at = rest.indexOf("\n\nCRUSE presentation turn:");
+    if (at < 0) return rest;
+    if (!widgets) return rest.slice(0, at);
+    return rest.replace(/```cruse-ui\n[\s\S]*?\n```/, () => `\`\`\`cruse-ui\n${JSON.stringify(widgets)}\n\`\`\``);
   }
 
   /** Forward the runtime's trace events to the audit trail panel. */

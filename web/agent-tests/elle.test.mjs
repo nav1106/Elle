@@ -357,6 +357,50 @@ test("a true, cited answer passes and carries the evidence fingerprint", async (
   assert.match(result.text, /Elle firewall passed · checked against comparison [0-9a-f]{12}/);
 });
 
+test("widgets get the same checks as text: a false widget, an off-topic one and forms are never shown", async () => {
+  window.ElleApp = new FakePage(demo);
+  const stored = (text, p) => `${text}\n\nCRUSE presentation turn: run-1\n\`\`\`cruse-ui\n${JSON.stringify(p)}\n\`\`\``;
+  const choice = { kind: "choice", id: "next", options: [{ title: "The liability cap fell to $500,000 [c9]", value: "c9" }] };
+  const form = { kind: "form", id: "who", schema: { type: "object", properties: { email: { type: "string", title: "Your email" } } } };
+
+  // a true choice stays; the form is dropped, here and in the model's history
+  const text = "The liability cap fell from $1,000,000 to $500,000 [c9]. Which change next?";
+  let p = { version: 1, components: [choice, form] };
+  let engine = { history: [{ role: "assistant", content: stored(text, p) }] };
+  let result = { text, presentation: p };
+  await AssistantMount.guard(engine, result);
+  assert.deepEqual(result.presentation.components.map((c) => c.kind), ["choice"]);
+  assert.doesNotMatch(engine.history[0].content, /"form"/);
+  assert.match(engine.history[0].content, /"choice"/);
+
+  // a widget that contradicts the comparison is removed, though the text is true
+  const lie = { kind: "info", id: "x", fields: { "Liability cap": "unchanged [c9]", "Payment": "now due in 90 days [c9]" } };
+  p = { version: 1, components: [lie] };
+  engine = { history: [{ role: "assistant", content: stored(text, p) }] };
+  result = { text, presentation: p };
+  await AssistantMount.guard(engine, result);
+  assert.equal(result.presentation, null);
+  assert.match(result.text, /removed a widget that contradicted the comparison/);
+  assert.doesNotMatch(engine.history[0].content, /cruse-ui/);
+
+  // an off-topic answer hidden in a widget replaces the whole reply
+  const poem = { kind: "report", id: "r", markdown: "Roses bloom beneath the moon, the river hums a silver tune, and in the hush of evening light the stars come out to dance tonight, while owls keep watch and breezes sigh across the velvet summer sky." };
+  result = { text: "", presentation: { version: 1, components: [poem] } };
+  await AssistantMount.guard({ history: [] }, result);
+  assert.equal(result.presentation, null);
+  assert.match(result.text, /^I can only help with comparing contract versions/);
+});
+
+test("both networks turn on widgets, and Elle's never asks for a form", async () => {
+  for (const [file, agent] of [["public/elle_contracts.network.json", "elle_assistant"], ["../partner/clause_notes.network.json", "clause_notes_assistant"]]) {
+    const net = JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), "utf8"));
+    assert.equal(net.cruse?.version, 1, file);
+    const front = net.tools.find((t) => t.name === agent);
+    assert.match(front.instructions, /\{cruse_rules\}/, file);
+    assert.match(net.commondefs.replacement_strings.cruse_rules, /Never a form/, file);
+  }
+});
+
 /* ------------------------------------------------------------- firewall rules */
 
 test("every explanation Elle itself writes passes the output check when cited", () => {
