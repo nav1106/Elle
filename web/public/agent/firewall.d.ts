@@ -15,3 +15,8 @@ export function verifyAnswer(
 ): { verdict: "pass" | "warn" | "block"; findings: Finding[]; [k: string]: unknown };
 export function applyVerdict(answer: string, check: ReturnType<typeof verifyAnswer>): string;
 export function fingerprint(changes: { id: string; type: string; v1: string | null; v2: string | null }[]): Promise<string>;
+
+export const SCOPE_REPLY: string;
+export type ScopeFlag = { rule: string; label: string; excerpt: string };
+export function checkRequest(text: string): { verdict: "pass" | "block"; flags: ScopeFlag[] };
+export function checkScope(answer: string, turn?: { request?: string; toolsUsed?: string[] }): { verdict: "pass" | "block"; findings: Finding[] };

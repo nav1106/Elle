@@ -371,7 +371,7 @@ export default function AssistantPanel() {
 
       <div id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden={tab !== "audit"} className={styles.auditPanel}>
         <div className={styles.auditTop}>
-          <p>Every agent step, tool call, firewall verdict and confirmation, in order.</p>
+          <p>Every agent step, tool call, firewall verdict and confirmation, in order. <a className={styles.inlineLink} href="/security">How the firewall was tested</a></p>
           <button className={styles.link} onClick={exportLog} disabled={!log.current.length}>Export JSON</button>
         </div>
         {rows.length === 0 ? (

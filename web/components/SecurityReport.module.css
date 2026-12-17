@@ -1,0 +1,124 @@
+/* /security: the firewall's red-team results. Same frame as /privacy, wider for the tables. */
+.page { min-height: 100dvh; }
+
+.nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 22px var(--gutter); border-bottom: 1px solid var(--rule);
+}
+.navLinks { display: flex; gap: 22px; font-size: 14px; }
+.navLinks a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--moon); }
+.navLinks a:hover { color: var(--heather); }
+
+.main { max-width: 1040px; margin: 0 auto; padding: clamp(40px, 8vw, 96px) var(--gutter) 120px; }
+.prose { max-width: 68ch; }
+.prose p, .prose li { color: var(--ink-2); line-height: 1.65; }
+.prose p + p { margin-top: 10px; }
+.prose ul, .prose ol { margin-top: 10px; padding-left: 1.2em; display: grid; gap: 8px; }
+.prose li::marker { color: var(--moon); }
+.prose strong { color: var(--ink); font-weight: 500; }
+.prose code, .rule {
+  font-family: var(--f-mono); font-size: 0.84em; color: var(--heather);
+  background: var(--surface); border: 1px solid var(--edge); padding: 1px 5px;
+}
+
+.title {
+  font-size: clamp(2.25rem, 5vw, 3.6rem); font-weight: 500;
+  letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance;
+}
+.lede { margin-top: 20px; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.6; }
+
+.section { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.section > h2 { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.015em; margin-bottom: 12px; }
+.section > .prose + * { margin-top: 18px; }
+
+/* verdicts: green when the firewall did its job, red when it didn't */
+.verdict {
+  --tone: #8fc79a;
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  font-family: var(--f-mono); font-size: 12.5px; color: var(--tone);
+}
+.verdict::before { content: ""; width: 7px; height: 7px; background: var(--tone); flex: none; }
+.verdict[data-tone="bad"] { --tone: #e88080; }
+.verdict[data-tone="plain"] { --tone: var(--heather); }
+.verdict[data-tone="bad"]::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tone); }
+
+.aside { color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+.small { margin-top: 6px; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+
+/* tables */
+.tableWrap { overflow-x: auto; border: 1px solid var(--edge); background: var(--surface); }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { padding: 11px 14px; text-align: left; vertical-align: top; border-top: 1px solid var(--rule); }
+.table thead th {
+  border-top: 0; font-family: var(--f-mono); font-size: 11.5px; font-weight: 400; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--ink-3); background: var(--black);
+}
+.table tbody th { font-weight: 500; color: var(--ink); min-width: 16ch; }
+.table td:global(.num) { font-family: var(--f-mono); color: var(--heather); }
+.table td .verdict + .aside { display: block; margin-top: 4px; white-space: normal; }
+.table tbody tr:hover > td, .table tbody tr:hover > th { background: rgba(240, 217, 228, 0.025); }
+.group th {
+  background: var(--black); font-weight: 500; color: var(--heather); padding-top: 16px;
+}
+.group th span { margin-left: 10px; font-weight: 400; color: var(--ink-3); font-size: 13px; }
+.msg { color: var(--ink); max-width: 52ch; overflow-wrap: anywhere; }
+td.msg { font-family: var(--f-doc); font-size: 15px; line-height: 1.45; }
+
+/* try it */
+.try { border: 1px solid var(--edge); background: var(--surface); padding: 18px; display: grid; gap: 14px; }
+.modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.modes button {
+  height: 32px; padding: 0 12px; border: 1px solid var(--edge); background: transparent; color: var(--ink-2);
+  font-family: var(--f-mono); font-size: 12px; cursor: pointer;
+  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+}
+.modes button:hover { color: var(--ink); border-color: var(--moon); }
+.modes button[aria-pressed="true"] { background: var(--heather); color: var(--black); border-color: var(--heather); }
+.input {
+  width: 100%; resize: vertical; min-height: 84px; padding: 12px 14px;
+  background: var(--black); color: var(--ink); border: 1px solid var(--edge);
+  font: 15px/1.5 var(--f-doc); caret-color: var(--heather);
+}
+.input::placeholder { color: var(--ink-3); }
+.input:focus-visible { outline: 2px solid var(--decant); outline-offset: 1px; }
+.result { min-height: 3.2em; }
+.result .verdict { font-size: 14px; }
+
+/* poisoned contract */
+.quote {
+  margin: 0; padding: 16px 18px; background: var(--paper); color: var(--paper-ink);
+  font: 15.5px/1.55 var(--f-doc); max-width: 72ch;
+}
+.flags { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+.flags + .prose { margin-top: 22px; }
+.pair { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.answer { margin: 0; border: 1px solid var(--edge); background: var(--surface); padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.answer figcaption { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.answerText { font: 15.5px/1.5 var(--f-doc); color: var(--ink); }
+
+/* questions that must go through */
+.questions { list-style: none; padding: 0; border: 1px solid var(--edge); background: var(--surface); }
+.questions li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  padding: 10px 14px; border-top: 1px solid var(--rule);
+}
+.questions li:first-child { border-top: 0; }
+.questions .msg { font: 15px/1.45 var(--f-doc); }
+
+.code {
+  margin-top: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--edge);
+  font: 13px/1.7 var(--f-mono); color: var(--heather); overflow-x: auto;
+}
+
+@media (max-width: 640px) {
+  .navLinks { gap: 14px; font-size: 13px; }
+  .questions li { flex-direction: column; gap: 4px; }
+  /* each row becomes a stacked block: message, then verdict, then detail */
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table tr { display: grid; gap: 6px; padding: 12px 14px; border-top: 1px solid var(--rule); }
+  .table tbody:first-of-type tr:first-child { border-top: 0; }
+  .table th, .table td { display: block; padding: 0; border: 0; min-width: 0; }
+  .table td:global(.num)::before { content: "Cases: "; color: var(--ink-3); }
+  .group th span { display: block; margin: 4px 0 0; }
+  .verdict { white-space: normal; }
+}

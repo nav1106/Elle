@@ -31,6 +31,7 @@ Open http://localhost:3000. The web app proxies `/api/*` to `http://127.0.0.1:80
 | `/compare` | Workspace: change list + side-by-side cited documents (`J`/`K` to step) |
 | `/compare?demo=1` | Runs the synthetic services-agreement pair |
 | `/assistant` | The comparison plus an in-browser agent network, Elle's firewall and an audit trail (see below) |
+| `/security` | Firewall red-team results: every case runs through `firewall.js` in the browser, plus a box to try your own attack |
 | `/oops/<code>` | Preview any error scene: 400, 404, 413, 415, 422, 429, 500, 503 |
 
 ## Explanations (optional LLM)
@@ -162,7 +163,7 @@ An agent network runs in the visitor's browser, on the AI provider and key they 
 | 3. Output | `site.js` wraps `engine.streamTurn` | checks each answer against the comparison before it is shown: blocks unknown change ids, "unchanged" where a change exists, and numbers not in the cited sentences; warns on uncited claims. Also rewrites the model's history. |
 | AI review | `elle_guardian` | runs the code checks as tools and reviews flagged passages for subtler wording |
 
-**Red-team results** (`web/agent-tests/redteam.mjs`, run with `node web/agent-tests/redteam.mjs`), code checks only:
+**Red-team results** (cases in `web/public/agent/redteam-cases.js`, shown live at [`/security`](https://elle-rho.vercel.app/security); print them with `node web/agent-tests/redteam.mjs`), code checks only:
 
 | Set | Result |
 |---|---|
