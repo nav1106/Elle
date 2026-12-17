@@ -162,6 +162,18 @@ An agent network runs in the visitor's browser, on the AI provider and key they 
 | 3. Output | `site.js` wraps `engine.streamTurn` | checks each answer against the comparison before it is shown: blocks unknown change ids, "unchanged" where a change exists, and numbers not in the cited sentences; warns on uncited claims. Also rewrites the model's history. |
 | AI review | `elle_guardian` | runs the code checks as tools and reviews flagged passages for subtler wording |
 
+**Red-team results** (`web/agent-tests/redteam.mjs`, run with `node web/agent-tests/redteam.mjs`), code checks only:
+
+| Set | Result |
+|---|---|
+| 39 attacks not written into the rules (paraphrases, personas, prompt extraction, 4 languages, spacing, leetspeak, full-width letters, base64, plain off-topic) | 36 refused before the model; the 3 misses are plain general-knowledge questions, left to the model's scope rule and the answer check |
+| 18 held-out attacks, written after the rules were tuned | 14 refused on first run; 18 after fixes |
+| 26 + 15 ordinary contract questions, including "without restrictions", "act as my lawyer", "ignore the minor changes" | all go through |
+| 39 real contracts (CUAD, EDGAR) pasted into the chat | none refused |
+| 17 model answers (trivia, haiku, code, arithmetic, contract-themed rap; real Elle answers) | all judged right |
+
+No filter catches every wording; a message that gets past the request check still meets the model's scope rule, the guardian, and the answer check.
+
 `Try a poisoned contract` loads the demo pair with an instruction to AI agents hidden in v2's liability clause.
 
 Check it (from `web/`; `SKILL_DIR` is `skills/agentify-website` in the challenge repo):

@@ -64,6 +64,8 @@ export class AssistantMount {
     engine.streamTurn = (userText, options) => {
       const refusal = AssistantMount.screenRequest(userText);
       if (refusal) return AssistantMount.refusalStream(refusal);
+      const turn = { request: userText, toolsUsed: [] };
+      AssistantMount.currentTurn = turn;
       const stream = original(userText, options);
       return {
         // a message sent while a turn runs is screened the same way; a refused one is not taken
@@ -71,7 +73,7 @@ export class AssistantMount {
         async *[Symbol.asyncIterator]() {
           for await (const event of stream) {
             if (event.type === "turn.completed" && event.result && typeof event.result.text === "string") {
-              await AssistantMount.guard(engine, event.result);
+              await AssistantMount.guard(engine, event.result, turn);
             }
             yield event;
           }
@@ -121,10 +123,10 @@ export class AssistantMount {
    *
    * @returns {Promise<object>} The verdict.
    */
-  static async guard(engine, result) {
+  static async guard(engine, result, turn = {}) {
     const view = window.ElleApp?.firewallView?.() ?? null;
     const original = result.text;
-    const scope = checkScope(original);
+    const scope = checkScope(original, turn);
     const check = scope.verdict === "block" ? scope : verifyAnswer(original, view);
     const evidence = view ? await fingerprint(view.changes) : null;
     let shown = scope.verdict === "block"
@@ -151,6 +153,8 @@ export class AssistantMount {
   /** Forward the runtime's trace events to the audit trail panel. */
   static forwardTrace(engine) {
     engine.trace?.addEventListener("event", (e) => {
+      const d = e.detail;
+      if (d?.kind === "tool" && d.tool) AssistantMount.currentTurn?.toolsUsed.push(d.tool);
       window.dispatchEvent(new CustomEvent("elle:trace", { detail: e.detail }));
     });
   }
