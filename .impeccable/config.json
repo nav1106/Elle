@@ -1,7 +1,10 @@
 {
   "detector": {
     "ignoreRules": [],
-    "ignoreFiles": [],
+    "ignoreFiles": [
+      "partner/runtime/**",
+      "web/public/runtime/**"
+    ],
     "ignoreValues": [
       {
         "rule": "design-system-font",
