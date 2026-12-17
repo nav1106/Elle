@@ -22,6 +22,9 @@ export class AssistantMount {
   static async start() {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
+    // The runtime boots once per page load, into this element. If the page is left and opened
+    // again without a reload, the panel sees the element is gone and reloads (AssistantPanel).
+    window.__elleAssistantMount = document.querySelector("#agent-app");
     try {
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {

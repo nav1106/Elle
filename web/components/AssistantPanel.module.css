@@ -9,6 +9,14 @@
 
 .head { padding: 18px 20px 16px; border-bottom: 1px solid var(--rule); display: grid; gap: 10px; }
 .title { font-family: var(--f-pixel); font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--heather); }
+.headTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.close {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--edge);
+  background: transparent; color: var(--ink-2); font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.04em; cursor: pointer;
+  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+.close span { font-size: 16px; line-height: 1; }
+.close:hover { border-color: var(--heather); color: var(--ink); }
 .lede { font-size: 14px; line-height: 1.5; color: var(--ink-2); max-width: 46ch; }
 .demos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 .demo {

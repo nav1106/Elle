@@ -16,7 +16,7 @@ export default function Home() {
         <nav aria-label="Primary" className={styles.links}>
           <a href="#how">How it works</a>
           <a href="#honest">Honest answers</a>
-          <Link href="/assistant">Ask the agent</Link>
+          <a href="/assistant">Ask the agent</a>
           <AccountLink className={styles.navAccount} />
           <Link href="/compare" className={styles.navCta}>Compare</Link>
         </nav>
@@ -114,7 +114,7 @@ export default function Home() {
             <div className={styles.closeRow}>
               <Link href="/compare" className="btn">Compare versions</Link>
               <Link href="/compare?demo=1" className="btn-ghost">Try the demo pair <Arrow className="arrow" /></Link>
-              <Link href="/assistant" className="btn-ghost">Ask the agent <Arrow className="arrow" /></Link>
+              <a href="/assistant" className="btn-ghost">Ask the agent <Arrow className="arrow" /></a>
             </div>
           </section>
           <footer className={styles.foot}>

@@ -7,6 +7,8 @@ import { AgreeForm, TermsList } from "./AssistantTerms";
 import styles from "./AssistantPanel.module.css";
 
 const ACK_KEY = "elle.assistant.privacy-ack";
+/** Where the visitor opened the assistant from (set by AskAgentLink), for the Close button. */
+export const FROM_KEY = "elle.assistant.from";
 
 function stored(key: string) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -111,8 +113,15 @@ export default function AssistantPanel() {
     }]);
   };
 
-  // boot the runtime once; it fills the data-ns-slot elements below
+  // Boot the runtime once per page load; it fills the data-ns-slot elements below. Coming back
+  // to this page without a reload (in-app links, Back), the runtime still points at the old
+  // panel, so reload to boot it into this one.
   useEffect(() => {
+    const w = window as Window & { __elleAssistantStarted?: boolean; __elleAssistantMount?: Element | null };
+    if (w.__elleAssistantStarted && !w.__elleAssistantMount?.isConnected) {
+      window.location.reload();
+      return;
+    }
     if (document.querySelector("script[data-elle-site]")) return;
     const s = document.createElement("script");
     s.type = "module";
@@ -211,6 +220,22 @@ export default function AssistantPanel() {
     }
   }, [busy]);
 
+  // Close: back to the page the visitor came from, else the comparison page with the same comparison.
+  const close = () => {
+    let from: string | null = null;
+    try { from = sessionStorage.getItem(FROM_KEY); } catch { /* none */ }
+    if (!from && document.referrer) {
+      const ref = new URL(document.referrer);
+      if (ref.origin === window.location.origin) from = ref.pathname + ref.search;
+    }
+    if (from && from.startsWith("/") && !from.startsWith("/assistant")) {
+      window.location.assign(from);
+      return;
+    }
+    const c = new URLSearchParams(window.location.search).get("c");
+    window.location.assign(c ? `/compare?c=${encodeURIComponent(c)}` : "/compare");
+  };
+
   const exportLog = () => {
     const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), site: location.origin, events: log.current }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -226,7 +251,12 @@ export default function AssistantPanel() {
   return (
     <aside className={styles.panel} aria-labelledby="assistant-heading">
       <header className={styles.head}>
-        <h2 id="assistant-heading" className={styles.title}>Ask Elle</h2>
+        <div className={styles.headTop}>
+          <h2 id="assistant-heading" className={styles.title}>Ask Elle</h2>
+          <button type="button" className={styles.close} onClick={close} aria-label="Close the assistant">
+            Close <span aria-hidden="true">×</span>
+          </button>
+        </div>
         <p className={styles.lede}>An agent network that runs in your browser, on your own AI key. It drives the comparison on the left, and a guardian checks every answer against it.</p>
         <div className={styles.demos}>
           <button className={styles.demo} onClick={() => loadDemo("standard")} disabled={!ready || !!busy}>

@@ -1,10 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { acceptTerms, TERMS_POINTS, useAssistantTerms } from "@/lib/assistantTerms";
 import styles from "./AssistantTerms.module.css";
+
+/** Where the visitor opened the assistant from, for its Close button. */
+function rememberFrom() {
+  try { sessionStorage.setItem("elle.assistant.from", window.location.pathname + window.location.search); } catch { /* none */ }
+}
 
 export function TermsList() {
   return (
@@ -42,11 +45,11 @@ export function AskAgentLink({ href, className, label = "Ask the agent", title }
   href: string; className?: string; label?: string; title?: string;
 }) {
   const { signedIn, accepted, userId } = useAssistantTerms();
-  const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const headingId = useId();
 
-  if (!signedIn || accepted) return <Link href={href} className={className} title={title}>{label}</Link>;
+  // A full page load, not an in-app route: the assistant's runtime boots once per page load.
+  if (!signedIn || accepted) return <a href={href} className={className} title={title} onClick={rememberFrom}>{label}</a>;
 
   return (
     <>
@@ -60,7 +63,7 @@ export function AskAgentLink({ href, className, label = "Ask the agent", title }
         <TermsList />
         <AgreeForm userId={userId!} cta="Agree and open the assistant"
           onCancel={() => dialog.current?.close()}
-          onAgreed={() => { dialog.current?.close(); router.push(href); }} />
+          onAgreed={() => { dialog.current?.close(); rememberFrom(); window.location.assign(href); }} />
       </dialog>
     </>
   );
