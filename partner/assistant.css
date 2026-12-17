@@ -94,3 +94,7 @@ body > dialog button { margin-right: 8px; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+
+/* "Use a different AI provider": site.js adds it under the key field once a key is saved. */
+#agent-app .ns-switch-provider { align-self: flex-start; margin: 2px 0 6px; padding: 0; border: 0; background: none; color: var(--ns-primary); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#agent-app .ns-switch-provider[hidden] { display: none; }

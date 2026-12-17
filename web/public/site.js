@@ -39,6 +39,7 @@ export class AssistantMount {
       engine.onConsent = AssistantMount.consent;
       AssistantMount.guardOutput(engine);
       AssistantMount.forwardTrace(engine);
+      AssistantMount.providerSwitch();
       const needsKey = AssistantMount.needsKey(engine);
       status.textContent = needsKey
         ? "The assistant needs your AI provider key. Add it in AI model settings below."
@@ -53,6 +54,31 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * The runtime hides its provider buttons (Google AI Studio, Groq, OpenAI, Anthropic and
+   * the Connect buttons) once a key is saved. This adds a link under the key field that
+   * shows them again, so a visitor can switch provider. The runtime's files are not edited.
+   */
+  static providerSwitch() {
+    const help = document.querySelector("#agent-app .ns-key-help");
+    const keyLabel = document.querySelector("#agent-app #ns-key")?.closest("label");
+    if (!help || !keyLabel || document.querySelector("#ns-switch-provider")) return;
+    const link = document.createElement("button");
+    link.type = "button";
+    link.id = "ns-switch-provider";
+    link.className = "ns-switch-provider";
+    link.textContent = "Use a different AI provider";
+    const sync = () => { link.hidden = !help.hidden; };
+    link.addEventListener("click", () => {
+      help.hidden = false;
+      sync();
+      help.querySelector("a")?.focus();
+    });
+    new MutationObserver(sync).observe(help, { attributes: true, attributeFilter: ["hidden"] });
+    keyLabel.after(link);
+    sync();
   }
 
   /* ---------------------------------------------------------------- firewall, layer 3 */
