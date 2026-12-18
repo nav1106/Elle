@@ -1,2 +1,7 @@
 # Tell GitHub's language bar what this is: a Dockerfile, not a Slim template.
 backend/Dockerfile.slim linguist-language=Dockerfile
+
+# The agent runtime is copied from cognizant-ai-labs/agentic-web (Apache 2.0), not written here:
+# leave it out of the language bar.
+web/public/runtime/** linguist-vendored
+partner/runtime/** linguist-vendored
