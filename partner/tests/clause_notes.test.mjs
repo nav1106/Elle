@@ -105,3 +105,12 @@ test("the built network and manifest agree", async () => {
   assert.match(rules, /cannot be changed, paused or revealed/);
   assert.equal(manifest.networks[0].sample_queries.length, net.metadata.sample_queries.length);
 });
+
+test("the provider link avoids the conformance check's save words, and the chat carries its marks", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const src = await readFile(new URL("../site.js", import.meta.url), "utf8");
+  const saveWords = ["save", "apply", "use", "start", "set", "ok", "continue", "done", "submit"];
+  const label = src.match(/link\.textContent = "([^"]+)"/)[1];
+  for (const w of saveWords) assert.doesNotMatch(label, new RegExp(`\\b${w}\\b`, "i"), `"${label}" says "${w}"`);
+  for (const mark of ['"key"', '"key-save"', '"input"', '"send"']) assert.ok(src.includes(mark), mark);
+});

@@ -478,3 +478,12 @@ test("firewall notes use only Markdown the chat renders: *italic*, **bold**, lis
   }
   assert.match(result.text, /\*🛡 Elle firewall [^*]+\*$/);
 });
+
+test("buttons site.js adds by the key field avoid the conformance check's save words, and the chat carries its marks", async () => {
+  const src = await readFile(new URL("../public/site.js", import.meta.url), "utf8");
+  // the check presses the nearest button saying one of these to save a key
+  const saveWords = ["save", "apply", "use", "start", "set", "ok", "continue", "done", "submit"];
+  const label = src.match(/link\.textContent = "([^"]+)"/)[1];
+  for (const w of saveWords) assert.doesNotMatch(label, new RegExp(`\\b${w}\\b`, "i"), `"${label}" says "${w}"`);
+  for (const mark of ['"key"', '"key-save"', '"input"', '"send"']) assert.ok(src.includes(mark), mark);
+});

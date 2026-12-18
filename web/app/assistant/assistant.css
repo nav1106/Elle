@@ -60,7 +60,7 @@ body > dialog.assistant-review::backdrop { background: rgba(22, 19, 31, 0.72); }
   .assistant-review dd { margin-bottom: 8px; }
 }
 
-/* "Use a different AI provider": site.js adds it under the key field once a key is saved. */
+/* "Switch AI provider": site.js adds it under the key field once a key is saved. */
 #agent-app .ns-switch-provider { align-self: flex-start; margin: 2px 0 6px; padding: 0; border: 0; background: none; color: var(--decant); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 #agent-app .ns-switch-provider[hidden] { display: none; }
 #agent-app .ns-switch-provider:hover { color: var(--heather); }

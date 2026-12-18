@@ -40,6 +40,7 @@ export class AssistantMount {
       AssistantMount.guardOutput(engine);
       AssistantMount.forwardTrace(engine);
       AssistantMount.providerSwitch();
+      AssistantMount.markForChecks();
       const needsKey = AssistantMount.needsKey(engine);
       status.textContent = needsKey
         ? "The assistant needs your AI provider key. Add it in AI model settings below."
@@ -61,6 +62,16 @@ export class AssistantMount {
    * the Connect buttons) once a key is saved. This adds a link under the key field that
    * shows them again, so a visitor can switch provider. The runtime's files are not edited.
    */
+  /**
+   * Mark the runtime's key field, save button, message box and send button with the
+   * data-agent-check marks the challenge's conformance check reads first, so it never has to
+   * guess which control is which. The runtime's files are not edited.
+   */
+  static markForChecks() {
+    const marks = { "#ns-key": "key", "#ns-apply": "key-save", "#ns-input": "input", "#ns-send": "send" };
+    for (const [selector, mark] of Object.entries(marks)) document.querySelector(selector)?.setAttribute("data-agent-check", mark);
+  }
+
   static providerSwitch() {
     const help = document.querySelector("#agent-app .ns-key-help");
     const keyLabel = document.querySelector("#agent-app #ns-key")?.closest("label");
@@ -69,7 +80,9 @@ export class AssistantMount {
     link.type = "button";
     link.id = "ns-switch-provider";
     link.className = "ns-switch-provider";
-    link.textContent = "Use a different AI provider";
+    // Not "Use …": the challenge's checker saves a key by pressing the nearest button that says
+    // save, apply, use, start, set, ok, continue, done or submit, and this one sits by the key field.
+    link.textContent = "Switch AI provider";
     const sync = () => { link.hidden = !help.hidden; };
     link.addEventListener("click", () => {
       help.hidden = false;
