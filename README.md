@@ -182,7 +182,8 @@ An agent network runs in the visitor's browser, on the AI provider and key they 
 
 - **Public files** (in `web/public/`, served with `Access-Control-Allow-Origin: *`): `agent-manifest.json`,
   `elle_contracts.network.json` (built from `elle_contracts.hocon`), `links.json`, `agent-mcp.json`, `.well-known/`.
-- **Runtime:** `web/public/runtime/`, copied unchanged from the challenge's `agentify-website` skill (Apache 2.0, nsdeploy).
+- **Runtime:** `web/public/runtime/`, copied from the challenge's `agentify-website` skill (Apache 2.0, nsdeploy). One change:
+  `otari-connect.js` also accepts `https://api.otari.ai`, the issuer Otari's sign-in metadata now names, as well as `https://otari.ai`.
 - **Agents:** `elle_assistant` (front) and `elle_guardian` (the firewall agent, visible in the network file).
 - **Site actions** (`web/public/site-actions.js`) wrap the page object `window.ElleApp` (`web/lib/agentPage.ts`), which the
   page's own buttons use too: `get_comparison`, `get_change`, `load_demo`, `compare_texts`, `show_change`, `filter_changes`,

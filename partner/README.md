@@ -15,7 +15,7 @@ It is a static open agentic website under the
 | `bridge/bridge-actions.js` | the two reads shared with every other agent site: `search_notes`, `get_note` |
 | `clause_notes.hocon` | source of the network; `clause_notes.network.json` and the discovery files are built from it |
 | `agent-manifest.json`, `links.json` | public files, served with `Access-Control-Allow-Origin: *` (`vercel.json`) |
-| `runtime/` | copied unchanged from the challenge's `agentify-website` skill (Apache 2.0) |
+| `runtime/` | copied from the challenge's `agentify-website` skill (Apache 2.0); `otari-connect.js` also accepts Otari's current issuer, `https://api.otari.ai` |
 | `fonts/` | Source Serif 4 (SIL Open Font License 1.1) |
 
 **Network URL:** `<this site's origin>/clause_notes`. Other sites run it in their own visitor's browser, on that
